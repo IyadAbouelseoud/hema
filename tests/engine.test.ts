@@ -5,7 +5,7 @@ import { SARA, SARA_DEMO_START } from "@/lib/fixtures/sara";
 import { fingerprint } from "@/lib/crypto/hash";
 import { fileBundle } from "@/lib/crypto/canonical";
 
-describe("scenarios S1–S7", () => {
+describe("scenarios S1–S8", () => {
   for (const s of SCENARIOS) it(`${s.id} ${s.titleAr}`, () => {
     const a = analyzeCase(s.input);
     const L = a.months.find((m) => m.month === s.expect.month)!;
@@ -50,5 +50,15 @@ describe("fingerprint", () => {
     const tampered = JSON.parse(JSON.stringify(b)); tampered.caseFile.events[2].amount = 2000;
     expect(await fingerprint(tampered)).not.toBe(h1);
     expect(await fingerprint(JSON.parse(JSON.stringify(b)))).toBe(h1);
+  });
+});
+
+describe("S8 corroboration window", () => {
+  it("ATM withdrawal 5 days later does not corroborate", async () => {
+    const s8 = SCENARIOS.find((s) => s.id === "S8")!;
+    const late = { ...s8.input, events: s8.input.events.map((e) => (e.kind === "atm_withdrawal" ? { ...e, date: "2026-12-03" } : e)) };
+    const codes = analyzeCase(late).findings.map((f) => f.code);
+    expect(codes).toContain("STATEMENT_ONLY_RETURN");
+    expect(codes).not.toContain("CIRCUMSTANTIAL_RETURN");
   });
 });

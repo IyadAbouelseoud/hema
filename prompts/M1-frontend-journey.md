@@ -13,11 +13,11 @@ You are a senior React/Next.js engineer who builds clear, accessible Arabic RTL 
 <task>
 Build the trainee journey screens you own:
 1. **F1 `/case/new`** — form: alias, registered (GOSI) wage, contract wage, contract date, registration date, training-plan items (add/remove). Validate with Zod. Save via `upsertCase`, then go to `/case/[id]`.
-2. **F2 `/case/[id]`** — timeline sorted by date, grouped by month. Each row: kind (Arabic label), date, amount, evidence-level badge (موثّق / رسالة / إفادة), source type, counterparty + its identity source, edit/delete. «إعادة تعيين البيانات التجريبية» button calls `resetDemo`.
-3. **Add‑event drawer** — fields depend on `EventKind` (money kinds: amount, method, counterparty; task: title + in‑plan + plan item; hours: hours). Source type + evidence level are required. Attachments are hashed by M4's `sha256Hex` on upload.
+2. **F2 `/case/[id]`** — timeline sorted by date, grouped by month. Each row: kind (Arabic label), date, amount, evidence-level badge (موثّق / رسالة / مدعوم بقرينة / إفادة), source type, counterparty + its identity source, edit/delete. «إعادة تعيين البيانات التجريبية» button calls `resetDemo`.
+3. **Add‑event drawer** — fields depend on `EventKind` (money kinds incl. `atm_withdrawal`: amount, method, counterparty; task: title + in‑plan + plan item; hours: hours). Source type + evidence level are required. Attachments are hashed by M4's `sha256Hex` on upload.
 4. **F3 AI suggestion UI** — upload image → call `/api/extract` → pre-fill the drawer with yellow fields labelled «اقتراح — راجِع وأكّد». Save only on «تأكيد»; set `aiSuggested: true, confirmedByUser: true`. Show the mode (AI / offline) discreetly.
 5. **Link suggestion banner** — after any save, run `suggestLinks`; for each, show «هل هذا التحويل تنفيذ لطلب الإرجاع بتاريخ …؟» with Yes (→ `confirmLink` + `upsertCase`) / No.
-6. **Results `/case/[id]/result`** — per month: registered · deposited · returned (documented) · returned (statement only) · requests not executed · retained documented · retained per statement. Each number has a «مصدر الرقم» popover listing `Figure.sources` (event + evidence). Findings list with severity, message, legal refs from `LEGAL_REFS` (quote + link + «قد تنطبق — تحتاج مراجعة قانونية»). Supervision gap %. Button → `/case/[id]/file`.
+6. **Results `/case/[id]/result`** — per month: registered · deposited · returned (documented) · returned (statement only, with the «مدعوم بقرينة» share from `returnedCircumstantial`) · requests not executed · retained documented · retained per statement. Each number has a «مصدر الرقم» popover listing `Figure.sources` (event + evidence). Findings list with severity, message, legal refs from `LEGAL_REFS` (quote + link + «قد تنطبق — تحتاج مراجعة قانونية»). Supervision gap %. Button → `/case/[id]/file`.
 7. `/login` mock Nafath button clearly labelled «محاكاة».
 </task>
 

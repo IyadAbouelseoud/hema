@@ -4,6 +4,17 @@ Newest entry on top. Format and rules: `AGENTS.md` §7. Read the last 10 entries
 
 ---
 
+### [2026-12-04 17:50 Riyadh] M6 (by Claude) — CONTRACT-CHANGE approved: S8 cash return «مدعوم بقرينة»
+- Branch/PR: main
+- Done:
+  - `lib/types.ts` (additive): EvidenceLevel `circumstantial`, EventKind `atm_withdrawal`, FindingCode `CIRCUMSTANTIAL_RETURN`, MonthLedger `returnedCircumstantial`.
+  - Engine `isCorroborated`: non-documented cash return + ATM withdrawal ±10% within 0–3 days of the linked request or payday. Still excluded from documented figures; included in per-statement figures.
+  - Scenario S8 + window test. Prompts and AGENTS.md updated to S1–S8.
+- Checks: typecheck ✓ · lint ✓ · test ✓ (13 passed) · build ✓
+- Next: M3 add S8 edge tests; M1/M2 show the «مدعوم بقرينة» badge; M4 add ATM line to demo CSV.
+- Blocked by / REQUEST: M5 — ask the lawyer how much weight circumstantial evidence carries, and confirm no-recording guidance.
+- Contract/scope questions for M6: none
+
 ### [2026-12-04 18:00 Riyadh] M6 (scaffold by Claude) — Repo scaffolded, contract frozen, engine S1–S7 green
 - Branch/PR: main (initial commit)
 - Done:
@@ -16,4 +27,4 @@ Newest entry on top. Format and rules: `AGENTS.md` §7. Read the last 10 entries
 - Checks: typecheck ✓ · lint ✓ · test ✓ (11 passed) · build ✓
 - Next: M1–M4 start from `prompts/`. M4: create Vercel project + demo docs. M3: review rule edge cases. M1/M2: build pages on the store.
 - Blocked by / REQUEST: M5 — verify `LL-*` and `LPL-3` quotes (currently `verified: false`).
-- Contract/scope questions for M6: cash-return additions (atm_withdrawal, «مدعوم بقرينة», S8) are NOT in scope for the initial build.
+- Contract/scope questions for M6: none (S8 approved later, see entry above).

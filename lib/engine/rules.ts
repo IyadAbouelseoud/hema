@@ -8,6 +8,8 @@ export const RULES = {
   LINK_WINDOW_DAYS: 7,                  // transfer 0–7 days after payday
   LINK_AMOUNT_TOLERANCE: 0.1,           // ±10% of open request
   LINK_SHARE_OF_DEPOSIT: 0.4,           // or ≥ 40% of deposit
+  ATM_WINDOW_DAYS: 3,                   // ATM withdrawal 0–3 days after request or payday (S8)
+  ATM_AMOUNT_TOLERANCE: 0.1,
 } as const;
 
 export const ENGINE_VERSION = "0.1.0";

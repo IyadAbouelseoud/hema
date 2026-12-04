@@ -9,7 +9,7 @@ You are a senior full-stack engineer focused on data integrity, Web Crypto and L
 </context>
 
 <task>
-1. **Demo documents** in `public/demo-docs/`: `statement-nov.png`, `message-nov.png` (WhatsApp-style, office manager asks for 3,000 back), `receipt-nov.png` (transfer 3,000 SAR on 2026‑11‑28 to «خ. م.»), plus `statement.csv` (Oct + Nov deposits of 4,000). Every file visibly stamped «نموذج افتراضي». Generate the PNGs programmatically (e.g. an HTML/SVG template rendered to PNG) or draw them by hand — never use real bank branding.
+1. **Demo documents** in `public/demo-docs/`: `statement-nov.png`, `message-nov.png` (WhatsApp-style, office manager asks for 3,000 back), `receipt-nov.png` (transfer 3,000 SAR on 2026‑11‑28 to «خ. م.»), plus `statement.csv` (Oct + Nov deposits of 4,000, and an ATM withdrawal of 3,000 on 2026-10-28 that corroborates the October cash return — S8 logic). Every file visibly stamped «نموذج افتراضي». Generate the PNGs programmatically (e.g. an HTML/SVG template rendered to PNG) or draw them by hand — never use real bank branding.
 2. **CSV import helper** `lib/ai/csv.ts` using papaparse → `FactEvent[]` drafts (`confirmedByUser: false`) for M1 to show for confirmation.
 3. **Attachment hashing**: `hashFile(file: File) → Promise<Attachment>` in `lib/crypto/hash.ts` (sha256 of bytes + dataUrl for preview).
 4. **`/api/extract` hardening**: limit body size (~5 MB), validate mime, keep fallback; optional Gemini branch when `GEMINI_API_KEY` is set and `ANTHROPIC_API_KEY` is not. Add a Vitest test for the fallback path (no network).

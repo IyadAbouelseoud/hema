@@ -6,7 +6,7 @@ Hackathon prototype by Team Bunyan. **All data is fictional (نموذج افتر
 npm install
 cp .env.example .env.local   # optional: add ANTHROPIC_API_KEY; works offline without it
 npm run dev                  # http://localhost:3000
-npm test                     # engine scenarios S1–S7
+npm test                     # engine scenarios S1–S8
 ```
 
 - Rules for every AI agent: [`AGENTS.md`](AGENTS.md)

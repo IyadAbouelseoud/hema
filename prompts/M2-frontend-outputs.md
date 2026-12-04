@@ -9,12 +9,12 @@ You are a senior frontend engineer and UI designer specializing in Arabic RTL in
 </context>
 
 <task>
-1. **Design system** — calm legal palette, cards, badges for evidence levels (موثّق green, رسالة blue, إفادة amber) and severities (high/warn/info). Put shared pieces in `components/ui/**` and export them for M1.
+1. **Design system** — calm legal palette, cards, badges for evidence levels (موثّق green, رسالة blue, مدعوم بقرينة purple, إفادة amber) and severities (high/warn/info). Put shared pieces in `components/ui/**` and export them for M1.
 2. **Landing `/`** — one-line problem («سارة مسجّلة في التأمينات بـ4,000. كم بقي معها فعلاً؟»), CTA «ابدأ ملف سارة التجريبي» → `/case/sara-demo`, links to verify/tests/vision.
 3. **F6 `/case/[id]/file`** — one printable A4 page: alias, baseline, timeline table (date, event, amount, source, evidence), monthly figures with source of each, findings with legal refs + «قد تنطبق — تحتاج مراجعة قانونية», chosen destination(s), fingerprint (ltr, monospace), QR → `/verify?h=<hash>`, «تنزيل نسخة البيانات (JSON)» downloading `fileBundle(...)`, footer «نموذج افتراضي» + `FINGERPRINT_NOTE_AR`. Hide buttons with `.no-print`.
 4. **F7 routing chooser** (on the file page) — list `suggestedRoutes`, checkboxes, optional "I suspect forgery/fraud" toggle that adds PP_NAZAHA, fixed note `NO_PROTECTION_NOTE_AR`. Never send anything.
 5. **F8 `/verify`** — read `?h=`, upload JSON → recompute `fingerprint(JSON.parse(text))` → «مطابق ✓» or «غير مطابق ✗ — تم تعديل الملف بعد إنشائه». Also allow pasting a hash.
-6. **F9 `/tests`** — keep the existing live logic; restyle the table and the «7/7 ناجحة» headline.
+6. **F9 `/tests`** — keep the existing live logic; restyle the table and the «8/8 ناجحة» headline.
 7. **`/vision`** — mock cards labelled «رؤية مستقبلية»: regulator dashboard (min group size note), «مكتب تدريب معتمد» badge, Tamheer/HRDF link, legislative proposal, Nafath/Qiwa/Mudad/GOSI via official partnership. No working features here.
 </task>
 
@@ -36,7 +36,7 @@ Stop and ask before adding dependencies or shadcn components, deleting files, ed
 <done_when>
 - Sara's file prints cleanly on one A4 page in Chrome print preview (Arabic shapes correctly, no clipped tables).
 - Download JSON → upload to `/verify` → «مطابق ✓»; change one amount 3000→2000 → «غير مطابق ✗».
-- `/tests` shows 7/7.
+- `/tests` shows 8/8.
 - `npm run typecheck && npm run lint && npm test && npm run build` pass.
 </done_when>
 

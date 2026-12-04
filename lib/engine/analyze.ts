@@ -12,12 +12,23 @@ function finding(code: FindingCode, severity: Finding["severity"], message: stri
 
 const srcs = (xs: FactEvent[]): Figure["sources"] => xs.map((e) => ({ eventId: e.id, evidence: e.source.evidence }));
 
+/** S8: a non-documented cash return is «مدعوم بقرينة» if an ATM withdrawal of ~the same amount
+ *  happened 0–3 days after the linked request or the month's payday. Never becomes "documented". */
+export function isCorroborated(ret: FactEvent, ev: FactEvent[]): boolean {
+  if (isDocumented(ret) || ret.method !== "cash") return false;
+  const anchors = ev.filter((e) => e.id === ret.linkedRequestId || (e.kind === "salary_deposit" && monthOf(e) === monthOf(ret)));
+  return ev.some((w) => w.kind === "atm_withdrawal"
+    && Math.abs((w.amount ?? 0) - (ret.amount ?? 0)) <= (ret.amount ?? 0) * RULES.ATM_AMOUNT_TOLERANCE
+    && anchors.some((a) => { const d = daysBetween(a.date, w.date); return d >= 0 && d <= RULES.ATM_WINDOW_DAYS; }));
+}
+
 function ledgerFor(month: string, c: CaseFile, ev: FactEvent[]): MonthLedger {
   const inMonth = ev.filter((e) => monthOf(e) === month);
   const deposits = inMonth.filter((e) => e.kind === "salary_deposit");
   const executed = inMonth.filter((e) => e.kind === "return_executed");
   const execDoc = executed.filter(isDocumented);
-  const execWeak = executed.filter((e) => !isDocumented(e)); // statement or message
+  const execWeak = executed.filter((e) => !isDocumented(e)); // statement, message or circumstantial
+  const execCirc = execWeak.filter((e) => isCorroborated(e, ev));
   const linked = new Set(ev.filter((e) => e.kind === "return_executed" && e.linkedRequestId).map((e) => e.linkedRequestId));
   const openReqs = inMonth.filter((e) => e.kind === "return_request" && !linked.has(e.id));
 
@@ -32,12 +43,13 @@ function ledgerFor(month: string, c: CaseFile, ev: FactEvent[]): MonthLedger {
     { label: "المودَع", value: deposited, sources: srcs(deposits) },
     { label: "المُرجَع (موثّق)", value: returnedDocumented, sources: srcs(execDoc) },
     { label: "المُرجَع (بإفادة فقط)", value: returnedStatementOnly, sources: srcs(execWeak) },
+    { label: "منه مدعوم بقرينة (سحب صراف)", value: sum(execCirc), sources: srcs(execCirc) },
     { label: "طلبات إرجاع لم تُنفَّذ", value: sum(openReqs), sources: srcs(openReqs) },
     { label: "المتبقي (موثّق)", value: retainedDocumented, sources: srcs([...deposits, ...execDoc]) },
     { label: "المتبقي (حسب الإفادة)", value: retainedPerStatement, sources: srcs([...deposits, ...execDoc, ...execWeak]) },
   ];
   return { month, registered: c.registeredWage, deposited, returnedDocumented, returnedStatementOnly,
-    requestedNotExecuted: sum(openReqs), retainedDocumented, retainedPerStatement, figures };
+    requestedNotExecuted: sum(openReqs), returnedCircumstantial: sum(execCirc), retainedDocumented, retainedPerStatement, figures };
 }
 
 /** Pure: same input → same output (except generatedAt). Only confirmed events count. */
@@ -65,8 +77,13 @@ export function analyzeCase(c: CaseFile, now: Date = new Date()): Analysis {
     if (L.requestedNotExecuted > 0)
       findings.push(finding("REQUEST_NOT_EXECUTED", "info",
         `طلب إرجاع ${fmt(L.requestedNotExecuted)} محفوظ في السجل — لم يُخفِّض أي رقم`, inM.filter((e) => e.kind === "return_request" && !ev.some((x) => x.linkedRequestId === e.id)).map((e) => e.id), L.month));
-    if (L.returnedStatementOnly > 0)
-      findings.push(finding("STATEMENT_ONLY_RETURN", "info", "إرجاع مدعوم بإفادة فقط — يُنصح بإضافة دليل", inM.filter((e) => e.kind === "return_executed" && !isDocumented(e)).map((e) => e.id), L.month));
+    const weak = inM.filter((e) => e.kind === "return_executed" && !isDocumented(e));
+    const circ = weak.filter((e) => isCorroborated(e, ev));
+    const bare = weak.filter((e) => !circ.includes(e));
+    if (circ.length)
+      findings.push(finding("CIRCUMSTANTIAL_RETURN", "info", "إرجاع نقدي مدعوم بقرينة (سحب من الصراف بنفس المبلغ) — يبقى خارج الرقم الموثّق", [...circ.map((e) => e.id), ...ev.filter((e) => e.kind === "atm_withdrawal").map((e) => e.id)], L.month));
+    if (bare.length)
+      findings.push(finding("STATEMENT_ONLY_RETURN", "info", "إرجاع مدعوم بإفادة فقط — يُنصح بإضافة دليل", bare.map((e) => e.id), L.month));
     const unknown = inM.filter((e) => e.kind === "outgoing_transfer");
     if (unknown.length)
       findings.push(finding("UNKNOWN_TRANSFER", "info", "تحويل يحتاج توضيح — لا يُحتسب إرجاعًا", unknown.map((e) => e.id), L.month));

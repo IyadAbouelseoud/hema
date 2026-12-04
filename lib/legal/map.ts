@@ -7,6 +7,7 @@ export const FINDING_MAP: Record<FindingCode, { legalRefIds: string[]; routeIds:
   RETURN_WITHOUT_CONSENT_DOC: { legalRefIds: ["LL-92"], routeIds: ["HRSD"] },
   REQUEST_NOT_EXECUTED:       { legalRefIds: [], routeIds: [] },
   STATEMENT_ONLY_RETURN:      { legalRefIds: [], routeIds: [] },
+  CIRCUMSTANTIAL_RETURN:      { legalRefIds: [], routeIds: [] },
   UNKNOWN_TRANSFER:           { legalRefIds: [], routeIds: [] },
   SUPERVISION_GAP:            { legalRefIds: ["REG-34", "REG-32"], routeIds: ["MOJ_SBA"] },
   HOURS_OVER_LIMIT:           { legalRefIds: ["LL-98", "LL-107"], routeIds: ["HRSD"] },

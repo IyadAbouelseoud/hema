@@ -1,5 +1,5 @@
 // FROZEN CONTRACT — build-blueprint.md §4. Do not change without the M6 + M3 + M1 sign-off (see AGENTS.md §4).
-export type EvidenceLevel = "documented" | "message" | "statement";
+export type EvidenceLevel = "documented" | "message" | "statement" | "circumstantial"; // circumstantial = «مدعوم بقرينة» (statement + matching ATM withdrawal) — added for S8, approved by M6 4 Dec
 export type SourceType = "bank_statement" | "bank_receipt" | "message_screenshot" | "contract" | "gosi_certificate" | "trainee_statement" | "task_log";
 
 export interface Attachment { id: string; name: string; mime: string; sha256: string; dataUrl?: string; }
@@ -12,7 +12,8 @@ export type EventKind =
   | "return_executed"       // money actually given back (transfer or cash)
   | "outgoing_transfer"     // trainee → someone, purpose unknown
   | "task"                  // a task performed
-  | "hours";                // hours worked in a week
+  | "hours"                 // hours worked in a week
+  | "atm_withdrawal";       // cash withdrawn by trainee (S8 corroboration for cash returns)
 
 export interface FactEvent {
   id: string; kind: EventKind; date: string;          // ISO yyyy-mm-dd
@@ -39,7 +40,7 @@ export interface CaseFile {
 
 export type FindingCode =
   | "RETAINED_BELOW_REGISTERED" | "RETURN_OVER_HALF" | "RETURN_WITHOUT_CONSENT_DOC"
-  | "REQUEST_NOT_EXECUTED" | "UNKNOWN_TRANSFER" | "STATEMENT_ONLY_RETURN"
+  | "REQUEST_NOT_EXECUTED" | "UNKNOWN_TRANSFER" | "STATEMENT_ONLY_RETURN" | "CIRCUMSTANTIAL_RETURN"
   | "SUPERVISION_GAP" | "HOURS_OVER_LIMIT" | "REGISTRATION_DELAY" | "NO_ISSUE";
 
 export interface Figure { label: string; value: number; sources: { eventId: string; evidence: EvidenceLevel }[]; }
@@ -47,6 +48,7 @@ export interface Figure { label: string; value: number; sources: { eventId: stri
 export interface MonthLedger {
   month: string; registered: number; deposited: number;
   returnedDocumented: number; returnedStatementOnly: number; requestedNotExecuted: number;
+  returnedCircumstantial: number;                     // subset of returnedStatementOnly backed by an ATM withdrawal (S8)
   retainedDocumented: number; retainedPerStatement: number; figures: Figure[];
 }
 

@@ -18,8 +18,9 @@ If these disagree: types.ts > blueprint > your role prompt. Report the conflict 
 - **Nothing is sent automatically** to any authority. The trainee chooses a destination; the file just prints it.
 - **Legal wording:** every legal reference on screen shows «قد تنطبق — تحتاج مراجعة قانونية». Never write a verdict ("the firm violated…"). Facts, sources, evidence levels.
 - **A return request NEVER reduces any retained figure.** An unlinked outgoing transfer is NEVER a return.
+- **Never advise or build features that record people without consent** (possible Anti-Cyber Crime Law issue). Corroboration = ATM withdrawal, messages, timestamped logs, witnesses.
 - **Golden rule:** anything shown live really works; anything not built goes on `/vision` labelled «رؤية مستقبلية».
-- **Scope = blueprint §1.1 (F1–F9) and scenarios S1–S7.** No extra features, evidence levels, event kinds or scenarios unless BUNYAN approves in writing in `docs/HANDOFF.md`.
+- **Scope = blueprint §1.1 (F1–F9), scenarios S1–S8, and the approved cash-return addition (`atm_withdrawal` event + «مدعوم بقرينة» evidence level `circumstantial`).** No other features, evidence levels, event kinds or scenarios unless BUNYAN approves in writing in `docs/HANDOFF.md`.
 
 ## 3. Ownership (edit only what your role owns)
 | Path | Owner |

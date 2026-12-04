@@ -107,6 +107,8 @@ export function analyzeCase(c: CaseFile, now: Date = new Date()): Analysis {
       findings.push(finding("REGISTRATION_DELAY", "info", `القيد بعد ${d} يومًا من التعاقد (المهلة ${RULES.REGISTRATION_DEADLINE_DAYS} أيام)`, []));
   }
 
+  findings.push(...dailyLoopFindings(c, ev, now));
+
   if (!findings.length) findings.push(finding("NO_ISSUE", "info", "لا توجد ملاحظات", []));
   return { months: ledgers, supervisionGapPct, findings, generatedAt: now.toISOString(), engineVersion: ENGINE_VERSION };
 }
@@ -132,4 +134,72 @@ export function suggestLinks(c: CaseFile): LinkSuggestion[] {
 export function confirmLink(c: CaseFile, s: LinkSuggestion): CaseFile {
   return { ...c, events: c.events.map((e) => e.id === s.transferId
     ? { ...e, kind: "return_executed", linkedRequestId: s.requestId, confirmedByUser: true } : e) };
+}
+
+// ---------------- v2: daily loop (attendance, reports, payday) ----------------
+
+/** ISO week key "2026-W47" for a yyyy-mm-dd date (UTC). */
+export function isoWeek(date: string): string {
+  const d = new Date(`${date.slice(0, 10)}T00:00:00Z`);
+  const day = (d.getUTCDay() + 6) % 7;                // Mon=0
+  d.setUTCDate(d.getUTCDate() - day + 3);             // Thursday of this week
+  const firstThu = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
+  const week = 1 + Math.round(((d.getTime() - firstThu.getTime()) / 86400000 - 3 + ((firstThu.getUTCDay() + 6) % 7)) / 7);
+  return `${d.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
+}
+
+/** Minutes of one attendance record (0 if not checked out). */
+export function attendanceMinutes(e: FactEvent): number {
+  const a = e.attendance;
+  if (!a) return 0;
+  if (a.minutes !== undefined) return a.minutes;
+  if (!a.checkOut) return 0;
+  return Math.max(0, Math.round((Date.parse(a.checkOut) - Date.parse(a.checkIn)) / 60000));
+}
+
+/** Weekly hours from attendance (preferred) or legacy weekly "hours" events. */
+export function weeklyHours(ev: FactEvent[]): { week: string; hours: number; eventIds: string[]; complete: boolean }[] {
+  const byWeek = new Map<string, { mins: number; ids: string[]; days: number }>();
+  for (const e of ev.filter((x) => x.kind === "attendance")) {
+    const k = isoWeek(e.date); const w = byWeek.get(k) ?? { mins: 0, ids: [], days: 0 };
+    w.mins += attendanceMinutes(e); w.ids.push(e.id); w.days += 1; byWeek.set(k, w);
+  }
+  const out = [...byWeek.entries()].map(([week, w]) => ({ week, hours: Math.round((w.mins / 60) * 10) / 10, eventIds: w.ids, complete: w.days >= 5 }));
+  for (const h of ev.filter((x) => x.kind === "hours" && x.hours !== undefined))
+    if (!byWeek.has(isoWeek(h.date))) out.push({ week: isoWeek(h.date), hours: h.hours!, eventIds: [h.id], complete: true });
+  return out.sort((a, b) => a.week.localeCompare(b.week));
+}
+
+function dailyLoopFindings(c: CaseFile, ev: FactEvent[], now: Date): Finding[] {
+  const out: Finding[] = [];
+
+  // Hours below the training minimum — only for complete weeks (5 attendance days) or weekly "hours" logs.
+  for (const w of weeklyHours(ev).filter((w) => w.complete && w.hours < RULES.WEEKLY_HOURS_MIN))
+    out.push(finding("HOURS_BELOW_MIN", "warn", `${w.hours} ساعة مسجّلة في الأسبوع ${w.week} (الحد الأدنى للتدريب ${RULES.WEEKLY_HOURS_MIN})`, w.eventIds));
+
+  // Over the weekly limit, from attendance (legacy weekly "hours" events are handled above).
+  for (const w of weeklyHours(ev).filter((w) => w.hours > RULES.WEEKLY_HOURS_LIMIT && ev.find((e) => e.id === w.eventIds[0])?.kind === "attendance"))
+    out.push(finding("HOURS_OVER_LIMIT", "warn", `${w.hours} ساعة في الأسبوع ${w.week} (الحد ${RULES.WEEKLY_HOURS_LIMIT})`, w.eventIds));
+
+  // Payday declarations («إقرار استلام الراتب»). Silence is NEVER treated as "received".
+  for (const p of ev.filter((e) => e.kind === "payday_confirmation" && e.payday)) {
+    const d = p.payday!;
+    if (d.status === "late") out.push(finding("PAY_LATE", "warn", `أفاد المتدرب بتأخر أجر ${d.month}${d.daysLate ? ` ${d.daysLate} يومًا` : ""}${c.expectedPayday ? ` (موعد الاستحقاق يوم ${c.expectedPayday})` : ""}`, [p.id], d.month));
+    if (d.status === "partial") out.push(finding("PAY_PARTIAL", "high", `أفاد المتدرب باستلام ${fmt(d.receivedAmount ?? 0)} من ${fmt(d.expectedAmount ?? c.contractWage)} عن ${d.month}`, [p.id], d.month));
+    if (d.status === "not_received") out.push(finding("PAY_NOT_RECEIVED", "high", `أفاد المتدرب بعدم استلام أجر ${d.month}`, [p.id], d.month));
+  }
+
+  // Reports waiting for the supervisor's sign-off.
+  const stale = ev.filter((e) => e.kind === "daily_report" && e.report?.signoff.status === "pending" && daysBetween(e.date, now.toISOString().slice(0, 10)) > RULES.SIGNOFF_PENDING_DAYS);
+  if (stale.length) out.push(finding("REPORTS_UNSIGNED", "info", `${stale.length} تقرير يومي بانتظار اعتماد المشرف أكثر من ${RULES.SIGNOFF_PENDING_DAYS} أيام`, stale.map((e) => e.id)));
+
+  // Plan coverage: are the plan items actually being trained?
+  const inPlan = ev.filter((e) => (e.kind === "daily_report" && e.report?.inPlan) || (e.kind === "task" && e.task?.inPlan));
+  if (c.trainingPlan.length && inPlan.length >= RULES.PLAN_COVERAGE_MIN_REPORTS) {
+    const covered = new Set(inPlan.map((e) => e.report?.planItem ?? e.task?.planItem).filter(Boolean));
+    const pct = Math.round((c.trainingPlan.filter((p) => covered.has(p)).length / c.trainingPlan.length) * 100);
+    if (pct < RULES.PLAN_COVERAGE_MIN_PCT)
+      out.push(finding("PLAN_COVERAGE_LOW", "warn", `${pct}% فقط من بنود خطة التدريب ظهرت في السجل`, inPlan.map((e) => e.id)));
+  }
+  return out;
 }

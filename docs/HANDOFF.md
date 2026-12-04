@@ -4,6 +4,37 @@ Newest entry on top. Format and rules: `AGENTS.md` §7. Read the last 10 entries
 
 ---
 
+### [2026-12-05 00:40 Riyadh] M6 (by Claude) — CONTRACT-CHANGE v2 approved: two-sided integrity, daily loop, office zones, console, Gemini
+- Branch/PR: claude/project-thread-ohj2ag / PR (see GitHub)
+- Done:
+  - Inputs: a 1-hour lawyer meeting, the first 7 trainee survey responses (`docs/research/2026-12-04-survey-n7.md`) and a 6-track research report (`docs/research/2026-12-05-feedback-research.md`, notes in `docs/research/notes/`).
+  - Spec: `docs/blueprint-v2.md` (wins over v1), `docs/design-system.md`, `docs/integrations.md`, `docs/TASKS.md`.
+  - `lib/types.ts` (additive only):
+    - EventKinds: attendance, daily_report, payday_confirmation, course_fee.
+    - Optional CaseFile fields: officeId, track, expectedPayday, payAgreement, fundedBy, city, practiceAreas.
+    - FindingCodes: HOURS_BELOW_MIN, PAY_LATE, PAY_PARTIAL, PAY_NOT_RECEIVED, REPORTS_UNSIGNED, PLAN_COVERAGE_LOW.
+    - RouteIds: HRSD_AMICABLE, HRDF.
+    - New types: Office, OfficeSignals, OfficeScore, Complaint, TriageResult, ReviewNote, Inspection, OfficeDecision, RelocationOption, HoursStatement, SupportTicket, AuditEntry, RightsTip, Role.
+  - Engine baseline:
+    - `analyzeCase` v2 findings.
+    - `office.ts`: `signalsFromCases`, `scoreOffice`, `relocationOptions`.
+    - `triage.ts`: `triageComplaint`, which never rejects.
+    - New rules in `rules.ts`: `WEEKLY_HOURS_MIN` 30, zones 75/50, SLA 5/15/21.
+    - ENGINE_VERSION 0.2.0.
+  - Crypto: `lib/crypto/chain.ts` (hash-chained audit log, `verifyChain`, `CHAIN_NOTE_AR`).
+  - AI: Gemini via REST (`lib/ai/gemini.ts`, default model `gemini-3.8-flash`). `/api/extract` switched to Gemini with a 5 MB limit. New `/api/triage`, which only polishes text. Both have offline fallbacks.
+  - Fixtures:
+    - Sara gained an attendance week, reports and payday declarations.
+    - `lib/fixtures/network.ts`: 6 fictional offices, Reem, Fahd, healthy trainees, 3 complaints, 2 tickets.
+    - `lib/legal/tips.ts`: 9 rights tips (M5 must approve).
+    - Ref `MOJ-HRS` (30 h/week, `verified:false`).
+  - Scenarios S9–S13 and `tests/v2.test.ts`. Zones today: Ufuq 51 yellow (red recommended after a `serious` inspection), the others green, Wafa provisional.
+  - AGENTS.md v2 (new non-negotiables, M5-console ownership, Gemini). Prompts M1–M4 upgraded; new `prompts/M5-console.md`.
+- Checks: typecheck ✓ · lint ✓ · test ✓ (29 passed) · build ✓
+- Next: M2 T-M2-1 and M5 T-M5-1 first (by Sat 11 AM), then follow `docs/TASKS.md`.
+- Blocked by / REQUEST to M5: the lawyer must confirm the blueprint-v2 §14 items. The first is whether training hours carry over when an office is removed, because relocation depends on it. M5 must also approve every `RIGHTS_TIPS` text.
+- Contract/scope questions for M6: BUNYAN chose "full regulator console as P0" (5 Dec, 00:10). The cut list is in blueprint-v2 §12 and is decided Sun 2 PM. `@anthropic-ai/sdk` can be removed (M6 call).
+
 ### [2026-12-04 17:50 Riyadh] M6 (by Claude) — CONTRACT-CHANGE approved: S8 cash return «مدعوم بقرينة»
 - Branch/PR: main
 - Done:

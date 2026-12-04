@@ -19,8 +19,35 @@ const tasks: FactEvent[] = Array.from({ length: 20 }, (_, i) => {
   };
 });
 
+// v2 daily loop: one week of attendance + end-of-day reports (Nov 23–27), and payday declarations.
+const WEEK = ["2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27"];
+const REPORTS: [string, boolean, string | undefined, "approved" | "pending" | "returned"][] = [
+  ["صياغة مذكرة جوابية في قضية عمالية (نموذج افتراضي)", true, PLAN[0], "approved"],
+  ["حضور جلسة في المحكمة العمالية مع المحامي المشرف", true, PLAN[1], "approved"],
+  ["توصيل مستندات خاصة للمدير", false, undefined, "approved"],
+  ["بحث في سوابق قضائية عن الحسم من الأجر", true, PLAN[2], "pending"],
+  ["إعداد مسودة استشارة لعميل", true, PLAN[3], "pending"],
+];
+export const SARA_WEEK: FactEvent[] = WEEK.flatMap((d, i): FactEvent[] => [
+  { id: `att-${d}`, kind: "attendance", date: d, attendance: { checkIn: `${d}T08:55:00+03:00`, checkOut: `${d}T18:10:00+03:00`, geo: "inside" },
+    source: { type: "attendance_log", evidence: "documented", attachmentIds: [], note: "تسجيل حضور وانصراف داخل نطاق المكتب (نعم/لا فقط — لا تُحفظ الإحداثيات)" }, confirmedByUser: true },
+  { id: `rep-${d}`, kind: "daily_report", date: d,
+    report: { summaryAr: REPORTS[i][0], inPlan: REPORTS[i][1], planItem: REPORTS[i][2], hours: 9,
+      signoff: REPORTS[i][3] === "approved" ? { status: "approved", by: "المحامي المشرف (افتراضي)", at: `${d}T19:00:00+03:00` } : { status: REPORTS[i][3] } },
+    source: { type: "supervisor_signoff", evidence: REPORTS[i][3] === "approved" ? "documented" : "statement", attachmentIds: [] }, confirmedByUser: true },
+]);
+const PAYDAYS: FactEvent[] = [
+  { id: "pay-2026-10", kind: "payday_confirmation", date: "2026-10-27", month: "2026-10", payday: { month: "2026-10", status: "received", expectedAmount: 4000, receivedAmount: 4000 },
+    source: { type: "payday_declaration", evidence: "statement", attachmentIds: [], note: "إقرار المتدربة بعد إشعار صرف الأجر (محاكاة مدد)" }, confirmedByUser: true },
+  { id: "pay-2026-11", kind: "payday_confirmation", date: "2026-11-27", month: "2026-11", payday: { month: "2026-11", status: "received", expectedAmount: 4000, receivedAmount: 4000 },
+    source: { type: "payday_declaration", evidence: "statement", attachmentIds: [], note: "إقرار: استلمت كامل المبلغ — ثم طُلب إرجاع جزء منه" }, confirmedByUser: true },
+];
+
 export const SARA: CaseFile = {
   id: "sara-demo", traineeAlias: "سارة (افتراضي)",
+  officeId: "off-ufuq", supervisorAlias: "المحامي المشرف (افتراضي)", track: "office",
+  expectedPayday: 27, payAgreement: "written", fundedBy: "office",
+  city: "جدة", practiceAreas: ["عمالي", "تجاري"],
   registeredWage: 4000, contractWage: 4000,
   contractDate: "2026-09-01", registrationDate: "2026-09-12",
   trainingPlan: PLAN,
@@ -35,6 +62,8 @@ export const SARA: CaseFile = {
     { id: "nov-trf", kind: "return_executed", date: "2026-11-28", month: "2026-11", amount: 3000, method: "transfer", linkedRequestId: "nov-req", counterparty: { label: "خ. م.", identitySource: "statement" }, source: doc("bank_receipt", "المبلغ والتاريخ من الإيصال؛ هوية المستلم من إفادة سارة"), aiSuggested: true, confirmedByUser: true },
     ...tasks,
     { id: "hrs-1116", kind: "hours", date: "2026-11-16", hours: 55, source: stmt("سجل ساعات"), confirmedByUser: true },
+    ...PAYDAYS,
+    ...SARA_WEEK,
   ],
 };
 

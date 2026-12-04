@@ -15,6 +15,8 @@ export const LEGAL_REFS: Record<string, LegalRef> = {
   "LL-94":  { id: "LL-94",  law: "نظام العمل", article: "م94", quoteAr: "للمحكمة إلزام صاحب العمل برد ما اقتُطع دون وجه حق مع غرامة لا تزيد على ضعفه", url: HRSD, verified: false },
   "LL-98":  { id: "LL-98",  law: "نظام العمل", article: "م98", quoteAr: "لا يجوز تشغيل العامل أكثر من ثماني ساعات يوميًا أو ثمانٍ وأربعين ساعة أسبوعيًا", url: HRSD, verified: false },
   "LL-107": { id: "LL-107", law: "نظام العمل", article: "م107", quoteAr: "يُدفع عن ساعات العمل الإضافية أجر إضافي يعادل أجر الساعة مضافًا إليه 50%", url: HRSD, verified: false },
+  // v2 — added 2026-12-05 from research; M5 MUST verify the decision number and wording before demo.
+  "MOJ-HRS": { id: "MOJ-HRS", law: "قرار وزير العدل (سبتمبر 2025) — تنظيم التدريب", article: "الحد الأدنى لساعات التدريب", quoteAr: "حد أدنى لساعات التدريب: ست ساعات يوميًا أو ثلاثون ساعة أسبوعيًا", url: "https://sabq.org/saudia/9327epuh62", verified: false },
 };
 
 export const LEGAL_DISCLAIMER_AR = "قد تنطبق — تحتاج مراجعة قانونية";

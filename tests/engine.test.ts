@@ -5,9 +5,10 @@ import { SARA, SARA_DEMO_START } from "@/lib/fixtures/sara";
 import { fingerprint } from "@/lib/crypto/hash";
 import { fileBundle } from "@/lib/crypto/canonical";
 
-describe("scenarios S1–S8", () => {
+const NOW = new Date("2026-12-04T00:00:00Z");
+describe("scenarios S1–S13", () => {
   for (const s of SCENARIOS) it(`${s.id} ${s.titleAr}`, () => {
-    const a = analyzeCase(s.input);
+    const a = analyzeCase(s.input, NOW);
     const L = a.months.find((m) => m.month === s.expect.month)!;
     if (s.expect.retainedDocumented !== undefined) expect(L.retainedDocumented).toBe(s.expect.retainedDocumented);
     if (s.expect.retainedPerStatement !== undefined) expect(L.retainedPerStatement).toBe(s.expect.retainedPerStatement);

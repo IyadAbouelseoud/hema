@@ -1,7 +1,7 @@
 import type { CaseFile, FactEvent, FindingCode } from "@/lib/types";
 import { SARA } from "./sara";
 
-// S1–S8 (blueprint §8). Shared by Vitest (tests/engine.test.ts) and the /tests page.
+// S1–S8 (blueprint §8) + S9–S13 (blueprint-v2 §6). Shared by Vitest (tests/engine.test.ts) and the /tests page.
 export interface Scenario {
   id: string; titleAr: string; input: CaseFile;
   expect: { month?: string; retainedDocumented?: number; retainedPerStatement?: number; mustInclude: FindingCode[]; mustExclude?: FindingCode[]; supervisionGapPct?: number };
@@ -20,6 +20,11 @@ const A = (amount: number, date = "2026-11-28"): FactEvent => ({ id: "atm", kind
 const CASH = (amount: number): FactEvent => ({ ...X(amount, "statement"), linkedRequestId: "req" });
 
 const M = "2026-11";
+// v2 helpers
+const ATT = (date: string, hours: number): FactEvent => ({ id: `att-${date}`, kind: "attendance", date, attendance: { checkIn: `${date}T09:00:00+03:00`, checkOut: `${date}T${String(9 + hours).padStart(2, "0")}:00:00+03:00`, geo: "inside" }, source: { type: "attendance_log", evidence: "documented", attachmentIds: [] }, confirmedByUser: true });
+const PAY = (status: "late" | "partial" | "not_received", received?: number): FactEvent => ({ id: "pay", kind: "payday_confirmation", date: "2026-11-27", month: M, payday: { month: M, status, expectedAmount: 4000, receivedAmount: received, daysLate: status === "late" ? 6 : undefined }, source: { type: "payday_declaration", evidence: "statement", attachmentIds: [] }, confirmedByUser: true });
+const REP = (date: string): FactEvent => ({ id: `rep-${date}`, kind: "daily_report", date, report: { summaryAr: "بحث قانوني", inPlan: false, signoff: { status: "pending" } }, source: { type: "supervisor_signoff", evidence: "statement", attachmentIds: [] }, confirmedByUser: true });
+const WEEK = ["2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06"];
 export const SCENARIOS: Scenario[] = [
   { id: "S1", titleAr: "شهر سليم", input: base([D(4000)]), expect: { month: M, retainedDocumented: 4000, mustInclude: ["NO_ISSUE"] } },
   { id: "S2", titleAr: "طلب إرجاع لم يُنفَّذ", input: base([D(4000), R(3000)]), expect: { month: M, retainedDocumented: 4000, mustInclude: ["REQUEST_NOT_EXECUTED"], mustExclude: ["RETAINED_BELOW_REGISTERED"] } },
@@ -29,4 +34,10 @@ export const SCENARIOS: Scenario[] = [
   { id: "S6", titleAr: "إرجاع كامل", input: base([D(4000), X(4000, "documented")]), expect: { month: M, retainedDocumented: 0, mustInclude: ["RETURN_OVER_HALF", "RETAINED_BELOW_REGISTERED"] } },
   { id: "S7", titleAr: "ملف سارة الكامل", input: SARA, expect: { month: M, retainedDocumented: 1000, supervisionGapPct: 60, mustInclude: ["SUPERVISION_GAP", "HOURS_OVER_LIMIT", "REGISTRATION_DELAY", "RETAINED_BELOW_REGISTERED"] } },
   { id: "S8", titleAr: "إرجاع نقدي مدعوم بقرينة (سحب صراف)", input: base([D(4000), R(3000), A(3000), CASH(3000)]), expect: { month: M, retainedDocumented: 4000, retainedPerStatement: 1000, mustInclude: ["CIRCUMSTANTIAL_RETURN"], mustExclude: ["STATEMENT_ONLY_RETURN", "RETURN_OVER_HALF", "REQUEST_NOT_EXECUTED"] } },
+  // ---- v2 (blueprint-v2 §6) ----
+  { id: "S9", titleAr: "أسبوع دون الحد الأدنى لساعات التدريب (نزاهة التدريب)", input: base([D(4000), ...WEEK.map((d) => ATT(d, 4))]), expect: { month: M, retainedDocumented: 4000, mustInclude: ["HOURS_BELOW_MIN"], mustExclude: ["HOURS_OVER_LIMIT", "NO_ISSUE"] } },
+  { id: "S10", titleAr: "إقرار: لم أستلم الراتب", input: base([PAY("not_received")]), expect: { mustInclude: ["PAY_NOT_RECEIVED"], mustExclude: ["NO_ISSUE"] } },
+  { id: "S11", titleAr: "إقرار: استلام جزئي للراتب", input: base([D(2000), PAY("partial", 2000)]), expect: { month: M, retainedDocumented: 2000, mustInclude: ["PAY_PARTIAL", "RETAINED_BELOW_REGISTERED"] } },
+  { id: "S12", titleAr: "تقارير يومية بانتظار اعتماد المشرف", input: base([D(4000), REP("2026-11-02"), REP("2026-11-03")]), expect: { month: M, retainedDocumented: 4000, mustInclude: ["REPORTS_UNSIGNED"], mustExclude: ["NO_ISSUE"] } },
+  { id: "S13", titleAr: "إقرار: تأخر الراتب", input: base([D(4000), PAY("late")]), expect: { month: M, retainedDocumented: 4000, mustInclude: ["PAY_LATE"], mustExclude: ["RETAINED_BELOW_REGISTERED"] } },
 ];

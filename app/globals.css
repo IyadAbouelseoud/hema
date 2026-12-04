@@ -1,5 +1,76 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-sans: var(--font-plex), "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
+}
+
+@theme {
+  --color-paper: #FAF7F0;
+  --color-sheet: #FFFFFF;
+  --color-rule: #E4DED1;
+  --color-ink: #1C1B19;
+  --color-ink-2: #5B574F;
+  --color-green-ink: #0F5132;
+  --color-green-wash: #E7F0EA;
+  --color-seal: #B08D3C;
+  --color-ev-documented: #0F5132;
+  --color-ev-message: #1D4E89;
+  --color-ev-circ: #5B3F8C;
+  --color-ev-statement: #8A5A00;
+  --color-zone-green: #1E7B46;
+  --color-zone-yellow: #A66B00;
+  --color-zone-red: #B42318;
+  --radius-control: 6px;
+  --radius-sheet: 10px;
+}
+
+@layer base {
+  body { line-height: 1.75; }
+  h1, h2, h3, h4 { line-height: 1.35; }
+  :focus-visible { outline: 2px solid var(--color-green-ink); outline-offset: 3px; }
+  input, select, textarea { accent-color: var(--color-green-ink); }
+  [dir="ltr"] { font-variant-numeric: tabular-nums; }
+}
+
+@layer components {
+  .page-gutter {
+    @apply mx-auto w-full max-w-[1440px] px-6 lg:px-12;
+  }
+
+  .control {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 py-2 text-base font-medium cursor-pointer disabled:cursor-not-allowed disabled:opacity-50;
+    transition: opacity 120ms, transform 120ms;
+  }
+
+  .control:not(:disabled):hover { opacity: .85; }
+  .control:not(:disabled):active { transform: translateY(1px); }
+  .control-primary { @apply bg-green-ink text-white; }
+  .control-secondary { @apply border border-green-ink bg-sheet text-green-ink; }
+  .control-text { @apply text-green-ink underline underline-offset-4; }
+
+  .field-input {
+    @apply min-h-11 w-full rounded-control border border-ink-2 bg-sheet px-3 py-2 text-ink;
+  }
+
+  .field-input[aria-invalid="true"] { border-color: var(--color-zone-red); }
+
+  .tag {
+    @apply inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-full border px-2.5 py-0.5 text-sm font-medium;
+  }
+}
+
+@keyframes drawer-enter {
+  from { transform: translateX(-1rem); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+
 @media print {
   .no-print { display: none !important; }
   @page { size: A4; margin: 14mm; }

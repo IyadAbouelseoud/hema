@@ -1,38 +1,85 @@
-import { analyzeCase } from "@/lib/engine";
+import type { Metadata } from "next";
+import { PublicHeader } from "@/components/outputs/public-header";
+import { Icon, LedgerTable, Money, NumberValue, Sheet } from "@/components/ui";
+import { analyzeCase, ENGINE_VERSION } from "@/lib/engine";
 import { SCENARIOS } from "@/lib/fixtures/scenarios";
 
-// Owner: M2 (styling) — logic is live already: runs S1–S7 through the real engine.
+export const metadata: Metadata = { title: "لوحة التحقق" };
+
 function run() {
   return SCENARIOS.map((s) => {
-    const a = analyzeCase(s.input, new Date("2026-12-04T00:00:00Z")); // fixed time: keeps the page static
-    const L = a.months.find((m) => m.month === s.expect.month);
-    const codes = a.findings.map((f) => f.code);
-    const ok = (s.expect.retainedDocumented === undefined || L?.retainedDocumented === s.expect.retainedDocumented)
-      && (s.expect.retainedPerStatement === undefined || L?.retainedPerStatement === s.expect.retainedPerStatement)
-      && (s.expect.supervisionGapPct === undefined || a.supervisionGapPct === s.expect.supervisionGapPct)
+    const analysis = analyzeCase(s.input, new Date("2026-12-04T00:00:00Z"));
+    const month = analysis.months.find((m) => m.month === s.expect.month);
+    const codes = analysis.findings.map((f) => f.code);
+    const ok = (s.expect.retainedDocumented === undefined || month?.retainedDocumented === s.expect.retainedDocumented)
+      && (s.expect.retainedPerStatement === undefined || month?.retainedPerStatement === s.expect.retainedPerStatement)
+      && (s.expect.supervisionGapPct === undefined || analysis.supervisionGapPct === s.expect.supervisionGapPct)
       && s.expect.mustInclude.every((c) => codes.includes(c))
       && (s.expect.mustExclude ?? []).every((c) => !codes.includes(c));
-    return { s, L, codes, ok };
+    return { s, month, codes, analysis, ok };
   });
+}
+
+function Codes({ codes }: { codes: string[] }) {
+  return codes.length ? (
+    <ul className="grid gap-1">{codes.map((code) => <li key={code}><bdi dir="ltr" className="break-all font-mono">{code}</bdi></li>)}</ul>
+  ) : <span aria-label="لا توجد ملاحظات">—</span>;
 }
 
 export default function TestsPage() {
   const rows = run();
-  const passed = rows.filter((r) => r.ok).length;
+  const passed = rows.filter((row) => row.ok).length;
+  const allPassed = passed === rows.length;
   return (
-    <main className="mx-auto max-w-5xl p-8">
-      <h1 className="text-2xl font-bold">لوحة التحقق</h1>
-      <p className="mt-1 text-lg">{passed}/{rows.length} ناجحة</p>
-      <table className="mt-6 w-full border-collapse bg-white text-sm">
-        <thead><tr className="bg-stone-100"><th className="p-2 text-start">السيناريو</th><th className="p-2 text-start">المتوقع</th><th className="p-2 text-start">الفعلي</th><th className="p-2">النتيجة</th></tr></thead>
-        <tbody>{rows.map(({ s, L, codes, ok }) => (
-          <tr key={s.id} className="border-t align-top">
-            <td className="p-2">{s.id} · {s.titleAr}</td>
-            <td className="p-2" dir="ltr">retained {s.expect.retainedDocumented ?? "—"} · {s.expect.mustInclude.join(", ")}</td>
-            <td className="p-2" dir="ltr">retained {L?.retainedDocumented ?? "—"} · {codes.join(", ")}</td>
-            <td className="p-2 text-center text-lg">{ok ? "✓" : "✗"}</td>
-          </tr>))}</tbody>
-      </table>
-    </main>
+    <>
+      <PublicHeader current="tests" />
+      <main className="page-gutter max-w-5xl py-12">
+        <p className="mb-2 font-medium text-ink-2">لوحة التحقق</p>
+        <h1 className={`flex flex-wrap items-center gap-3 text-4xl font-bold ${allPassed ? "text-green-ink" : "text-zone-red"}`}>
+          <Icon name={allPassed ? "check" : "alert"} className="size-8" />
+          <span><bdi dir="ltr" className="font-mono">{passed}/{rows.length}</bdi> ناجحة</span>
+        </h1>
+        <p className="mt-2 text-ink-2">مصدر النتيجة — تشغيل السيناريوهات الافتراضية بمحرك إنصاف <bdi dir="ltr" className="font-mono">{ENGINE_VERSION}</bdi></p>
+        <Sheet className="mt-8">
+          <h2 className="mb-3 text-xl font-semibold">سجل السيناريوهات</h2>
+          <div className="divide-y divide-rule border-y border-rule">
+            {rows.map(({ s, month, codes, analysis, ok }) => {
+              const figures = [
+                { label: "المتبقي الموثّق", expected: s.expect.retainedDocumented, actual: month?.retainedDocumented, money: true },
+                { label: "المتبقي حسب الإفادة", expected: s.expect.retainedPerStatement, actual: month?.retainedPerStatement, money: true },
+                { label: "نسبة المهام خارج الخطة", expected: s.expect.supervisionGapPct, actual: analysis.supervisionGapPct, money: false },
+              ];
+              return (
+                <details key={s.id} className="group">
+                  <summary className="grid min-h-11 cursor-pointer list-none grid-cols-[2.5em_1fr_auto_auto] items-center gap-2 rounded-control py-3 text-sm sm:gap-4 sm:text-base [&::-webkit-details-marker]:hidden">
+                    <bdi dir="ltr" className="font-mono text-ink-2">{s.id}</bdi>
+                    <span className="font-medium">{s.titleAr}</span>
+                    <span className={`flex items-center gap-1 ${ok ? "text-green-ink" : "text-zone-red"}`}><Icon name={ok ? "check" : "close"} className="size-4" />{ok ? "ناجح" : "تعذّر التطابق"}</span>
+                    <Icon name="chevron" className="size-4 group-open:rotate-180" />
+                  </summary>
+                  <div className="mb-3 rounded-control bg-paper p-2 sm:p-3">
+                    <LedgerTable caption={`المتوقع والفعلي — ${s.titleAr}`}>
+                      <thead><tr><th scope="col">الفحص</th><th scope="col">المتوقع</th><th scope="col">الفعلي</th></tr></thead>
+                      <tbody>
+                        {figures.filter(({ expected }) => expected !== undefined).map(({ label, expected, actual, money }) => (
+                          <tr key={label}>
+                            <th scope="row">{label}</th>
+                            <td>{money ? <Money amount={expected!} currency /> : <><NumberValue value={expected!} />٪</>}</td>
+                            <td>{actual == null ? "—" : money ? <Money amount={actual} currency /> : <><NumberValue value={actual} />٪</>}</td>
+                          </tr>
+                        ))}
+                        <tr><th scope="row">الملاحظات</th><td><Codes codes={s.expect.mustInclude} /></td><td><Codes codes={codes} /></td></tr>
+                        {!!s.expect.mustExclude?.length && <tr><th scope="row">ملاحظات يُفترض غيابها</th><td><Codes codes={s.expect.mustExclude} /></td><td><Codes codes={s.expect.mustExclude.filter((code) => codes.includes(code))} /></td></tr>}
+                      </tbody>
+                    </LedgerTable>
+                    <p className="mt-2 text-sm text-ink-2">مصدر الرقم — القيم المتوقعة من السيناريو الافتراضي، والقيم الفعلية من محرك إنصاف.</p>
+                  </div>
+                </details>
+              );
+            })}
+          </div>
+        </Sheet>
+      </main>
+    </>
   );
 }

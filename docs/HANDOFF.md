@@ -4,6 +4,20 @@ Newest entry on top. Format and rules: `AGENTS.md` §7. Read the last 10 entries
 
 ---
 
+### [2026-12-05 08:40 Riyadh] M2 (design lead, by Claude for BUNYAN) — «المحضر» public pages: landing, scenarios, vision
+- Branch/PR: claude/project-thread-tokciy-pages → into m2/public-pages (stacked on PR #3) / see GitHub
+- Done:
+  - Public header: Wordmark + underline nav (vision now in the nav).
+  - Landing: docket triad, Markazi headline, stacked-sheet exhibit (ledger + الهامش + double-ruled total + «مختوم» sample seal, not a proof claim), أولًا/ثانيًا/ثالثًا survey register (n=7), PhotoCraft-finished image band with «صورة توضيحية مولّدة» caption, clause-numbered steps, footer says «لا يمثّل أي جهة حكومية».
+  - /tests: docket triad (engine version, run date, count), display headline, clause-headed ledger. Logic unchanged.
+  - /vision: «غير مبني في النموذج» chip, archive image, every proposal numbered as a clause, agreement in a margin note.
+  - Images in public/brand/ (webp, ~190 KB, served through next/image): p01-docket, p06-archive, p12-lattice, p02-seal. All generated, fictional, no people.
+  - CSS fixes: ledger total double rule spans the whole row; docket rules hidden on phones.
+- Checks: typecheck ✓ · lint ✓ · test ✓ (29 passed) · build ✓
+- Next: printable fact file as an A4 docket (into m2/printable-file).
+- Blocked by / REQUEST to M<X>: none
+- Contract/scope questions for M6: none
+
 ### [2026-12-05 07:45 Riyadh] M2 (design lead, by Claude for BUNYAN) — «المحضر» docket re-skin of the design system
 - Branch/PR: claude/project-thread-tokciy → into m2/design-system (stacked on PR #2) / see GitHub
 - Done:

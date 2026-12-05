@@ -74,8 +74,8 @@
 
   /* docket triad: الرقم · التاريخ · المرفقات */
   .docket { @apply flex flex-wrap border-y border-rule text-sm text-ink-2; border-top-color: var(--color-ink); }
-  .docket > * { @apply py-1.5 pe-5 me-5 border-e border-rule; }
-  .docket > *:last-child { @apply border-e-0 me-0; }
+  .docket > * { @apply py-1.5 pe-5 me-5 sm:border-e border-rule; }
+  .docket > *:last-child { @apply sm:border-e-0 me-0; }
   .docket b { @apply font-medium text-ink; }
 
   /* margin column (الهامش): sources sit beside their row */
@@ -84,8 +84,8 @@
   .margin-note { @apply text-xs leading-relaxed text-ink-2; border-inline-start: 3px double #D9C79C; padding-inline-start: .875rem; }
 
   /* ledger totals: accounting double rule */
-  .ledger th { text-align: start; }
-  .ledger tr.ledger-total td { font-weight: 600; border-bottom: 3px double var(--color-ink) !important; padding-top: .75rem !important; }
+  .ledger :where(th) { text-align: start; }
+  .ledger tr.ledger-total > * { font-weight: 600; border-bottom: 3px double var(--color-ink) !important; padding-top: .75rem !important; }
   .ledger thead th { border-bottom-color: var(--color-ink) !important; }
 
   .redacted { display: inline-block; height: 1.05em; vertical-align: -0.15em; background: var(--color-ink); border-radius: 1px; }

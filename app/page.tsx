@@ -17,7 +17,7 @@ const survey = [
 ];
 
 const rows = [
-  { label: "الأجر المسجّل في التأمينات", value: ledger.registered, source: "بيان التأمينات (محاكاة)" },
+  { label: "الأجر المسجّل في التأمينات", value: ledger.registered, source: "بيان التأمينات في ملف سارة الافتراضي" },
   { label: "الأجر المودَع", value: ledger.deposited, source: "كشف الحساب" },
   { label: "المُرجَع بتحويل", value: -ledger.returnedDocumented, source: "إيصال التحويل" },
 ];

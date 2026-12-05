@@ -4,6 +4,20 @@ Newest entry on top. Format and rules: `AGENTS.md` §7. Read the last 10 entries
 
 ---
 
+### [2026-12-05 09:55 Riyadh] M2 (design lead, by Claude for BUNYAN) — «المحضر» verify: match-and-stamp moment
+- Branch/PR: claude/project-thread-tokciy-verify → into m2/local-verification (stacked on PR #5) / see GitHub
+- Done:
+  - /verify: display headline, a three-step «أولًا/ثانيًا/ثالثًا» explainer, «ولا يُرفع شيء».
+  - Match: the recomputed SHA-256 inks from grey to Diwan green left to right over 400ms, then the «مطابق» SealStamp is stamped once (260ms). This is the only animated seal in the product. Screen readers get the hash once via aria-label.
+  - Mismatch: a red start-border sheet, no seal, hash in grey.
+  - Reduced motion: added `animation-delay: 0` to the global reduced-motion rule so delayed animations end at once.
+  - Verified end-to-end in Chromium: downloaded Sara's JSON from the file page, opened the QR link → «مطابق» + seal; edited one character → «غير مطابق».
+  - Merge note: resolved conflicts with PR #5 in app/page.tsx (kept the new landing, adopted #5's source wording «بيان التأمينات في ملف سارة الافتراضي») and HANDOFF.md (kept every entry).
+- Checks: typecheck ✓ · lint ✓ · test ✓ (29 passed) · build ✓
+- Next: M1 and M5 adopt Wordmark/DocketHeader/Clause/Redacted (REQUEST in the 07:45 entry).
+- Blocked by / REQUEST to M<X>: REQUEST to M2 (Renad): `components/outputs/review/*.webp` (review screenshots from PR #5) look like they belong outside the app source (e.g. docs/review/); please move or drop them.
+- Contract/scope questions for M6: none
+
 ### [2026-12-05 09:20 Riyadh] M2 (design lead, by Claude for BUNYAN) — «المحضر» printable fact file
 - Branch/PR: claude/project-thread-tokciy-file → into m2/printable-file (stacked on PR #4) / see GitHub
 - Done:
@@ -43,6 +57,25 @@ Newest entry on top. Format and rules: `AGENTS.md` §7. Read the last 10 entries
 - Next: stacked PRs into #3 (landing, scenarios, vision + images), #4 (A4 docket file), #5 (verify match-and-stamp).
 - Blocked by / REQUEST to M1 and M5: adopt `Wordmark`, `DocketHeader` and `Clause` on /today and the console; use `Redacted` for trainee names in the console queue until an authorised opening.
 - Contract/scope questions for M6: none. Note: `next dev` rewrites AGENTS.md (Next agentRules); restore it before committing.
+### [2026-12-05 03:08 Riyadh] M2 — Deliver the design system, fact file and verification
+- Branch/PR: `m2/design-system` [#2](https://github.com/IyadAbouelseoud/hema/pull/2), `m2/public-pages` [#3](https://github.com/IyadAbouelseoud/hema/pull/3), `m2/printable-file` [#4](https://github.com/IyadAbouelseoud/hema/pull/4), `m2/local-verification` [#5](https://github.com/IyadAbouelseoud/hema/pull/5)
+- Done:
+  - `/ui` exposes the shared Arabic RTL controls and demo states. Chromium confirmed visible keyboard focus, Tab containment in the drawer and focus restoration after Escape.
+  - The landing page links straight to a completed Sara fixture for review while keeping the requested sign-in CTA. `/tests` evaluates all 13 scenarios and expands the expected and actual results. `/vision` describes seven proposals and the agreements they require.
+  - The complete Sara fixture prints on one A4 page in Chromium with the Arabic ledgers, evidence, legal references, selected referrals, fingerprint, QR, and audit snapshot head. Funding and payday fixtures exercised the HRDF and amicable settlement choices.
+  - JSON exported from the file matches in `/verify`; editing the fictional documented return from `3000` to `2000` gives a mismatch. An intact chain passes and changing entry `seq 2` reports that sequence. Chromium observed no upload request. All six M2 screens fit a 375px viewport.
+  - Screenshots: landing [before](../components/outputs/review/home-before.webp) and [after](../components/outputs/review/home-after.webp) · fact file [before](../components/outputs/review/file-before.webp) and [after](../components/outputs/review/file-after.webp) · [one-page A4 print](../components/outputs/review/file-print.webp).
+  - Changed files: `app/globals.css`, `app/layout.tsx`, `app/page.tsx`, `app/ui/layout.tsx`, `app/ui/page.tsx`, `app/case/[id]/file/page.tsx`, `app/case/[id]/file/print.css`, `app/verify/page.tsx`, `app/tests/page.tsx`, `app/vision/page.tsx`, `docs/HANDOFF.md`.
+  - Shared UI files: `components/ui/controls.tsx`, `drawer.tsx`, `icon.tsx`, `index.ts`, `layout.tsx`, `status.tsx`.
+  - Output files under `components/outputs/`: `case-file.tsx`, `export-data.ts`, `facts.tsx`, `ledgers.tsx`, `public-header.tsx`, `routing-chooser.tsx`, `verification.ts`, `verify-form.tsx`, plus the five linked review images.
+  - Design review §7.1 ✓ IBM Plex Arabic and Mono; flat paper and ink palette. §7.2 ✓ One inline 1.5 px SVG icon set and text symbols. §7.3 ✓ Asymmetric landing layout. §7.4 ✓ Fixture, engine and survey sources with the sample label on each survey signal. §7.5 ✓ Plain action copy. §7.6 ✓ Distinct control, sheet and tag radii; elevation only on the drawer. §7.7 ✓ Hairline rules and no decorative edge accents. §7.8 ✓ Information visible by default or opened by keyboard and touch. §7.9 ✓ Measured main text colours at or above 4.5:1; gold only on the verified seal.
+  - Accessibility review §8 ✓ Visible input labels with associated hints and errors. ✓ Statuses use an icon or shape plus text and colour. ✓ Keyboard focus is visible and trapped in open drawers, with Escape to close. ✓ Arabic RTL document with LTR numbers, hashes and identifiers.
+- Checks: typecheck ✓ · lint ✓ · test ✓ (29 passed) · build ✓
+- Next: M6 reviews the stacked PRs in order, starting with the shared design system.
+- Blocked by / REQUEST to M1 and M5-console: Connect the real trainee audit history when the stores expose it. This branch prints and exports a labelled chain compiled from confirmed facts at file creation. The mandated `/login` CTA reaches the current M1 placeholder until M1 completes its flow.
+- Contract/scope questions for M6: The reference and step examples use Arabic-Indic digits, while the design system mandates Western digits for the whole screen; the implementation follows the Western-digit rule. The required purple evidence token is defined and the UI renders circumstantial evidence in ink with its own link icon to meet the no-purple rule. The full legal excerpts appear on screen and the A4 print lists the citations with their legal-review note.
+
+---
 
 ### [2026-12-05 00:40 Riyadh] M6 (by Claude) — CONTRACT-CHANGE v2 approved: two-sided integrity, daily loop, office zones, console, Gemini
 - Branch/PR: claude/project-thread-ohj2ag / PR (see GitHub)

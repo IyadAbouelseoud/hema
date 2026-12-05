@@ -22,7 +22,7 @@ function run() {
 
 function Codes({ codes }: { codes: string[] }) {
   return codes.length ? (
-    <ul className="grid gap-1">{codes.map((code) => <li key={code}><bdi dir="ltr" className="break-all font-mono">{code}</bdi></li>)}</ul>
+    <ul className="grid gap-1">{[...new Set(codes)].map((code) => <li key={code}><bdi dir="ltr" className="break-all font-mono">{code}</bdi></li>)}</ul>
   ) : <span aria-label="لا توجد ملاحظات">—</span>;
 }
 

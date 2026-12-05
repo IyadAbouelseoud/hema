@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
-import { Button, ButtonLink, EmptyState, Icon, Sheet, Skeleton } from "@/components/ui";
+import { Button, ButtonLink, DocketHeader, DualDate, EmptyState, Icon, SealStamp, Sheet, Skeleton, Wordmark } from "@/components/ui";
 import { CHAIN_NOTE_AR } from "@/lib/crypto/chain";
 import { FINGERPRINT_NOTE_AR } from "@/lib/crypto/hash";
 import { analyzeCase } from "@/lib/engine";
@@ -96,9 +96,20 @@ function Dossier({ caseFile, complete }: { caseFile: CaseFile; complete: boolean
         onSelect={(route, value) => setChosen((list) => value ? [...list, route] : list.filter((item) => item !== route))} />
 
       <Sheet className="file-dossier" aria-labelledby="file-title">
-        <header className="dossier-title flex flex-wrap items-end justify-between gap-3 border-b border-ink pb-3">
-          <div><p className="font-semibold text-green-ink">إنصاف</p><h1 id="file-title" className="text-3xl font-bold">ملف الوقائع</h1></div>
-          <div><p>نموذج افتراضي{complete && " · عينة سارة المكتملة"}</p><bdi dir="ltr" className="font-mono text-ink-2">{caseFile.id}</bdi></div>
+        <header className="dossier-title border-b-[3px] border-double border-ink pb-3">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <Wordmark caption={false} className="dossier-mark" />
+            <p className="border border-dashed border-ink-3 px-2 py-0.5 text-sm text-ink-2">نموذج افتراضي{complete && " · عينة سارة المكتملة"}</p>
+          </div>
+          <h1 id="file-title" className="display mt-4 text-[2.6rem]">ملف الوقائع</h1>
+          <p className="text-sm text-ink-2">وقائع ومصادر ومستويات إثبات. لا يتضمن حكمًا على أي جهة.</p>
+          <DocketHeader className="mt-3"
+            items={[
+              { label: "الملف", value: caseFile.id, mono: true },
+              { label: "التاريخ", value: <DualDate date={analysis.generatedAt} /> },
+              { label: "الوقائع المؤكّدة", value: <bdi dir="ltr">{events.length}</bdi> },
+            ]}
+          />
         </header>
 
         <dl className="dossier-party my-3 grid grid-cols-2 gap-x-3 gap-y-2 text-sm sm:grid-cols-4">
@@ -139,7 +150,7 @@ function Dossier({ caseFile, complete }: { caseFile: CaseFile; complete: boolean
 
         <footer className="dossier-footer grid grid-cols-[1fr_auto] items-center gap-3 border-t border-ink pt-3">
           <div className="min-w-0">
-            <h2 className="font-bold">بصمة الملف</h2>
+            <h2 className="display text-xl">بصمة الملف</h2>
             <bdi dir="ltr" className="block break-all font-mono text-sm">{data?.fingerprint ?? "—"}</bdi>
             <p className="dossier-source">{FINGERPRINT_NOTE_AR}</p>
             <h2 className="mt-1 font-bold">بصمة آخر قيد في سلسلة النسخة المصدّرة</h2>
@@ -147,7 +158,10 @@ function Dossier({ caseFile, complete }: { caseFile: CaseFile; complete: boolean
             <p className="dossier-source">{CHAIN_NOTE_AR}</p>
             <p className="dossier-source">تبدأ هذه السلسلة من لقطة الوقائع المؤكّدة وقت إنشاء الملف.</p>
           </div>
-          {current?.verifyUrl && <Link href={current.verifyUrl} className="grid min-h-11 justify-items-center gap-1 text-sm text-green-ink underline underline-offset-2"><QRCodeSVG value={current.verifyUrl} title="رمز التحقق من بصمة هذا الملف" size={90} marginSize={2} fgColor="#1C1B19" />تحقّق من البصمة</Link>}
+          <div className="flex items-center gap-4">
+          {data && <SealStamp label="مختوم" ring="إنصاف · ملف وقائع مختوم ببصمة · غير معدّل منذ التصدير ·" className="dossier-seal size-24" />}
+          {current?.verifyUrl && <Link href={current.verifyUrl} className="grid min-h-11 justify-items-center gap-1 text-sm text-green-ink underline underline-offset-2"><QRCodeSVG value={current.verifyUrl} title="رمز التحقق من بصمة هذا الملف" size={90} marginSize={2} fgColor="#15171A" />تحقّق من البصمة</Link>}
+          </div>
         </footer>
       </Sheet>
     </div>

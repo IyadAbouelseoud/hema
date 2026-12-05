@@ -157,13 +157,16 @@ export function attendanceMinutes(e: FactEvent): number {
   return Math.max(0, Math.round((Date.parse(a.checkOut) - Date.parse(a.checkIn)) / 60000));
 }
 
-/** The contract models one attendance record per working day. Keep the first record
- *  for each date so duplicate events cannot inflate logged hours or completed days. */
+/** The contract models one attendance record per working day. Keep one record per
+ *  date so duplicates cannot inflate hours; prefer a completed record over an
+ *  earlier check-in-only duplicate, and otherwise keep the first record. */
 function oneAttendancePerDay(events: FactEvent[]): FactEvent[] {
   const byDate = new Map<string, FactEvent>();
+  const isComplete = (e: FactEvent) => Boolean(e.attendance?.checkOut) || e.attendance?.minutes !== undefined;
   for (const e of events.filter((x) => x.kind === "attendance")) {
     const date = e.date.slice(0, 10);
-    if (!byDate.has(date)) byDate.set(date, e);
+    const existing = byDate.get(date);
+    if (!existing || (!isComplete(existing) && isComplete(e))) byDate.set(date, e);
   }
   return [...byDate.values()];
 }

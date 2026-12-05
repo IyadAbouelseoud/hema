@@ -44,6 +44,15 @@ describe("complaints: the AI never rejects; rejection needs two different admins
     expect(S().reviewComplaint("k-weak", "request_info", "نحتاج واقعة واحدة على الأقل").ok).toBe(true);
     expect(S().complaints.find((k) => k.id === "k-weak")!.status).toBe("needs_info");
   });
+  it("a single admin cannot close an undecided complaint (no back-door rejection)", () => {
+    expect(S().reviewComplaint("k-weak", "close", "إغلاق").ok).toBe(false);
+    expect(S().complaints.find((k) => k.id === "k-weak")!.status).toBe("screened");
+  });
+  it("confirm_reject checks the second admin before the note", () => {
+    S().reviewComplaint("k-weak", "propose_reject", "لا توجد وقائع داعمة");
+    const r = S().reviewComplaint("k-weak", "confirm_reject", "");
+    expect(r.ok ? "" : r.errorAr).toMatch(/مراجِعًا ثانيًا/);
+  });
   it("only an admin reviews", () => {
     S().setRole("supervisor");
     expect(S().reviewComplaint("k-sara", "forward", "").ok).toBe(false);

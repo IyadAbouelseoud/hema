@@ -3,9 +3,9 @@
 ### [2026-12-05 14:31 Riyadh] M3 — Prevent duplicate attendance records from inflating hours
 - Branch/PR: `m3/complete-engine-v2` / https://github.com/IyadAbouelseoud/hema/pull/15
 - Done:
-  - Added a single-record-per-date attendance selector and used it in both `weeklyHours` and `hoursStatement`; duplicate daily attendance no longer adds minutes twice or creates an extra completed day.
-  - Updated the duplicate-date test to require 24 hours for four six-hour days plus a duplicate, and added a separate hours-statement deduplication test.
-- Checks: typecheck — (not run after this change) · lint — (not run after this change) · test — (pending; 65 passed before this change, 66 expected after the added test) · build — (not run after this change)
+  - Added a single-record-per-date attendance selector and used it in both `weeklyHours` and `hoursStatement`; it prefers a completed record over an earlier check-in-only duplicate, and duplicate daily attendance cannot add minutes twice or create an extra completed day.
+  - Added tests for four six-hour days plus a duplicate (24 hours, not 30), hours-statement deduplication, and preferring a completed duplicate over an incomplete one.
+- Checks: typecheck — (not run after this change) · lint — (not run after this change) · test — (pending; 65 passed before this change, 67 expected after two added tests) · build — (not run after this change)
 - Next: pull the updated branch, run typecheck, lint, tests and build; inspect the updated result before requesting M6 review.
 - Blocked by / REQUEST to M<X>: none for this fix.
 - Contract/scope questions for M6: the existing REQUEST about a trusted substantiation signal for complaints remains open; no contract or threshold changes made.

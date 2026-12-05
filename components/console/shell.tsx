@@ -75,14 +75,14 @@ function DemoBar({ area }: { area: "admin" | "supervisor" }) {
         <span className="rounded-[2px] border border-dashed border-ink-2 px-1.5 text-xs text-ink-2">عرض تجريبي — لا دخول حقيقي</span>
         <label className="flex items-center gap-2">
           <span className="text-ink-2">الدور</span>
-          <select className="field-input min-h-9 w-auto py-1" value={role} onChange={(e) => setRole(e.target.value as Role)}>
+          <select aria-label="الدور" className="field-input min-h-9 w-auto py-1" value={role} onChange={(e) => setRole(e.target.value as Role)}>
             {(Object.keys(ROLE_AR) as Role[]).map((r) => <option key={r} value={r}>{ROLE_AR[r]}</option>)}
           </select>
         </label>
         {role === "admin" && (
           <label className="flex items-center gap-2">
             <span className="text-ink-2">المراجِع</span>
-            <select className="field-input min-h-9 w-auto py-1" value={actor} onChange={(e) => setActor(e.target.value)}>
+            <select aria-label="المراجِع" className="field-input min-h-9 w-auto py-1" value={actor} onChange={(e) => setActor(e.target.value)}>
               {DEMO_ADMINS.map((a) => <option key={a} value={a}>{a}</option>)}
             </select>
           </label>

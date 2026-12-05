@@ -4,6 +4,29 @@ Newest entry on top. Format and rules: `AGENTS.md` §7. Read the last 10 entries
 
 ---
 
+### [2026-12-05 14:54 Riyadh] M4 — Production Gemini verification and M5 handoff
+- Branch/PR: M4 source prepared from main at 8bebf02 / not opened
+- Done: Deployed the M4 implementation to https://insaf-ten.vercel.app/ with Vercel Drop. Production receipt extraction returned SAR 3,000, 2026-11-28, out, mode gemini. Production triage returned mode gemini with summaryAr, missingAr and toneFlag. Gemini 3.8 Flash uses low thinking and a 45-second deadline, as approved by Suhaib for the demo.
+- Changed files: lib/ai/gemini.ts and this handoff in addition to the M4 implementation files listed below.
+- Checks: typecheck passed · lint passed · test passed (51) · Vercel build Ready. Earlier keyless production confirmed fallback extraction and rules triage. Final source retains no-key tests. The final deployment was tested with the key; no production key was removed for this check.
+- Next: Submit this M4 change set as a separate PR. M1 wires upload and confirmation; M5 adopts the shared helpers in its screens.
+- RESOLVES: M5-console — Platform store, supervisor view and full regulator console (T-M5-1…T-M5-4). Supplies hashFile(file) in lib/crypto/hash.ts, tamperDemo(log, seq) and exportChain(log, payloads?) in lib/crypto/chain.ts, and public/demo-docs/training-plan-photo.png. Inspection can omit the dataUrl when persisting evidence metadata. The audit UI should pass payloads when exporting if it wants content verification in /verify.
+- Blocked by / REQUEST to M5: Replace the local inspection hash and audit tamper workarounds once M4 merges. Verify that the stored audit log stays intact after the tamper demo.
+- Contract/scope questions for M6: None for the M4 PR. Vercel Drop is the current deployment; a GitHub-connected deployment and end-to-end trainee UI are separate integration work.
+
+---
+
+### [2026-12-05 13:53 Riyadh] M4 — Demo evidence, shared verification helpers and AI fallback checks
+- Branch/PR: local snapshot based on main at 8bebf02 / not opened
+- Done: Added the four fictional PNGs and statement CSV, CSV-to-draft import, attachment hashing, verification URL, audit export and tamper helpers. Hardened the existing extraction and triage routes while retaining the Gemini 3.8 Flash default and both fallbacks.
+- Changed files: `public/demo-docs/{statement-nov.png,message-nov.png,receipt-nov.png,statement.csv,training-plan-photo.png}`, `lib/ai/csv.ts`, `lib/crypto/{hash,chain}.ts`, `app/api/{extract,triage}/route.ts`, `tests/{ai-csv,ai-fallback,crypto-chain}.test.ts`, and this log.
+- Checks: typecheck ✓ · lint ✓ · test ✓ (51 passed) · build ✓. The local production server served the receipt, returned 3000 / 2026-11-28 / out in fallback mode, and returned the original triage text with mode rules.
+- Next: Submit the M4 branch for review, create the Insaf Vercel project from the private repository, and test the receipt in Gemini and keyless modes on Vercel. Deployment URL pending.
+- Blocked by / REQUEST to M1: wire evidence import into the trainee timeline when ready. REQUEST to M2: adopt verifyUrl if replacing the existing local QR URL construction. REQUEST to M5: adopt the shared helpers in the console, preserving the inspection metadata-only storage and audit payload export.
+- Contract/scope questions for M6: None for the small demo image. Vercel rejected the private repository import in the signed-out session. Owner needs to sign in with private-repository access and enter GEMINI_API_KEY in Vercel.
+
+---
+
 ### [2026-12-05 08:00 Riyadh] M5-console (by Claude for BUNYAN) — Platform store, supervisor view and full regulator console (T-M5-1…T-M5-4)
 - Branch/PR: stacked, merge in order: `claude/project-thread-86uw02` (prompt) → `-store` (T-M5-1) → `-triage` (T-M5-2) → `-offices` (T-M5-3) → `-desk` (T-M5-4) / see GitHub
 - Done:

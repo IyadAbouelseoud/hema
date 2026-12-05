@@ -105,8 +105,7 @@ describe("M3 v2 edge cases", () => {
   });
   it("integrity alerts are neutral and include short weeks and returned reports", () => {
     const alerts = integrityAlerts([FAHD], NOW);
-    expect(alerts.some((a) => a.type === "hours_below_min")).toBe(true);
-    expect(alerts.some((a) => a.type === "report_returned")).toBe(true);
+    expect(alerts.some((a) => a.type === "hours_and_reports")).toBe(true);
     expect(alerts.every((a) => !/مذنب|خالف|انتهاك/.test(a.messageAr))).toBe(true);
   });
   it("a human decision changes office status; recommendations do not", () => {
@@ -179,5 +178,27 @@ describe("named hard-rule invariants", () => {
     expect(inspected.zone).toBe("red");
     const substantiated = scoreOffice({ ...poor, complaintsSubstantiated: 1 }, NOW);
     expect(substantiated.zone).toBe("red");
+  });
+});
+
+
+describe("weekly attendance and source details", () => {
+  it("duplicate attendance records on one date do not make five distinct days", () => {
+    const dates = ["2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05"];
+    const events = dates.flatMap((d, i) => [attendance(`a${i}`, d), ...(i === 0 ? [attendance("duplicate", d)] : [])]);
+    expect(weeklyHours(events)[0].complete).toBe(false);
+  });
+  it("a week below the minimum is an alert only after five completed distinct days", () => {
+    const c = caseWith(["2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05"].map((d, i) => attendance(String(i), d)));
+    expect(integrityAlerts([c], NOW)).toEqual([]);
+  });
+  it("a returned report alert includes the report event as its source", () => {
+    const report: FactEvent = {
+      id: "returned-report", kind: "daily_report", date: "2026-11-04",
+      report: { inPlan: true, summaryAr: "تقرير افتراضي", signoff: { status: "returned" } },
+      source: { type: "supervisor_signoff", evidence: "statement", attachmentIds: [] }, confirmedByUser: true,
+    };
+    const alerts = integrityAlerts([caseWith([report])], NOW);
+    expect(alerts[0].eventIds).toContain("returned-report");
   });
 });

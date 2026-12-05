@@ -106,12 +106,13 @@ export function relocationOptions(trainee: Pick<CaseFile, "officeId" | "city" | 
 /** Apply a human decision. A score/zone recommendation alone never changes status. */
 export function applyDecision(office: Office, decision: OfficeDecision): Office {
   if (decision.officeId !== office.id) return office;
-  const status: Office["status"] = {
+  const statusByOutcome: Record<OfficeDecision["outcome"], Office["status"]> = {
     keep: "active",
     improvement_plan: "improvement_plan",
     suspend_training: "training_suspended",
     remove_and_refer: "removed",
-  }[decision.outcome];
+  };
+  const status = statusByOutcome[decision.outcome];
   return { ...office, status };
 }
 
@@ -126,12 +127,13 @@ export function zoneHistory(officeId: string, decisions: OfficeDecision[]): {
   decidedBy: string;
   rationaleAr: string;
 }[] {
-  const statusFor = (outcome: OfficeDecision["outcome"]): Office["status"] => ({
+  const statusByOutcome: Record<OfficeDecision["outcome"], Office["status"]> = {
     keep: "active",
     improvement_plan: "improvement_plan",
     suspend_training: "training_suspended",
     remove_and_refer: "removed",
-  }[outcome]);
+  };
+  const statusFor = (outcome: OfficeDecision["outcome"]): Office["status"] => statusByOutcome[outcome];
   return decisions
     .filter((d) => d.officeId === officeId)
     .slice()

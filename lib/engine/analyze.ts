@@ -159,12 +159,17 @@ export function attendanceMinutes(e: FactEvent): number {
 
 /** Weekly hours from attendance (preferred) or legacy weekly "hours" events. */
 export function weeklyHours(ev: FactEvent[]): { week: string; hours: number; eventIds: string[]; complete: boolean }[] {
-  const byWeek = new Map<string, { mins: number; ids: string[]; days: number }>();
+  const byWeek = new Map<string, { mins: number; ids: string[]; days: Set<string> }>();
   for (const e of ev.filter((x) => x.kind === "attendance")) {
-    const k = isoWeek(e.date); const w = byWeek.get(k) ?? { mins: 0, ids: [], days: 0 };
-    w.mins += attendanceMinutes(e); w.ids.push(e.id); w.days += 1; byWeek.set(k, w);
+    const k = isoWeek(e.date);
+    const w = byWeek.get(k) ?? { mins: 0, ids: [], days: new Set<string>() };
+    w.mins += attendanceMinutes(e);
+    w.ids.push(e.id);
+    // A check-in without a check-out is not a completed attendance day.
+    if (e.attendance?.checkOut || e.attendance?.minutes !== undefined) w.days.add(e.date.slice(0, 10));
+    byWeek.set(k, w);
   }
-  const out = [...byWeek.entries()].map(([week, w]) => ({ week, hours: Math.round((w.mins / 60) * 10) / 10, eventIds: w.ids, complete: w.days >= 5 }));
+  const out = [...byWeek.entries()].map(([week, w]) => ({ week, hours: Math.round((w.mins / 60) * 10) / 10, eventIds: w.ids, complete: w.days.size >= 5 }));
   for (const h of ev.filter((x) => x.kind === "hours" && x.hours !== undefined))
     if (!byWeek.has(isoWeek(h.date))) out.push({ week: isoWeek(h.date), hours: h.hours!, eventIds: [h.id], complete: true });
   return out.sort((a, b) => a.week.localeCompare(b.week));
@@ -185,7 +190,13 @@ function dailyLoopFindings(c: CaseFile, ev: FactEvent[], now: Date): Finding[] {
   for (const p of ev.filter((e) => e.kind === "payday_confirmation" && e.payday)) {
     const d = p.payday!;
     if (d.status === "late") out.push(finding("PAY_LATE", "warn", `أفاد المتدرب بتأخر أجر ${d.month}${d.daysLate ? ` ${d.daysLate} يومًا` : ""}${c.expectedPayday ? ` (موعد الاستحقاق يوم ${c.expectedPayday})` : ""}`, [p.id], d.month));
-    if (d.status === "partial") out.push(finding("PAY_PARTIAL", "high", `أفاد المتدرب باستلام ${fmt(d.receivedAmount ?? 0)} من ${fmt(d.expectedAmount ?? c.contractWage)} عن ${d.month}`, [p.id], d.month));
+    if (d.status === "partial") {
+      const expected = d.expectedAmount ?? c.contractWage;
+      const message = d.receivedAmount === undefined
+        ? `أفاد المتدرب باستلام جزء من أجر ${d.month}، لكن المبلغ المستلم لم يُحدَّد (المتوقع ${fmt(expected)})`
+        : `أفاد المتدرب باستلام ${fmt(d.receivedAmount)} من ${fmt(expected)} عن ${d.month}`;
+      out.push(finding("PAY_PARTIAL", "high", message, [p.id], d.month));
+    }
     if (d.status === "not_received") out.push(finding("PAY_NOT_RECEIVED", "high", `أفاد المتدرب بعدم استلام أجر ${d.month}`, [p.id], d.month));
   }
 

@@ -2,7 +2,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type {
-  Attachment, AuditEntry, CaseFile, Complaint, DecisionOutcome, Inspection, Office, OfficeDecision, OfficeStatus,
+  Attachment, AuditEntry, CaseFile, Complaint, ComplaintStatus, DecisionOutcome, Inspection, Office, OfficeDecision, OfficeStatus,
   ReviewNote, Role, RouteId, SupportTicket, TicketStatus, TriageResult, Zone,
 } from "@/lib/types";
 import { appendEntry } from "@/lib/crypto/chain";
@@ -166,7 +166,7 @@ export const usePlatformStore = create<PlatformState>()(persist((set, get) => {
       if (role !== "admin") return fail("مراجعة الشكاوى من صلاحية إدارة المنصة.");
       const note = noteAr.trim();
       if (k.status === "closed" || (k.status === "decided" && action !== "close")) return fail("الشكوى مغلقة أو صدر فيها قرار.");
-      let status = k.status;
+      let status: ComplaintStatus = k.status;
       switch (action) {
         case "forward": status = "in_review"; break; // from second_review: the second admin declines the proposed rejection
         case "request_info": status = "needs_info"; break;

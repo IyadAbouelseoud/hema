@@ -14,9 +14,14 @@ export async function geminiJson<T extends z.ZodType>(schema: T, parts: Part[], 
     headers: { "Content-Type": "application/json", "x-goog-api-key": key },
     body: JSON.stringify({
       contents: [{ role: "user", parts }],
-      generationConfig: { responseMimeType: "application/json", responseJsonSchema: z.toJSONSchema(schema), temperature: 0 },
+      generationConfig: {
+        responseMimeType: "application/json",
+        responseJsonSchema: z.toJSONSchema(schema),
+        temperature: 0,
+        ...(GEMINI_MODEL === "gemini-3.8-flash" && { thinkingConfig: { thinkingLevel: "LOW" } }),
+      },
     }),
-    signal: AbortSignal.timeout(opts.timeoutMs ?? 20_000),
+    signal: AbortSignal.timeout(opts.timeoutMs ?? 45_000),
   });
   if (!res.ok) throw new Error(`gemini_http_${res.status}`);
   const data = await res.json() as { candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[] };

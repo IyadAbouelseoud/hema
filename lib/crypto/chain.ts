@@ -31,3 +31,14 @@ export async function verifyChain(log: AuditEntry[], payloads?: unknown[]): Prom
 }
 
 export const CHAIN_NOTE_AR = "السجل المتسلسل يثبت أن الوقائع لم تُعدَّل أو تُحذف بعد تسجيلها، ولا يثبت صحة محتواها";
+
+export function exportChain(log: AuditEntry[], payloads?: unknown[]): Blob {
+  return new Blob([JSON.stringify({ entries: log, payloads, head: log.at(-1)?.hash }, null, 2)], { type: "application/json" });
+}
+
+/** Change only the selected timestamp and leave the original log intact. */
+export function tamperDemo(log: AuditEntry[], seq: number): AuditEntry[] {
+  return log.map((entry) => entry.seq === seq
+    ? { ...entry, at: new Date(new Date(entry.at).getTime() + 1000).toISOString() }
+    : entry);
+}

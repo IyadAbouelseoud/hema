@@ -1,5 +1,18 @@
 # Handoff log
 
+### [2026-12-05 14:31 Riyadh] M3 — Prevent duplicate attendance records from inflating hours
+- Branch/PR: `m3/complete-engine-v2` / https://github.com/IyadAbouelseoud/hema/pull/15
+- Done:
+  - Added a single-record-per-date attendance selector and used it in both `weeklyHours` and `hoursStatement`; duplicate daily attendance no longer adds minutes twice or creates an extra completed day.
+  - Updated the duplicate-date test to require 24 hours for four six-hour days plus a duplicate, and added a separate hours-statement deduplication test.
+- Checks: typecheck — (not run after this change) · lint — (not run after this change) · test — (pending; 65 passed before this change, 66 expected after the added test) · build — (not run after this change)
+- Next: pull the updated branch, run typecheck, lint, tests and build; inspect the updated result before requesting M6 review.
+- Blocked by / REQUEST to M<X>: none for this fix.
+- Contract/scope questions for M6: the existing REQUEST about a trusted substantiation signal for complaints remains open; no contract or threshold changes made.
+
+---
+
+
 ### [2026-12-05 12:00 Riyadh] M3 — Complete v2 engine helpers and edge-case tests
 - Branch/PR: `m3/complete-engine-v2` / https://github.com/IyadAbouelseoud/hema/pull/15
 - Done:

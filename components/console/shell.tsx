@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { Suspense, useState, type ReactNode } from "react";
 import type { Role } from "@/lib/types";
 import { Button, DocketHeader, Icon, Skeleton, Wordmark, type DocketItem } from "@/components/ui";
 import { useCaseStore } from "@/lib/store";
@@ -20,8 +20,6 @@ const ADMIN_NAV = [
 
 export function ConsoleShell({ area, children }: { area: "admin" | "supervisor"; children: ReactNode }) {
   const ready = useConsoleReady();
-  const path = usePathname();
-  const nav = area === "admin" ? ADMIN_NAV : [{ href: "/supervisor", label: "اعتماد التقارير" }, { href: "/admin", label: "إدارة المنصة" }];
   return (
     <>
       <header className="no-print border-b border-ink">
@@ -30,24 +28,35 @@ export function ConsoleShell({ area, children }: { area: "admin" | "supervisor";
             <Link href="/" aria-label="إنصاف — الصفحة الرئيسية" className="inline-flex min-h-11 items-center"><Wordmark caption={false} /></Link>
             <span className="border-s border-rule ps-3 text-sm text-ink-2">{area === "admin" ? "إدارة المنصة" : "المحامي المشرف"}</span>
           </div>
-          <nav aria-label="تنقّل اللوحة" className="flex flex-wrap gap-x-5">
-            {nav.map(({ href, label }) => {
-              const current = href === path || (href !== "/admin" && path.startsWith(`${href}/`)) || (href === "/admin" && /^\/admin\/(offices|inspections)/.test(path));
-              return (
-                <Link key={href} href={href} aria-current={current ? "page" : undefined}
-                  className="inline-flex min-h-11 items-center border-b-2 border-transparent font-medium hover:border-rule aria-[current=page]:border-diwan aria-[current=page]:text-diwan">
-                  {label}
-                </Link>
-              );
-            })}
-          </nav>
+          <Suspense fallback={null}><ConsoleNav area={area} /></Suspense>
         </div>
         {ready && <DemoBar area={area} />}
       </header>
       <main className="page-gutter py-6 sm:py-8">
-        {ready ? children : <Skeleton label="جارٍ تحميل اللوحة" rows={6} />}
+        {/* Pages read the URL (useParams) and localStorage, so they render on the client only. */}
+        <Suspense fallback={<Skeleton label="جارٍ تحميل اللوحة" rows={6} />}>
+          {ready ? children : <Skeleton label="جارٍ تحميل اللوحة" rows={6} />}
+        </Suspense>
       </main>
     </>
+  );
+}
+
+function ConsoleNav({ area }: { area: "admin" | "supervisor" }) {
+  const path = usePathname();
+  const nav = area === "admin" ? ADMIN_NAV : [{ href: "/supervisor", label: "اعتماد التقارير" }, { href: "/admin", label: "إدارة المنصة" }];
+  return (
+    <nav aria-label="تنقّل اللوحة" className="flex flex-wrap gap-x-5">
+      {nav.map(({ href, label }) => {
+        const current = href === path || (href !== "/admin" && path.startsWith(`${href}/`)) || (href === "/admin" && /^\/admin\/(offices|inspections)/.test(path));
+        return (
+          <Link key={href} href={href} aria-current={current ? "page" : undefined}
+            className="inline-flex min-h-11 items-center border-b-2 border-transparent font-medium hover:border-rule aria-[current=page]:border-diwan aria-[current=page]:text-diwan">
+            {label}
+          </Link>
+        );
+      })}
+    </nav>
   );
 }
 

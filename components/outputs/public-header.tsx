@@ -1,17 +1,30 @@
 import Link from "next/link";
-import { Icon } from "@/components/ui";
+import { Wordmark } from "@/components/ui";
+
+const NAV = [
+  { href: "/verify", key: "verify", label: "التحقق من ملف" },
+  { href: "/tests", key: "tests", label: "السيناريوهات" },
+  { href: "/vision", key: "vision", label: "رؤية مستقبلية" },
+] as const;
 
 export function PublicHeader({ current }: { current?: "verify" | "tests" | "vision" }) {
   return (
-    <header className="no-print border-b border-rule">
-      <div className="page-gutter flex min-h-[72px] flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
-        <Link href="/" className="inline-flex min-h-11 items-center gap-3 rounded-control text-2xl font-bold text-green-ink">
-          <span className="grid size-10 place-items-center rounded-control bg-green-ink text-white"><Icon name="file" /></span>
-          إنصاف
+    <header className="no-print border-b border-ink">
+      <div className="page-gutter flex min-h-[76px] flex-wrap items-center justify-between gap-x-6 gap-y-1 py-2">
+        <Link href="/" aria-label="إنصاف — الصفحة الرئيسية" className="inline-flex min-h-11 items-center rounded-control">
+          <Wordmark />
         </Link>
-        <nav aria-label="التنقّل الرئيسي" className="flex flex-wrap gap-x-5">
-          <Link href="/verify" aria-current={current === "verify" ? "page" : undefined} className="inline-flex min-h-11 items-center font-medium text-green-ink underline-offset-4 hover:underline aria-[current=page]:underline">التحقق من ملف</Link>
-          <Link href="/tests" aria-current={current === "tests" ? "page" : undefined} className="inline-flex min-h-11 items-center font-medium text-green-ink underline-offset-4 hover:underline aria-[current=page]:underline">السيناريوهات</Link>
+        <nav aria-label="التنقّل الرئيسي" className="flex flex-wrap gap-x-6">
+          {NAV.map(({ href, key, label }) => (
+            <Link
+              key={key}
+              href={href}
+              aria-current={current === key ? "page" : undefined}
+              className="inline-flex min-h-11 items-center border-b-2 border-transparent font-medium text-ink transition-colors duration-[120ms] hover:border-rule aria-[current=page]:border-diwan aria-[current=page]:text-diwan"
+            >
+              {label}
+            </Link>
+          ))}
         </nav>
       </div>
     </header>

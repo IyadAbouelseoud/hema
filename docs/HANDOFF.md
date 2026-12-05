@@ -5,8 +5,8 @@
 - Done:
   - Added a single-record-per-date attendance selector and used it in both `weeklyHours` and `hoursStatement`; it prefers a completed record over an earlier check-in-only duplicate, and duplicate daily attendance cannot add minutes twice or create an extra completed day.
   - Added tests for four six-hour days plus a duplicate (24 hours, not 30), hours-statement deduplication, and preferring a completed duplicate over an incomplete one.
-- Checks: typecheck — (not run after this change) · lint — (not run after this change) · test — (pending; 65 passed before this change, 67 expected after two added tests) · build — (not run after this change)
-- Next: pull the updated branch, run typecheck, lint, tests and build; inspect the updated result before requesting M6 review.
+- Checks: typecheck ✓ · lint ✓ · test ✓ (67 passed) · build ✓ (Next.js 16.5.0; completed successfully with a non-blocking Node localStorage ExperimentalWarning)
+- Next: M6 review and merge decision. Latest local verification on this branch: 67/67 tests, typecheck, lint and production build all passed.
 - Blocked by / REQUEST to M<X>: none for this fix.
 - Contract/scope questions for M6: the existing REQUEST about a trusted substantiation signal for complaints remains open; no contract or threshold changes made.
 

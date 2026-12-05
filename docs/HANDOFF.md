@@ -4,6 +4,19 @@ Newest entry on top. Format and rules: `AGENTS.md` §7. Read the last 10 entries
 
 ---
 
+### [2026-12-05 09:20 Riyadh] M2 (design lead, by Claude for BUNYAN) — «المحضر» printable fact file
+- Branch/PR: claude/project-thread-tokciy-file → into m2/printable-file (stacked on PR #4) / see GitHub
+- Done:
+  - File letterhead: Wordmark, dashed «نموذج افتراضي» chip, display title, a line saying the file holds facts and no verdict, docket triad (file id, Hijri + Gregorian date, confirmed-fact count), double rule.
+  - Every section heading is numbered أولًا/ثانيًا… by a CSS `@counter-style`, so no component in ledgers.tsx/facts.tsx changed.
+  - Ledgers close with an accounting double rule.
+  - Footer: «مختوم» SealStamp appears only once the fingerprint exists (it means "sealed with this fingerprint", not "true"), next to the QR.
+  - Print: Sara's complete sample still prints on ONE A4 page (checked with a Chromium PDF: 1 page before, 1 page after).
+- Checks: typecheck ✓ · lint ✓ · test ✓ (29 passed) · build ✓
+- Next: verify match-and-stamp moment (into m2/local-verification).
+- Blocked by / REQUEST to M<X>: none
+- Contract/scope questions for M6: none
+
 ### [2026-12-05 08:40 Riyadh] M2 (design lead, by Claude for BUNYAN) — «المحضر» public pages: landing, scenarios, vision
 - Branch/PR: claude/project-thread-tokciy-pages → into m2/public-pages (stacked on PR #3) / see GitHub
 - Done:

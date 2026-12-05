@@ -5,6 +5,7 @@ import {
 } from "@/lib/engine";
 import { COMPLAINTS, NETWORK_CASES, OFFICES, FAHD } from "@/lib/fixtures/network";
 import { SARA, SARA_WEEK } from "@/lib/fixtures/sara";
+import { SCENARIOS } from "@/lib/fixtures/scenarios";
 import type { CaseFile, FactEvent, Office, OfficeDecision } from "@/lib/types";
 
 const NOW = new Date("2026-12-05T00:00:00.000Z");
@@ -133,5 +134,45 @@ describe("M3 v2 edge cases", () => {
       const result = triageComplaint(complaint, undefined, NOW);
       expect(["forward", "ask_for_info"]).toContain(result.recommendation);
     }
+  });
+});
+
+
+describe("named hard-rule invariants", () => {
+  it("a return request never lowers a retained figure", () => {
+    const scenario = SCENARIOS.find((x) => x.id === "S2")!;
+    const ledger = analyzeCase(scenario.input, NOW).months[0];
+    expect(ledger.retainedDocumented).toBe(4000);
+    expect(ledger.requestedNotExecuted).toBe(3000);
+  });
+  it("an unlinked outgoing transfer is never counted as a return", () => {
+    const scenario = SCENARIOS.find((x) => x.id === "S5")!;
+    const ledger = analyzeCase(scenario.input, NOW).months[0];
+    expect(ledger.returnedDocumented).toBe(0);
+    expect(ledger.retainedDocumented).toBe(4000);
+    expect(analyzeCase(scenario.input, NOW).findings.map((f) => f.code)).toContain("UNKNOWN_TRANSFER");
+  });
+  it("circumstantial evidence never enters the documented return total", () => {
+    const scenario = SCENARIOS.find((x) => x.id === "S8")!;
+    const ledger = analyzeCase(scenario.input, NOW).months[0];
+    expect(ledger.returnedCircumstantial).toBe(3000);
+    expect(ledger.returnedDocumented).toBe(0);
+    expect(ledger.retainedDocumented).toBe(4000);
+  });
+  it("silence is never treated as a received-pay declaration", () => {
+    const c = caseWith([]);
+    const codes = analyzeCase(c, NOW).findings.map((f) => f.code);
+    expect(codes).not.toContain("PAY_NOT_RECEIVED");
+    expect(codes).not.toContain("PAY_LATE");
+    expect(codes).not.toContain("PAY_PARTIAL");
+  });
+  it("red is only recommended with a serious inspection or substantiated complaint", () => {
+    const baseline = signalsFromCases("empty", [], [], undefined, NOW);
+    const unsupported = scoreOffice({ ...baseline, pay: { received: 0, late: 0, partial: 10, not_received: 0 } }, NOW);
+    expect(unsupported.zone).not.toBe("red");
+    const inspected = scoreOffice({ ...baseline, pay: { received: 0, late: 0, partial: 10, not_received: 0 }, inspection: "serious" }, NOW);
+    expect(inspected.zone).toBe("red");
+    const substantiated = scoreOffice({ ...baseline, pay: { received: 0, late: 0, partial: 10, not_received: 0 }, complaintsSubstantiated: 1 }, NOW);
+    expect(substantiated.zone).toBe("red");
   });
 });

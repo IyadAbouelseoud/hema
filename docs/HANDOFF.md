@@ -1,5 +1,25 @@
 # Handoff log
 
+### [2026-12-05 12:00 Riyadh] M3 — Complete v2 engine helpers and edge-case tests
+- Branch/PR: `m3/complete-engine-v2` / https://github.com/IyadAbouelseoud/hema/pull/15
+- Done:
+  - Added `hoursStatement(case, now)`: logged hours from confirmed attendance, signed hours only from approved daily reports, and approved plan items.
+  - Added neutral `integrityAlerts(cases, now)`, grouped to one alert per trainee/week; future-dated events are excluded.
+  - Added pure `applyDecision(office, decision)` and chronological `zoneHistory(officeId, decisions)`. Human decisions map to office status; score zones remain recommendations.
+  - Weekly attendance completeness now requires five distinct dates with completed check-out (or explicit minutes); incomplete weeks do not produce `HOURS_BELOW_MIN`.
+  - Partial-pay findings no longer invent a zero received amount when it is absent; payday lateness does not invent missing `daysLate`.
+  - Complaint triage ignores cited events unless the complaint's `caseId` and office match the supplied case.
+  - Office scoring no longer treats complaint workflow status `inspection` as substantiation. Empty offices remain provisional green/100 as specified, with explicit Arabic wording that the score is not a reliable assessment.
+  - Score component notes now identify their data source in Arabic.
+  - Added `tests/m3.test.ts` with 25 tests covering the requested edge cases and named invariants; source-level count across engine, v2, platform-store and M3 test files is 53.
+  - Fixture zones per current v2 baseline: Ufuq yellow; Sana, Mizan, Rawasi, Nukhba and Wafa green; Wafa provisional.
+- Checks: typecheck — (not run) · lint — (not run) · test — (not run; 53 test cases counted from source) · build — (not run)
+- Next: run `npm run typecheck && npm run lint && npm test && npm run build`; review the CI results before merging. M6 must approve an additive contract field or explicit human decision signal for substantiated complaints before scoring can count them.
+- Blocked by / REQUEST to M6: `Complaint` has no field that distinguishes a substantiated human finding from ordinary workflow statuses; do not infer substantiation from `decided` or `inspection`. Please approve a frozen-contract additive change or define a trusted signal.
+- Contract/scope questions for M6: `zoneHistory` is derived from the supplied human decisions and is not persisted; `HoursStatement.fingerprint` remains unset because fingerprinting belongs to the separate crypto flow. No threshold, legal wording, or `lib/types.ts` change was made.
+
+---
+
 Newest entry on top. Format and rules: `AGENTS.md` §7. Read the last 10 entries before you start.
 
 ---

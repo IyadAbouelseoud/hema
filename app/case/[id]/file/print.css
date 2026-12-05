@@ -1,11 +1,29 @@
-.file-dossier .dossier-section { margin-block-end: 1rem; }
-.file-dossier .dossier-section h2 {
-  border-block-end: 1px solid var(--color-ink);
-  margin-block-end: .4em;
-  padding-block-end: .25em;
-  font-size: 1.08em;
-  font-weight: 700;
+/* «المحضر»: every section of the file is numbered like a statute clause (أولًا، ثانيًا…). */
+@counter-style insaf-clause {
+  system: fixed;
+  symbols: "أولًا" "ثانيًا" "ثالثًا" "رابعًا" "خامسًا" "سادسًا" "سابعًا" "ثامنًا" "تاسعًا" "عاشرًا";
+  suffix: "";
 }
+.file-dossier { counter-reset: clause; border-radius: 0; }
+.file-dossier .dossier-section { margin-block-end: 1.25rem; }
+.file-dossier .dossier-section h2 {
+  counter-increment: clause;
+  border-block-end: 1px solid var(--color-ink);
+  margin-block-end: .5em;
+  padding-block-end: .2em;
+  font-family: var(--font-display);
+  font-size: 1.45em;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.file-dossier .dossier-section h2::before {
+  content: counter(clause, insaf-clause);
+  color: var(--color-seal);
+  font-size: .8em;
+  display: inline-block;
+  margin-inline-end: .5em;
+}
+.file-dossier .ledger tbody tr:last-child > * { border-block-end: 3px double var(--color-ink); }
 .file-dossier .dossier-source { display: block; color: var(--color-ink-2); font-size: .875em; }
 .file-dossier .dossier-party dt { color: var(--color-ink-2); }
 .file-dossier .dossier-party dd { font-weight: 500; }
@@ -28,7 +46,17 @@
     print-color-adjust: exact;
   }
   .file-dossier .dossier-title { padding-block-end: 2mm; }
-  .file-dossier .dossier-title h1 { font-size: 18pt; }
+  .file-dossier { background: white; }
+  .file-dossier .dossier-title { display: grid; grid-template-columns: auto 1fr; align-items: end; column-gap: 6mm; padding-block-end: 1.5mm; }
+  .file-dossier .dossier-title > div:first-child { grid-column: 1 / -1; }
+  .file-dossier .dossier-title > p { display: none; }
+  .file-dossier .dossier-title h1 { font-size: 19pt; margin: 0; }
+  .file-dossier .dossier-title .docket { margin: 0; border-top-color: var(--color-rule); }
+  .file-dossier .dossier-mark .display { font-size: 16pt; }
+  .file-dossier .docket { font-size: .95em; }
+  .file-dossier .docket > * { padding-block: .4mm; }
+  .file-dossier .dossier-section h2 { font-size: 1.2em; margin-block-end: .3em; }
+  .file-dossier .dossier-seal { width: 17mm; height: 17mm; animation: none; }
   .file-dossier .dossier-party { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-block: 2mm; gap: 1mm 2mm; font-size: .95em; line-height: 1.2; }
   .file-dossier .dossier-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4mm; }
   .file-dossier .dossier-grid > div { gap: 0; }

@@ -4,6 +4,46 @@ Newest entry on top. Format and rules: `AGENTS.md` §7. Read the last 10 entries
 
 ---
 
+### [2026-12-05 09:20 Riyadh] M2 (design lead, by Claude for BUNYAN) — «المحضر» printable fact file
+- Branch/PR: claude/project-thread-tokciy-file → into m2/printable-file (stacked on PR #4) / see GitHub
+- Done:
+  - File letterhead: Wordmark, dashed «نموذج افتراضي» chip, display title, a line saying the file holds facts and no verdict, docket triad (file id, Hijri + Gregorian date, confirmed-fact count), double rule.
+  - Every section heading is numbered أولًا/ثانيًا… by a CSS `@counter-style`, so no component in ledgers.tsx/facts.tsx changed.
+  - Ledgers close with an accounting double rule.
+  - Footer: «مختوم» SealStamp appears only once the fingerprint exists (it means "sealed with this fingerprint", not "true"), next to the QR.
+  - Print: Sara's complete sample still prints on ONE A4 page (checked with a Chromium PDF: 1 page before, 1 page after).
+- Checks: typecheck ✓ · lint ✓ · test ✓ (29 passed) · build ✓
+- Next: verify match-and-stamp moment (into m2/local-verification).
+- Blocked by / REQUEST to M<X>: none
+- Contract/scope questions for M6: none
+
+### [2026-12-05 08:40 Riyadh] M2 (design lead, by Claude for BUNYAN) — «المحضر» public pages: landing, scenarios, vision
+- Branch/PR: claude/project-thread-tokciy-pages → into m2/public-pages (stacked on PR #3) / see GitHub
+- Done:
+  - Public header: Wordmark + underline nav (vision now in the nav).
+  - Landing: docket triad, Markazi headline, stacked-sheet exhibit (ledger + الهامش + double-ruled total + «مختوم» sample seal, not a proof claim), أولًا/ثانيًا/ثالثًا survey register (n=7), PhotoCraft-finished image band with «صورة توضيحية مولّدة» caption, clause-numbered steps, footer says «لا يمثّل أي جهة حكومية».
+  - /tests: docket triad (engine version, run date, count), display headline, clause-headed ledger. Logic unchanged.
+  - /vision: «غير مبني في النموذج» chip, archive image, every proposal numbered as a clause, agreement in a margin note.
+  - Images in public/brand/ (webp, ~190 KB, served through next/image): p01-docket, p06-archive, p12-lattice, p02-seal. All generated, fictional, no people.
+  - CSS fixes: ledger total double rule spans the whole row; docket rules hidden on phones.
+- Checks: typecheck ✓ · lint ✓ · test ✓ (29 passed) · build ✓
+- Next: printable fact file as an A4 docket (into m2/printable-file).
+- Blocked by / REQUEST to M<X>: none
+- Contract/scope questions for M6: none
+
+### [2026-12-05 07:45 Riyadh] M2 (design lead, by Claude for BUNYAN) — «المحضر» docket re-skin of the design system
+- Branch/PR: claude/project-thread-tokciy → into m2/design-system (stacked on PR #2) / see GitHub
+- Done:
+  - Tokens: archival paper, Diwan green #12372A (was Bootstrap's #0F5132; `green-ink` kept as alias so nothing breaks), brass seal, radius 3px controls / 0 sheets, paper grain.
+  - Fonts: Markazi Text (display, via next/font/google, no npm package) + IBM Plex Sans Arabic + Plex Mono.
+  - New components in `components/ui/docket.tsx`: DocketHeader, DualDate, Clause, WithMargin, Redacted, Wordmark, SealStamp. All existing exports unchanged.
+  - Ledger: `ledger-total` double rule, headers keep start alignment, numeric cells can end-align.
+  - `/ui` shows the new pieces. `docs/design-system.md` updated (approved by BUNYAN 5 Dec). Western digits fixed in the doc.
+- Checks: typecheck ✓ · lint ✓ · test ✓ (29 passed) · build ✓
+- Next: stacked PRs into #3 (landing, scenarios, vision + images), #4 (A4 docket file), #5 (verify match-and-stamp).
+- Blocked by / REQUEST to M1 and M5: adopt `Wordmark`, `DocketHeader` and `Clause` on /today and the console; use `Redacted` for trainee names in the console queue until an authorised opening.
+- Contract/scope questions for M6: none. Note: `next dev` rewrites AGENTS.md (Next agentRules); restore it before committing.
+
 ### [2026-12-05 00:40 Riyadh] M6 (by Claude) — CONTRACT-CHANGE v2 approved: two-sided integrity, daily loop, office zones, console, Gemini
 - Branch/PR: claude/project-thread-ohj2ag / PR (see GitHub)
 - Done:

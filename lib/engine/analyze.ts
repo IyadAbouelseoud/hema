@@ -175,6 +175,58 @@ export function weeklyHours(ev: FactEvent[]): { week: string; hours: number; eve
   return out.sort((a, b) => a.week.localeCompare(b.week));
 }
 
+
+/** Signed hours use only supervisor-approved daily reports. Logged hours come from attendance. */
+export function hoursStatement(c: CaseFile, now: Date): import("@/lib/types").HoursStatement {
+  const confirmed = c.events.filter((e) => e.confirmedByUser);
+  const attendance = confirmed.filter((e) => e.kind === "attendance");
+  const loggedMinutes = attendance.reduce((total, e) => total + attendanceMinutes(e), 0);
+  const signedHours = confirmed
+    .filter((e) => e.kind === "daily_report" && e.report?.signoff.status === "approved")
+    .reduce((total, e) => total + (e.report?.hours ?? 0), 0);
+  const planItemsCovered = [...new Set(confirmed
+    .filter((e) => e.kind === "daily_report" && e.report?.signoff.status === "approved" && e.report.inPlan && e.report.planItem)
+    .map((e) => e.report!.planItem!))];
+  return {
+    caseId: c.id, fromOfficeId: c.officeId ?? "",
+    loggedHours: Math.round((loggedMinutes / 60) * 10) / 10,
+    signedHours: Math.round(signedHours * 10) / 10,
+    planItemsCovered, generatedAt: now.toISOString(),
+  };
+}
+
+/** Neutral weekly supervisor alerts: one row per trainee/week with short hours or returned reports. */
+export function integrityAlerts(cases: CaseFile[], now: Date): {
+  caseId: string; traineeAlias: string; week: string;
+  type: "hours_below_min" | "report_returned"; messageAr: string; eventIds: string[];
+}[] {
+  const alerts: {
+    caseId: string; traineeAlias: string; week: string;
+    type: "hours_below_min" | "report_returned"; messageAr: string; eventIds: string[];
+  }[] = [];
+  for (const c of cases) {
+    const confirmed = c.events.filter((e) => e.confirmedByUser);
+    for (const w of weeklyHours(confirmed)) {
+      if (w.complete && w.hours < RULES.WEEKLY_HOURS_MIN) alerts.push({
+        caseId: c.id, traineeAlias: c.traineeAlias, week: w.week, type: "hours_below_min",
+        messageAr: `سُجّلت ${w.hours} ساعة في الأسبوع ${w.week}، دون الحد التدريبي البالغ ${RULES.WEEKLY_HOURS_MIN} ساعة. يُرجى مراجعة السجل مع المتدرب.`,
+        eventIds: w.eventIds,
+      });
+    }
+    const returned = new Map<string, string[]>();
+    for (const e of confirmed.filter((x) => x.kind === "daily_report" && x.report?.signoff.status === "returned")) {
+      const week = isoWeek(e.date);
+      returned.set(week, [...(returned.get(week) ?? []), e.id]);
+    }
+    for (const [week, eventIds] of returned) alerts.push({
+      caseId: c.id, traineeAlias: c.traineeAlias, week, type: "report_returned",
+      messageAr: `أُعيد ${eventIds.length} تقرير يومي في الأسبوع ${week} للمراجعة. يمكن للمتدرب الاطلاع على ملاحظات المشرف.`,
+      eventIds,
+    });
+  }
+  return alerts.sort((a, b) => a.week.localeCompare(b.week) || a.caseId.localeCompare(b.caseId) || a.type.localeCompare(b.type));
+}
+
 function dailyLoopFindings(c: CaseFile, ev: FactEvent[], now: Date): Finding[] {
   const out: Finding[] = [];
 

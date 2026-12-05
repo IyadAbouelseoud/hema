@@ -147,7 +147,7 @@ export const usePlatformStore = create<PlatformState>()(persist((set, get) => {
     ...seedPlatform(),
 
     setRole: (role) => { set({ role, actor: role === "admin" ? DEMO_ADMINS[0] : ACTOR_BY_ROLE[role] }); log("role.switch", role, { role }); },
-    setActor: (actor) => { set({ actor }); log("actor.switch", actor, { actor }); },
+    setActor: (actor) => { set({ actor }); log("actor.switch", "actor", { actor }); },
 
     submitComplaint: (x, triage) => {
       if (!x.narrativeAr.trim()) return fail("اكتب وصفًا قصيرًا لما حدث قبل الإرسال.");

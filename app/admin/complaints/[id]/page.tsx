@@ -119,7 +119,7 @@ export default function ComplaintReview() {
         <div>
           <Clause index={3} className="mb-3">نتيجة الفرز بالقواعد</Clause>
           <dl className="grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-4">
-            <div><dt className="text-sm text-ink-2">الاكتمال</dt><dd className="display text-[2rem]"><NumberValue value={t.completeness} />%</dd></div>
+            <div><dt className="text-sm text-ink-2">الاكتمال</dt><dd className="display text-[2rem]"><bdi dir="ltr" className="tabular-nums">{t.completeness}%</bdi></dd></div>
             <div><dt className="text-sm text-ink-2">موثّق</dt><dd className="display text-[2rem]"><NumberValue value={t.evidence.documented} /></dd></div>
             <div><dt className="text-sm text-ink-2">رسائل وقرائن</dt><dd className="display text-[2rem]"><NumberValue value={t.evidence.message + t.evidence.circumstantial} /></dd></div>
             <div><dt className="text-sm text-ink-2">إفادات</dt><dd className="display text-[2rem]"><NumberValue value={t.evidence.statement} /></dd></div>

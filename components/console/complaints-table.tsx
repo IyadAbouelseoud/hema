@@ -51,7 +51,7 @@ export function ComplaintsTable({ complaints, now, caption }: { complaints: Comp
               <td className="min-w-40">{officeName(k.officeId)}</td>
               <td>{CATEGORY_AR[k.category]}</td>
               <td>
-                <NumberValue value={k.triage?.completeness ?? 0} className="font-mono" />%
+                <bdi dir="ltr" className="font-mono tabular-nums">{k.triage?.completeness ?? 0}%</bdi>
                 <div className="text-xs text-ink-2">{k.triage?.recommendation === "forward" ? "القواعد: تُحال لمراجِع" : "القواعد: تُطلب معلومات"}</div>
               </td>
               <td className="min-w-36">{STATUS_AR[k.status]}</td>

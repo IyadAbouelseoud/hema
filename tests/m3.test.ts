@@ -199,6 +199,17 @@ describe("weekly attendance and source details", () => {
     ];
     expect(hoursStatement(caseWith(events), NOW).loggedHours).toBe(12);
   });
+  it("prefers a completed attendance record over an incomplete duplicate on the same date", () => {
+    const events = [
+      attendance("first-incomplete", "2026-11-02", false),
+      attendance("completed-duplicate", "2026-11-02"),
+      attendance("day-two", "2026-11-03"),
+    ];
+    const week = weeklyHours(events)[0];
+    expect(week.hours).toBe(12);
+    expect(week.eventIds).toContain("completed-duplicate");
+    expect(week.eventIds).not.toContain("first-incomplete");
+  });
   it("a week below the minimum is an alert only after five completed distinct days", () => {
     const c = caseWith(["2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05"].map((d, i) => attendance(String(i), d)));
     expect(integrityAlerts([c], NOW)).toEqual([]);

@@ -1,4 +1,4 @@
-import type { Analysis, CaseFile, Complaint, Office, OfficeScore, OfficeSignals, PayStatus, RelocationOption, ScoreComponent, Zone } from "@/lib/types";
+import type { Analysis, CaseFile, Complaint, Office, OfficeDecision, OfficeScore, OfficeSignals, PayStatus, RelocationOption, ScoreComponent, Zone } from "@/lib/types";
 import { analyzeCase, weeklyHours } from "./analyze";
 import { ENGINE_VERSION, RULES } from "./rules";
 
@@ -31,7 +31,8 @@ export function signalsFromCases(officeId: string, cases: CaseFile[], complaints
     supervisionGapPct: gaps.length ? Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length) : null,
     signedReportPct: reports ? Math.round((signed / reports) * 100) : null,
     hoursOverLimitWeeks: over, hoursBelowMinWeeks: below,
-    complaintsSubstantiated: mineComplaints.filter((k) => k.status === "decided" || k.status === "inspection").length,
+    // "inspection" is a workflow state, not a finding. Count only complaints that reached a human decision.
+    complaintsSubstantiated: mineComplaints.filter((k) => k.status === "decided").length,
     complaintsOpen: mineComplaints.filter((k) => !["decided", "closed", "draft"].includes(k.status)).length,
     inspection,
   };
@@ -72,6 +73,9 @@ export function scoreOffice(s: OfficeSignals, now: Date = new Date()): OfficeSco
     zone = "yellow"; reasonsAr.push("المؤشر منخفض لكن لا يوجد تحقق بشري بعد — يُحال إلى زيارة ميدانية قبل أي قرار");
   }
   if (provisional) reasonsAr.push("مؤشر مؤقت: البيانات قليلة (حماية لهوية المتدربين في المكاتب الصغيرة)");
+  if (payTotal === 0 && s.monthsObserved === 0 && s.supervisionGapPct === null && s.signedReportPct === null) {
+    reasonsAr.push("لا توجد بيانات كافية عن المكتب؛ الدرجة الخضراء 100 افتراضية وليست تقييمًا موثوقًا");
+  }
   return { officeId: s.officeId, score, zone, provisional, reasonsAr, components, computedAt: now.toISOString(), engineVersion: ENGINE_VERSION };
 }
 
@@ -95,4 +99,44 @@ export function relocationOptions(trainee: Pick<CaseFile, "officeId" | "city" | 
     .sort((a, b) => b.rank - a.rank)
     .slice(0, limit)
     .map((x) => x.opt);
+}
+
+
+/** Apply a human decision. A score/zone recommendation alone never changes status. */
+export function applyDecision(office: Office, decision: OfficeDecision): Office {
+  if (decision.officeId !== office.id) return office;
+  const status: Office["status"] = {
+    keep: "active",
+    improvement_plan: "improvement_plan",
+    suspend_training: "training_suspended",
+    remove_and_refer: "removed",
+  }[decision.outcome];
+  return { ...office, status };
+}
+
+/** Decision history for one office, in chronological order.
+ * Zones remain recommendations; this history records human decisions and resulting statuses.
+ */
+export function zoneHistory(officeId: string, decisions: OfficeDecision[]): {
+  decisionId: string;
+  decidedAt: string;
+  outcome: OfficeDecision["outcome"];
+  status: Office["status"];
+  decidedBy: string;
+  rationaleAr: string;
+}[] {
+  const statusFor = (outcome: OfficeDecision["outcome"]): Office["status"] => ({
+    keep: "active",
+    improvement_plan: "improvement_plan",
+    suspend_training: "training_suspended",
+    remove_and_refer: "removed",
+  }[outcome]);
+  return decisions
+    .filter((d) => d.officeId === officeId)
+    .slice()
+    .sort((a, b) => a.decidedAt.localeCompare(b.decidedAt))
+    .map((d) => ({
+      decisionId: d.id, decidedAt: d.decidedAt, outcome: d.outcome,
+      status: statusFor(d.outcome), decidedBy: d.decidedBy, rationaleAr: d.rationaleAr,
+    }));
 }

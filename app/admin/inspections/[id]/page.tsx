@@ -77,7 +77,7 @@ export default function InspectionForm() {
                     <legend className="font-medium">{c.itemAr}</legend>
                     <div className="mt-2 flex gap-2">
                       {([true, false] as const).map((v) => (
-                        <label key={String(v)} className={`control control-secondary min-w-20 has-[:checked]:bg-diwan has-[:checked]:text-white`}>
+                        <label key={String(v)} className={`control control-secondary min-w-20 has-[:checked]:bg-diwan has-[:checked]:text-white has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-diwan`}>
                           <input type="radio" className="sr-only" name={`c${i}`} checked={c.ok === v} onChange={() => setChecklist((l) => l.map((x, j) => (j === i ? { ...x, ok: v } : x)))} />
                           {v ? "نعم" : "لا"}
                         </label>

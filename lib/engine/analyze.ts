@@ -195,37 +195,51 @@ export function hoursStatement(c: CaseFile, now: Date): import("@/lib/types").Ho
   };
 }
 
-/** Neutral weekly supervisor alerts: one row per trainee/week with short hours or returned reports. */
+/** Neutral supervisor alerts: exactly one row per trainee per week, combining hours and returned reports. */
 export function integrityAlerts(cases: CaseFile[], now: Date): {
   caseId: string; traineeAlias: string; week: string;
-  type: "hours_below_min" | "report_returned"; messageAr: string; eventIds: string[];
+  type: "hours_below_min" | "report_returned" | "hours_and_reports";
+  messageAr: string; eventIds: string[];
 }[] {
   const alerts: {
     caseId: string; traineeAlias: string; week: string;
-    type: "hours_below_min" | "report_returned"; messageAr: string; eventIds: string[];
+    type: "hours_below_min" | "report_returned" | "hours_and_reports";
+    messageAr: string; eventIds: string[];
   }[] = [];
+  const today = now.toISOString().slice(0, 10);
   for (const c of cases) {
-    const today = now.toISOString().slice(0, 10);
     const confirmed = c.events.filter((e) => e.confirmedByUser && e.date.slice(0, 10) <= today);
+    const byWeek = new Map<string, { hours?: number; hourIds: string[]; returnedIds: string[] }>();
     for (const w of weeklyHours(confirmed)) {
-      if (w.complete && w.hours < RULES.WEEKLY_HOURS_MIN) alerts.push({
-        caseId: c.id, traineeAlias: c.traineeAlias, week: w.week, type: "hours_below_min",
-        messageAr: `سُجّلت ${w.hours} ساعة في الأسبوع ${w.week}، دون الحد التدريبي البالغ ${RULES.WEEKLY_HOURS_MIN} ساعة. يُرجى مراجعة السجل مع المتدرب.`,
-        eventIds: w.eventIds,
-      });
+      if (w.complete && w.hours < RULES.WEEKLY_HOURS_MIN) {
+        const entry = byWeek.get(w.week) ?? { hourIds: [], returnedIds: [] };
+        entry.hours = w.hours;
+        entry.hourIds = w.eventIds;
+        byWeek.set(w.week, entry);
+      }
     }
-    const returned = new Map<string, string[]>();
     for (const e of confirmed.filter((x) => x.kind === "daily_report" && x.report?.signoff.status === "returned")) {
       const week = isoWeek(e.date);
-      returned.set(week, [...(returned.get(week) ?? []), e.id]);
+      const entry = byWeek.get(week) ?? { hourIds: [], returnedIds: [] };
+      entry.returnedIds.push(e.id);
+      byWeek.set(week, entry);
     }
-    for (const [week, eventIds] of returned) alerts.push({
-      caseId: c.id, traineeAlias: c.traineeAlias, week, type: "report_returned",
-      messageAr: `أُعيد ${eventIds.length} تقرير يومي في الأسبوع ${week} للمراجعة. يمكن للمتدرب الاطلاع على ملاحظات المشرف.`,
-      eventIds,
-    });
+    for (const [week, entry] of byWeek) {
+      const hasHours = entry.hours !== undefined;
+      const hasReturned = entry.returnedIds.length > 0;
+      const type = hasHours && hasReturned ? "hours_and_reports" : hasHours ? "hours_below_min" : "report_returned";
+      const parts = [
+        hasHours ? `سُجّلت ${entry.hours} ساعة، دون الحد التدريبي البالغ ${RULES.WEEKLY_HOURS_MIN} ساعة` : "",
+        hasReturned ? `أُعيد ${entry.returnedIds.length} تقرير يومي للمراجعة` : "",
+      ].filter(Boolean);
+      alerts.push({
+        caseId: c.id, traineeAlias: c.traineeAlias, week, type,
+        messageAr: `${parts.join("؛ ")} في الأسبوع ${week}. يُرجى مراجعة السجل مع المتدرب والاطلاع على ملاحظات المشرف.`,
+        eventIds: [...entry.hourIds, ...entry.returnedIds],
+      });
+    }
   }
-  return alerts.sort((a, b) => a.week.localeCompare(b.week) || a.caseId.localeCompare(b.caseId) || a.type.localeCompare(b.type));
+  return alerts.sort((a, b) => a.week.localeCompare(b.week) || a.caseId.localeCompare(b.caseId));
 }
 
 function dailyLoopFindings(c: CaseFile, ev: FactEvent[], now: Date): Finding[] {

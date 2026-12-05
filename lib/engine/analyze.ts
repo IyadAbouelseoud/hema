@@ -157,17 +157,103 @@ export function attendanceMinutes(e: FactEvent): number {
   return Math.max(0, Math.round((Date.parse(a.checkOut) - Date.parse(a.checkIn)) / 60000));
 }
 
+/** The contract models one attendance record per working day. Keep one record per
+ *  date so duplicates cannot inflate hours; prefer a completed record over an
+ *  earlier check-in-only duplicate, and otherwise keep the first record. */
+function oneAttendancePerDay(events: FactEvent[]): FactEvent[] {
+  const byDate = new Map<string, FactEvent>();
+  const isComplete = (e: FactEvent) => Boolean(e.attendance?.checkOut) || e.attendance?.minutes !== undefined;
+  for (const e of events.filter((x) => x.kind === "attendance")) {
+    const date = e.date.slice(0, 10);
+    const existing = byDate.get(date);
+    if (!existing || (!isComplete(existing) && isComplete(e))) byDate.set(date, e);
+  }
+  return [...byDate.values()];
+}
+
 /** Weekly hours from attendance (preferred) or legacy weekly "hours" events. */
 export function weeklyHours(ev: FactEvent[]): { week: string; hours: number; eventIds: string[]; complete: boolean }[] {
-  const byWeek = new Map<string, { mins: number; ids: string[]; days: number }>();
-  for (const e of ev.filter((x) => x.kind === "attendance")) {
-    const k = isoWeek(e.date); const w = byWeek.get(k) ?? { mins: 0, ids: [], days: 0 };
-    w.mins += attendanceMinutes(e); w.ids.push(e.id); w.days += 1; byWeek.set(k, w);
+  const byWeek = new Map<string, { mins: number; ids: string[]; days: Set<string> }>();
+  for (const e of oneAttendancePerDay(ev)) {
+    const k = isoWeek(e.date);
+    const w = byWeek.get(k) ?? { mins: 0, ids: [], days: new Set<string>() };
+    w.mins += attendanceMinutes(e);
+    w.ids.push(e.id);
+    // A check-in without a check-out is not a completed attendance day.
+    if (e.attendance?.checkOut || e.attendance?.minutes !== undefined) w.days.add(e.date.slice(0, 10));
+    byWeek.set(k, w);
   }
-  const out = [...byWeek.entries()].map(([week, w]) => ({ week, hours: Math.round((w.mins / 60) * 10) / 10, eventIds: w.ids, complete: w.days >= 5 }));
+  const out = [...byWeek.entries()].map(([week, w]) => ({ week, hours: Math.round((w.mins / 60) * 10) / 10, eventIds: w.ids, complete: w.days.size >= 5 }));
   for (const h of ev.filter((x) => x.kind === "hours" && x.hours !== undefined))
     if (!byWeek.has(isoWeek(h.date))) out.push({ week: isoWeek(h.date), hours: h.hours!, eventIds: [h.id], complete: true });
   return out.sort((a, b) => a.week.localeCompare(b.week));
+}
+
+
+/** Signed hours use only supervisor-approved daily reports. Logged hours come from attendance. */
+export function hoursStatement(c: CaseFile, now: Date): import("@/lib/types").HoursStatement {
+  const confirmed = c.events.filter((e) => e.confirmedByUser);
+  const attendance = oneAttendancePerDay(confirmed);
+  const loggedMinutes = attendance.reduce((total, e) => total + attendanceMinutes(e), 0);
+  const signedHours = confirmed
+    .filter((e) => e.kind === "daily_report" && e.report?.signoff.status === "approved")
+    .reduce((total, e) => total + (e.report?.hours ?? 0), 0);
+  const planItemsCovered = [...new Set(confirmed
+    .filter((e) => e.kind === "daily_report" && e.report?.signoff.status === "approved" && e.report.inPlan && e.report.planItem)
+    .map((e) => e.report!.planItem!))];
+  return {
+    caseId: c.id, fromOfficeId: c.officeId ?? "",
+    loggedHours: Math.round((loggedMinutes / 60) * 10) / 10,
+    signedHours: Math.round(signedHours * 10) / 10,
+    planItemsCovered, generatedAt: now.toISOString(),
+  };
+}
+
+/** Neutral supervisor alerts: exactly one row per trainee per week, combining hours and returned reports. */
+export function integrityAlerts(cases: CaseFile[], now: Date): {
+  caseId: string; traineeAlias: string; week: string;
+  type: "hours_below_min" | "report_returned" | "hours_and_reports";
+  messageAr: string; eventIds: string[];
+}[] {
+  const alerts: {
+    caseId: string; traineeAlias: string; week: string;
+    type: "hours_below_min" | "report_returned" | "hours_and_reports";
+    messageAr: string; eventIds: string[];
+  }[] = [];
+  const today = now.toISOString().slice(0, 10);
+  for (const c of cases) {
+    const confirmed = c.events.filter((e) => e.confirmedByUser && e.date.slice(0, 10) <= today);
+    const byWeek = new Map<string, { hours?: number; hourIds: string[]; returnedIds: string[] }>();
+    for (const w of weeklyHours(confirmed)) {
+      if (w.complete && w.hours < RULES.WEEKLY_HOURS_MIN) {
+        const entry = byWeek.get(w.week) ?? { hourIds: [], returnedIds: [] };
+        entry.hours = w.hours;
+        entry.hourIds = w.eventIds;
+        byWeek.set(w.week, entry);
+      }
+    }
+    for (const e of confirmed.filter((x) => x.kind === "daily_report" && x.report?.signoff.status === "returned")) {
+      const week = isoWeek(e.date);
+      const entry = byWeek.get(week) ?? { hourIds: [], returnedIds: [] };
+      entry.returnedIds.push(e.id);
+      byWeek.set(week, entry);
+    }
+    for (const [week, entry] of byWeek) {
+      const hasHours = entry.hours !== undefined;
+      const hasReturned = entry.returnedIds.length > 0;
+      const type = hasHours && hasReturned ? "hours_and_reports" : hasHours ? "hours_below_min" : "report_returned";
+      const parts = [
+        hasHours ? `سُجّلت ${entry.hours} ساعة، دون الحد التدريبي البالغ ${RULES.WEEKLY_HOURS_MIN} ساعة` : "",
+        hasReturned ? `أُعيد ${entry.returnedIds.length} تقرير يومي للمراجعة` : "",
+      ].filter(Boolean);
+      alerts.push({
+        caseId: c.id, traineeAlias: c.traineeAlias, week, type,
+        messageAr: `${parts.join("؛ ")} في الأسبوع ${week}. يُرجى مراجعة السجل مع المتدرب والاطلاع على ملاحظات المشرف.`,
+        eventIds: [...entry.hourIds, ...entry.returnedIds],
+      });
+    }
+  }
+  return alerts.sort((a, b) => a.week.localeCompare(b.week) || a.caseId.localeCompare(b.caseId));
 }
 
 function dailyLoopFindings(c: CaseFile, ev: FactEvent[], now: Date): Finding[] {
@@ -185,7 +271,13 @@ function dailyLoopFindings(c: CaseFile, ev: FactEvent[], now: Date): Finding[] {
   for (const p of ev.filter((e) => e.kind === "payday_confirmation" && e.payday)) {
     const d = p.payday!;
     if (d.status === "late") out.push(finding("PAY_LATE", "warn", `أفاد المتدرب بتأخر أجر ${d.month}${d.daysLate ? ` ${d.daysLate} يومًا` : ""}${c.expectedPayday ? ` (موعد الاستحقاق يوم ${c.expectedPayday})` : ""}`, [p.id], d.month));
-    if (d.status === "partial") out.push(finding("PAY_PARTIAL", "high", `أفاد المتدرب باستلام ${fmt(d.receivedAmount ?? 0)} من ${fmt(d.expectedAmount ?? c.contractWage)} عن ${d.month}`, [p.id], d.month));
+    if (d.status === "partial") {
+      const expected = d.expectedAmount ?? c.contractWage;
+      const message = d.receivedAmount === undefined
+        ? `أفاد المتدرب باستلام جزء من أجر ${d.month}، لكن المبلغ المستلم لم يُحدَّد (المتوقع ${fmt(expected)})`
+        : `أفاد المتدرب باستلام ${fmt(d.receivedAmount)} من ${fmt(expected)} عن ${d.month}`;
+      out.push(finding("PAY_PARTIAL", "high", message, [p.id], d.month));
+    }
     if (d.status === "not_received") out.push(finding("PAY_NOT_RECEIVED", "high", `أفاد المتدرب بعدم استلام أجر ${d.month}`, [p.id], d.month));
   }
 

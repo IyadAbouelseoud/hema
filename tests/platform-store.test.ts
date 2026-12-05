@@ -1,8 +1,27 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { verifyChain } from "@/lib/crypto/chain";
-import { DEMO_ADMINS, seedPlatform, usePlatformStore } from "@/lib/platform-store";
 
 // Owner: M5-console (agreed with M6: vitest only runs tests/**). Due-process guards live in the store, so they are tested here.
+// Vitest runs in Node, which has no browser localStorage. Install a minimal in-memory Storage
+// before dynamically importing the persisted Zustand store (it captures storage at module init).
+let DEMO_ADMINS!: typeof import("@/lib/platform-store").DEMO_ADMINS;
+let seedPlatform!: typeof import("@/lib/platform-store").seedPlatform;
+let usePlatformStore!: typeof import("@/lib/platform-store").usePlatformStore;
+
+beforeAll(async () => {
+  const values = new Map<string, string>();
+  const storage = {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => { values.set(key, String(value)); },
+    removeItem: (key: string) => { values.delete(key); },
+    clear: () => { values.clear(); },
+    key: (index: number) => [...values.keys()][index] ?? null,
+    get length() { return values.size; },
+  } as Storage;
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: storage });
+  ({ DEMO_ADMINS, seedPlatform, usePlatformStore } = await import("@/lib/platform-store"));
+});
+
 const S = () => usePlatformStore.getState();
 const flush = async () => { await S().flushAudit(); await S().flushAudit(); };
 

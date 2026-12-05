@@ -4,6 +4,89 @@ Newest entry on top. Format and rules: `AGENTS.md` §7. Read the last 10 entries
 
 ---
 
+### [2026-12-05 16:40 Riyadh] M6 (by Claude for BUNYAN) — Final review: integrate M3 #15, M4 #16, M1 #17 and add the review checklist
+- Branch/PR: `claude/project-thread-26lrs8` / see GitHub (contains #15, #16, #17 merged in that order)
+- Done:
+  - Reviewed #15 (M3), #16 (M4) and #17 (M1): every changed file is inside the author's ownership; no `lib/types.ts` change, no new dependency, no secret in git (only an empty `GEMINI_API_KEY=` in `.env.example`). Geofence keeps only `inside/outside/unavailable` (coordinates never leave the callback).
+  - Merged the three branches onto main; the only conflict was this log (kept every entry). Moved the log's intro line back above the entries.
+  - `npm run typecheck` now runs `next typegen` first, so it passes on a fresh clone (it failed before a build because `next-env.d.ts` is generated).
+  - Added `docs/REVIEW-CHECKLIST.md`: a copy-paste review prompt, the non-negotiables checklist, the demo path and the deployment check.
+  - Production build in Chromium: all 20 routes return 200 with no console errors and no overflow at 1280px; Sara's complete file prints on 1 A4 page; the exported JSON verifies as «مطابق» through the QR link.
+  - Checked https://insaf-ten.vercel.app (M4's Vercel Drop): it is main + M4 only; `/today`, `/help`, `/case/*/complaint` and `/case/*/relocate` return 404. Replace it with a GitHub-connected Vercel project on main.
+- Checks: typecheck ✓ · lint ✓ · test ✓ (78 passed) · build ✓
+- Next: BUNYAN connects the repo to Vercel (steps in the review thread); M5 swaps the console fallbacks for M3 `integrityAlerts`/`hoursStatement` and M4 `hashFile`/`tamperDemo` if time allows (both work today).
+- Blocked by / REQUEST to M5-console: optional `/admin/inspections` index (inspector lands on `/admin`). REQUEST to M2 (Renad): move `components/outputs/review/*.webp` to `docs/review/`.
+- Contract/scope questions for M6: M3 asks for a trusted «substantiated complaint» signal on `Complaint` (contract change, open). `@anthropic-ai/sdk` is still unused.
+
+### [2026-12-05 14:31 Riyadh] M3 — Prevent duplicate attendance records from inflating hours
+- Branch/PR: `m3/complete-engine-v2` / https://github.com/IyadAbouelseoud/hema/pull/15
+- Done:
+  - Added a single-record-per-date attendance selector and used it in both `weeklyHours` and `hoursStatement`; it prefers a completed record over an earlier check-in-only duplicate, and duplicate daily attendance cannot add minutes twice or create an extra completed day.
+  - Added tests for four six-hour days plus a duplicate (24 hours, not 30), hours-statement deduplication, and preferring a completed duplicate over an incomplete one.
+- Checks: typecheck ✓ · lint ✓ · test ✓ (67 passed) · build ✓ (Next.js 16.5.0; completed successfully with a non-blocking Node localStorage ExperimentalWarning)
+- Next: M6 review and merge decision. Latest local verification on this branch: 67/67 tests, typecheck, lint and production build all passed.
+- Blocked by / REQUEST to M<X>: none for this fix.
+- Contract/scope questions for M6: the existing REQUEST about a trusted substantiation signal for complaints remains open; no contract or threshold changes made.
+
+---
+
+
+### [2026-12-05 12:00 Riyadh] M3 — Complete v2 engine helpers and edge-case tests
+- Branch/PR: `m3/complete-engine-v2` / https://github.com/IyadAbouelseoud/hema/pull/15
+- Done:
+  - Added `hoursStatement(case, now)`: logged hours from confirmed attendance, signed hours only from approved daily reports, and approved plan items.
+  - Added neutral `integrityAlerts(cases, now)`, grouped to one alert per trainee/week; future-dated events are excluded.
+  - Added pure `applyDecision(office, decision)` and chronological `zoneHistory(officeId, decisions)`. Human decisions map to office status; score zones remain recommendations.
+  - Weekly attendance completeness now requires five distinct dates with completed check-out (or explicit minutes); incomplete weeks do not produce `HOURS_BELOW_MIN`.
+  - Partial-pay findings no longer invent a zero received amount when it is absent; payday lateness does not invent missing `daysLate`.
+  - Complaint triage ignores cited events unless the complaint's `caseId` and office match the supplied case.
+  - Office scoring no longer treats complaint workflow status `inspection` as substantiation. Empty offices remain provisional green/100 as specified, with explicit Arabic wording that the score is not a reliable assessment.
+  - Score component notes now identify their data source in Arabic.
+  - Added `tests/m3.test.ts` with 25 tests covering the requested edge cases and named invariants; source-level count across engine, v2, platform-store and M3 test files is 53.
+  - Fixture zones per current v2 baseline: Ufuq yellow; Sana, Mizan, Rawasi, Nukhba and Wafa green; Wafa provisional.
+- Checks: typecheck — (not run) · lint — (not run) · test — (not run; 53 test cases counted from source) · build — (not run)
+- Next: run `npm run typecheck && npm run lint && npm test && npm run build`; review the CI results before merging. M6 must approve an additive contract field or explicit human decision signal for substantiated complaints before scoring can count them.
+- Blocked by / REQUEST to M6: `Complaint` has no field that distinguishes a substantiated human finding from ordinary workflow statuses; do not infer substantiation from `decided` or `inspection`. Please approve a frozen-contract additive change or define a trusted signal.
+- Contract/scope questions for M6: `zoneHistory` is derived from the supplied human decisions and is not persisted; `HoursStatement.fingerprint` remains unset because fingerprinting belongs to the separate crypto flow. No threshold, legal wording, or `lib/types.ts` change was made.
+
+---
+
+### [2026-12-05 14:54 Riyadh] M4 — Production Gemini verification and M5 handoff
+- Branch/PR: M4 source prepared from main at 8bebf02 / not opened
+- Done: Deployed the M4 implementation to https://insaf-ten.vercel.app/ with Vercel Drop. Production receipt extraction returned SAR 3,000, 2026-11-28, out, mode gemini. Production triage returned mode gemini with summaryAr, missingAr and toneFlag. Gemini 3.8 Flash uses low thinking and a 45-second deadline, as approved by Suhaib for the demo.
+- Changed files: lib/ai/gemini.ts and this handoff in addition to the M4 implementation files listed below.
+- Checks: typecheck passed · lint passed · test passed (51) · Vercel build Ready. Earlier keyless production confirmed fallback extraction and rules triage. Final source retains no-key tests. The final deployment was tested with the key; no production key was removed for this check.
+- Next: Submit this M4 change set as a separate PR. M1 wires upload and confirmation; M5 adopts the shared helpers in its screens.
+- RESOLVES: M5-console — Platform store, supervisor view and full regulator console (T-M5-1…T-M5-4). Supplies hashFile(file) in lib/crypto/hash.ts, tamperDemo(log, seq) and exportChain(log, payloads?) in lib/crypto/chain.ts, and public/demo-docs/training-plan-photo.png. Inspection can omit the dataUrl when persisting evidence metadata. The audit UI should pass payloads when exporting if it wants content verification in /verify.
+- Blocked by / REQUEST to M5: Replace the local inspection hash and audit tamper workarounds once M4 merges. Verify that the stored audit log stays intact after the tamper demo.
+- Contract/scope questions for M6: None for the M4 PR. Vercel Drop is the current deployment; a GitHub-connected deployment and end-to-end trainee UI are separate integration work.
+
+---
+
+### [2026-12-05 13:53 Riyadh] M4 — Demo evidence, shared verification helpers and AI fallback checks
+- Branch/PR: local snapshot based on main at 8bebf02 / not opened
+- Done: Added the four fictional PNGs and statement CSV, CSV-to-draft import, attachment hashing, verification URL, audit export and tamper helpers. Hardened the existing extraction and triage routes while retaining the Gemini 3.8 Flash default and both fallbacks.
+- Changed files: `public/demo-docs/{statement-nov.png,message-nov.png,receipt-nov.png,statement.csv,training-plan-photo.png}`, `lib/ai/csv.ts`, `lib/crypto/{hash,chain}.ts`, `app/api/{extract,triage}/route.ts`, `tests/{ai-csv,ai-fallback,crypto-chain}.test.ts`, and this log.
+- Checks: typecheck ✓ · lint ✓ · test ✓ (51 passed) · build ✓. The local production server served the receipt, returned 3000 / 2026-11-28 / out in fallback mode, and returned the original triage text with mode rules.
+- Next: Submit the M4 branch for review, create the Insaf Vercel project from the private repository, and test the receipt in Gemini and keyless modes on Vercel. Deployment URL pending.
+- Blocked by / REQUEST to M1: wire evidence import into the trainee timeline when ready. REQUEST to M2: adopt verifyUrl if replacing the existing local QR URL construction. REQUEST to M5: adopt the shared helpers in the console, preserving the inspection metadata-only storage and audit payload export.
+- Contract/scope questions for M6: None for the small demo image. Vercel rejected the private repository import in the signed-out session. Owner needs to sign in with private-repository access and enter GEMINI_API_KEY in Vercel.
+### [2026-12-05 14:12 Riyadh] M1 — Trainee journey from mock sign-in through relocation
+- Branch/PR: `m1/frontend-journey` / not opened
+- Done:
+  - Shipped the four-role mock Nafath entry, Riyadh-date daily loop, one-shot geofence, manual attendance, checkout and pending report, payday declarations, week/month progress and dismissible rights tips. The demo keeps Sara’s already-confirmed November payday visible and opens the return-request draft without duplicating a confirmed request.
+  - Connected the four-task mobile setup and review, the v1 timeline drawer and link prompt described in the blueprint, v2 fact types and grouped attendance, and the result ledger with per-figure sources. The v1 routes on main were stubs. Recreated the specified interactions from the blueprint. Attachments retain filenames and SHA-256 fingerprints. AI fields and attachments are persisted on explicit confirmation.
+  - Connected complaints, relocation and support to M5’s existing store. RESOLVES: M5-console (by Claude for BUNYAN) — Platform store, supervisor view and full regulator console (T-M5-1…T-M5-4). RESOLVES: M2 (design lead, by Claude for BUNYAN) — «المحضر» docket re-skin of the design system, for the M1 surface.
+  - Production Chromium at 375px verified the November upload, confirmation and link → SAR 1,000 documented retained → 100% complaint and platform queue record. Walked M5’s inspection, notice, office reply and removal through the UI, then selected a Jeddah green office and verified the saved choice and fingerprint after reload. Verified the weak complaint still submits, the setup fits at 375px and completes under three minutes in automation, the offline FAQ and human ticket work, and all four attendance results are usable. Checked localStorage for raw coordinates and checked the trainee audit entries for sequential links. No browser page errors in the walkthrough.
+  - Changed pages: `app/login/page.tsx`, `app/today/page.tsx`, `app/case/new/page.tsx`, `app/case/[id]/page.tsx`, `app/case/[id]/result/page.tsx`, `app/case/[id]/complaint/page.tsx`, `app/case/[id]/relocate/page.tsx`, `app/help/page.tsx`.
+  - Changed journey files: `components/journey/attachments.ts`, `attendance.tsx`, `demo-receipt.ts`, `event-drawer.tsx`, `events.tsx`, `shell.tsx`, `today-panels.tsx`. Also changed `lib/store.ts` and `docs/HANDOFF.md`.
+- Checks: typecheck ✓ · lint ✓ · test ✓ (40 passed) · build ✓
+- Next: Review the trainee journey on the integrated demo. Replace the local hours-statement builder when the M3 helper lands.
+- Blocked by / REQUEST to M2, M3, M4, M5-console: M2 can now read `useCaseStore.getState().auditByCase[caseId]` after `flushAudit()` for the trainee’s confirmed-event history. Wire it into the printable file with the existing fixture snapshot available for demo records that predate the live journal. M3’s `hoursStatement` is available on `m3/complete-engine-v2` and absent on main. M4’s demo PNGs are absent on main, so M1 provides a fictional `receipt-nov.png` download from the extraction drawer. M5-console owns the missing `/admin/inspections` index. The inspector role currently opens a pending inspection’s detail route and otherwise lands on `/admin`.
+- Contract/scope questions for M6: The M5 relocation action saves the office choice. M1 saves the reviewed `HoursStatement` and fingerprint in the trainee store. The display uses blueprint-v2 §14’s provisional «نوصي باحتسابها» wording. Support FAQ and extraction were verified offline. No Gemini-key or Vercel verification was performed.
+
+---
+
 ### [2026-12-05 08:00 Riyadh] M5-console (by Claude for BUNYAN) — Platform store, supervisor view and full regulator console (T-M5-1…T-M5-4)
 - Branch/PR: stacked, merge in order: `claude/project-thread-86uw02` (prompt) → `-store` (T-M5-1) → `-triage` (T-M5-2) → `-offices` (T-M5-3) → `-desk` (T-M5-4) / see GitHub
 - Done:

@@ -157,10 +157,21 @@ export function attendanceMinutes(e: FactEvent): number {
   return Math.max(0, Math.round((Date.parse(a.checkOut) - Date.parse(a.checkIn)) / 60000));
 }
 
+/** The contract models one attendance record per working day. Keep the first record
+ *  for each date so duplicate events cannot inflate logged hours or completed days. */
+function oneAttendancePerDay(events: FactEvent[]): FactEvent[] {
+  const byDate = new Map<string, FactEvent>();
+  for (const e of events.filter((x) => x.kind === "attendance")) {
+    const date = e.date.slice(0, 10);
+    if (!byDate.has(date)) byDate.set(date, e);
+  }
+  return [...byDate.values()];
+}
+
 /** Weekly hours from attendance (preferred) or legacy weekly "hours" events. */
 export function weeklyHours(ev: FactEvent[]): { week: string; hours: number; eventIds: string[]; complete: boolean }[] {
   const byWeek = new Map<string, { mins: number; ids: string[]; days: Set<string> }>();
-  for (const e of ev.filter((x) => x.kind === "attendance")) {
+  for (const e of oneAttendancePerDay(ev)) {
     const k = isoWeek(e.date);
     const w = byWeek.get(k) ?? { mins: 0, ids: [], days: new Set<string>() };
     w.mins += attendanceMinutes(e);
@@ -179,7 +190,7 @@ export function weeklyHours(ev: FactEvent[]): { week: string; hours: number; eve
 /** Signed hours use only supervisor-approved daily reports. Logged hours come from attendance. */
 export function hoursStatement(c: CaseFile, now: Date): import("@/lib/types").HoursStatement {
   const confirmed = c.events.filter((e) => e.confirmedByUser);
-  const attendance = confirmed.filter((e) => e.kind === "attendance");
+  const attendance = oneAttendancePerDay(confirmed);
   const loggedMinutes = attendance.reduce((total, e) => total + attendanceMinutes(e), 0);
   const signedHours = confirmed
     .filter((e) => e.kind === "daily_report" && e.report?.signoff.status === "approved")

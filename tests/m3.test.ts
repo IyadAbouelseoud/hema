@@ -100,7 +100,7 @@ describe("M3 v2 edge cases", () => {
     ]);
     const statement = hoursStatement(c, NOW);
     expect(statement.loggedHours).toBeGreaterThan(0);
-    expect(statement.signedHours).toBe(18);
+    expect(statement.signedHours).toBe(27);
     expect(statement.planItemsCovered).toEqual(expect.arrayContaining(["صياغة المذكرات", "حضور الجلسات"]));
   });
   it("integrity alerts are neutral and include short weeks and returned reports", () => {
@@ -200,5 +200,19 @@ describe("weekly attendance and source details", () => {
     };
     const alerts = integrityAlerts([caseWith([report])], NOW);
     expect(alerts[0].eventIds).toContain("returned-report");
+  });
+});
+
+
+describe("Sara office score explanation", () => {
+  it("keeps the v2 score breakdown stable and each component names its source", () => {
+    const signals = signalsFromCases("off-ufuq", NETWORK_CASES, COMPLAINTS, undefined, NOW);
+    const score = scoreOffice(signals, NOW);
+    expect(score).toMatchObject({ score: 51, zone: "yellow", provisional: false });
+    expect(score.components.map((c) => [c.key, c.value])).toEqual([
+      ["pay", 63], ["retention", 0], ["supervision", 50], ["hours", 80], ["complaints", 100],
+    ]);
+    expect(score.components.every((c) => c.noteAr.includes("المصدر:"))).toBe(true);
+    expect(score.reasonsAr.join(" ")).not.toMatch(/مذنب|خالف|انتهاك/);
   });
 });

@@ -168,11 +168,16 @@ describe("named hard-rule invariants", () => {
   });
   it("red is only recommended with a serious inspection or substantiated complaint", () => {
     const baseline = signalsFromCases("empty", [], [], undefined, NOW);
-    const unsupported = scoreOffice({ ...baseline, pay: { received: 0, late: 0, partial: 10, not_received: 0 } }, NOW);
+    const poor = {
+      ...baseline, monthsObserved: 2, documentedReturnMonths: 2,
+      pay: { received: 0, late: 0, partial: 10, not_received: 0 },
+      supervisionGapPct: 100, signedReportPct: 0, hoursOverLimitWeeks: 10,
+    };
+    const unsupported = scoreOffice(poor, NOW);
     expect(unsupported.zone).not.toBe("red");
-    const inspected = scoreOffice({ ...baseline, pay: { received: 0, late: 0, partial: 10, not_received: 0 }, inspection: "serious" }, NOW);
+    const inspected = scoreOffice({ ...poor, inspection: "serious" }, NOW);
     expect(inspected.zone).toBe("red");
-    const substantiated = scoreOffice({ ...baseline, pay: { received: 0, late: 0, partial: 10, not_received: 0 }, complaintsSubstantiated: 1 }, NOW);
+    const substantiated = scoreOffice({ ...poor, complaintsSubstantiated: 1 }, NOW);
     expect(substantiated.zone).toBe("red");
   });
 });

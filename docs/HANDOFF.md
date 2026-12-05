@@ -1,5 +1,23 @@
 # Handoff log
 
+Newest entry on top. Format and rules: `AGENTS.md` §7. Read the last 10 entries before you start.
+
+---
+
+### [2026-12-05 16:40 Riyadh] M6 (by Claude for BUNYAN) — Final review: integrate M3 #15, M4 #16, M1 #17 and add the review checklist
+- Branch/PR: `claude/project-thread-26lrs8` / see GitHub (contains #15, #16, #17 merged in that order)
+- Done:
+  - Reviewed #15 (M3), #16 (M4) and #17 (M1): every changed file is inside the author's ownership; no `lib/types.ts` change, no new dependency, no secret in git (only an empty `GEMINI_API_KEY=` in `.env.example`). Geofence keeps only `inside/outside/unavailable` (coordinates never leave the callback).
+  - Merged the three branches onto main; the only conflict was this log (kept every entry). Moved the log's intro line back above the entries.
+  - `npm run typecheck` now runs `next typegen` first, so it passes on a fresh clone (it failed before a build because `next-env.d.ts` is generated).
+  - Added `docs/REVIEW-CHECKLIST.md`: a copy-paste review prompt, the non-negotiables checklist, the demo path and the deployment check.
+  - Production build in Chromium: all 20 routes return 200 with no console errors and no overflow at 1280px; Sara's complete file prints on 1 A4 page; the exported JSON verifies as «مطابق» through the QR link.
+  - Checked https://insaf-ten.vercel.app (M4's Vercel Drop): it is main + M4 only; `/today`, `/help`, `/case/*/complaint` and `/case/*/relocate` return 404. Replace it with a GitHub-connected Vercel project on main.
+- Checks: typecheck ✓ · lint ✓ · test ✓ (78 passed) · build ✓
+- Next: BUNYAN connects the repo to Vercel (steps in the review thread); M5 swaps the console fallbacks for M3 `integrityAlerts`/`hoursStatement` and M4 `hashFile`/`tamperDemo` if time allows (both work today).
+- Blocked by / REQUEST to M5-console: optional `/admin/inspections` index (inspector lands on `/admin`). REQUEST to M2 (Renad): move `components/outputs/review/*.webp` to `docs/review/`.
+- Contract/scope questions for M6: M3 asks for a trusted «substantiated complaint» signal on `Complaint` (contract change, open). `@anthropic-ai/sdk` is still unused.
+
 ### [2026-12-05 14:31 Riyadh] M3 — Prevent duplicate attendance records from inflating hours
 - Branch/PR: `m3/complete-engine-v2` / https://github.com/IyadAbouelseoud/hema/pull/15
 - Done:
@@ -30,10 +48,6 @@
 - Next: run `npm run typecheck && npm run lint && npm test && npm run build`; review the CI results before merging. M6 must approve an additive contract field or explicit human decision signal for substantiated complaints before scoring can count them.
 - Blocked by / REQUEST to M6: `Complaint` has no field that distinguishes a substantiated human finding from ordinary workflow statuses; do not infer substantiation from `decided` or `inspection`. Please approve a frozen-contract additive change or define a trusted signal.
 - Contract/scope questions for M6: `zoneHistory` is derived from the supplied human decisions and is not persisted; `HoursStatement.fingerprint` remains unset because fingerprinting belongs to the separate crypto flow. No threshold, legal wording, or `lib/types.ts` change was made.
-
----
-
-Newest entry on top. Format and rules: `AGENTS.md` §7. Read the last 10 entries before you start.
 
 ---
 

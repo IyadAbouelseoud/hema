@@ -4,6 +4,19 @@ Newest entry on top. Format and rules: `AGENTS.md` §7. Read the last 10 entries
 
 ---
 
+### [2026-12-05 07:45 Riyadh] M2 (design lead, by Claude for BUNYAN) — «المحضر» docket re-skin of the design system
+- Branch/PR: claude/project-thread-tokciy → into m2/design-system (stacked on PR #2) / see GitHub
+- Done:
+  - Tokens: archival paper, Diwan green #12372A (was Bootstrap's #0F5132; `green-ink` kept as alias so nothing breaks), brass seal, radius 3px controls / 0 sheets, paper grain.
+  - Fonts: Markazi Text (display, via next/font/google, no npm package) + IBM Plex Sans Arabic + Plex Mono.
+  - New components in `components/ui/docket.tsx`: DocketHeader, DualDate, Clause, WithMargin, Redacted, Wordmark, SealStamp. All existing exports unchanged.
+  - Ledger: `ledger-total` double rule, headers keep start alignment, numeric cells can end-align.
+  - `/ui` shows the new pieces. `docs/design-system.md` updated (approved by BUNYAN 5 Dec). Western digits fixed in the doc.
+- Checks: typecheck ✓ · lint ✓ · test ✓ (29 passed) · build ✓
+- Next: stacked PRs into #3 (landing, scenarios, vision + images), #4 (A4 docket file), #5 (verify match-and-stamp).
+- Blocked by / REQUEST to M1 and M5: adopt `Wordmark`, `DocketHeader` and `Clause` on /today and the console; use `Redacted` for trainee names in the console queue until an authorised opening.
+- Contract/scope questions for M6: none. Note: `next dev` rewrites AGENTS.md (Next agentRules); restore it before committing.
+
 ### [2026-12-05 00:40 Riyadh] M6 (by Claude) — CONTRACT-CHANGE v2 approved: two-sided integrity, daily loop, office zones, console, Gemini
 - Branch/PR: claude/project-thread-ohj2ag / PR (see GitHub)
 - Done:

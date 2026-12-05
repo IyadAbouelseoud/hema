@@ -31,8 +31,9 @@ export function signalsFromCases(officeId: string, cases: CaseFile[], complaints
     supervisionGapPct: gaps.length ? Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length) : null,
     signedReportPct: reports ? Math.round((signed / reports) * 100) : null,
     hoursOverLimitWeeks: over, hoursBelowMinWeeks: below,
-    // "inspection" is a workflow state, not a finding. Count only complaints that reached a human decision.
-    complaintsSubstantiated: mineComplaints.filter((k) => k.status === "decided").length,
+    // The frozen Complaint contract has no substantiation outcome. Do not infer proof from workflow status.
+    // Keep this at zero until M6 approves an explicit human finding in the contract.
+    complaintsSubstantiated: 0,
     complaintsOpen: mineComplaints.filter((k) => !["decided", "closed", "draft"].includes(k.status)).length,
     inspection,
   };

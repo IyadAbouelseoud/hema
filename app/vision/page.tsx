@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { PublicHeader } from "@/components/outputs/public-header";
+import { Clause } from "@/components/ui";
+import archivePhoto from "@/public/brand/p06-archive.webp";
 import { LEGAL_DISCLAIMER_AR } from "@/lib/legal/refs";
 
 export const metadata: Metadata = { title: "رؤية مستقبلية" };
@@ -46,19 +49,24 @@ export default function VisionPage() {
   return (
     <>
       <PublicHeader current="vision" />
-      <main className="page-gutter max-w-5xl py-12">
-        <h1 className="text-4xl font-bold text-green-ink">رؤية مستقبلية</h1>
-        <p className="mt-3 text-lg text-ink-2">مقترحات للتطوير تعتمد على اتفاقيات مع الجهات المعنية.</p>
-        <div className="mt-8 divide-y divide-rule border-y border-rule">
-          {proposals.map(({ title, description, agreement }) => (
-            <section key={agreement} className="grid gap-2 py-5 sm:grid-cols-[1fr_2fr] sm:gap-6">
-              <h2 className="text-xl font-semibold">{title}</h2>
+      <main className="page-gutter max-w-5xl py-10 lg:py-14">
+        <span className="inline-flex items-center border border-dashed border-ink-3 px-2.5 py-0.5 text-sm text-ink-2">رؤية مستقبلية · غير مبني في النموذج</span>
+        <h1 className="display mt-4 text-[clamp(2.4rem,5vw,3.6rem)] text-diwan">رؤية مستقبلية</h1>
+        <p className="mt-3 max-w-[40em] text-lg text-ink-2">مقترحات للتطوير تعتمد على اتفاقيات مع الجهات المعنية. لا شيء في هذه الصفحة يعمل في النموذج الحالي.</p>
+        <figure className="mt-8">
+          <Image src={archivePhoto} alt="" sizes="(min-width: 1024px) 1024px, 100vw" placeholder="blur" className="h-[180px] w-full border border-rule object-cover sm:h-[260px]" />
+          <figcaption className="mt-2 text-xs text-ink-3">صورة توضيحية مولّدة · أرشيف ملفات افتراضي</figcaption>
+        </figure>
+        <div className="mt-10 border-t border-ink">
+          {proposals.map(({ title, description, agreement }, i) => (
+            <section key={agreement} className="grid gap-3 border-b border-rule py-6 md:grid-cols-[1fr_1.6fr] md:gap-10">
+              <Clause index={i + 1} className="text-[1.45rem] leading-snug">{title}</Clause>
               <div>
                 <p>{description}</p>
                 {title === "مقترح حد أدنى لمكافأة متدربي المحاماة" && (
-                  <p className="text-sm text-ink-2">{LEGAL_DISCLAIMER_AR} · <a className="text-green-ink underline underline-offset-4" href="https://www.atheer.om/2025/04/13/074827/">المصدر — أثير</a></p>
+                  <p className="mt-1 text-sm text-ink-2">{LEGAL_DISCLAIMER_AR} · <a className="text-diwan underline underline-offset-4" href="https://www.atheer.om/2025/04/13/074827/">المصدر — أثير</a></p>
                 )}
-                <p className="mt-2 text-ink-2">{agreement}</p>
+                <p className="margin-note mt-3 !text-sm">يتطلب: {agreement}</p>
               </div>
             </section>
           ))}

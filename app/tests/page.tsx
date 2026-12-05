@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PublicHeader } from "@/components/outputs/public-header";
-import { Icon, LedgerTable, Money, NumberValue, Sheet } from "@/components/ui";
+import { Clause, DocketHeader, DualDate, Icon, LedgerTable, Money, NumberValue, Sheet } from "@/components/ui";
 import { analyzeCase, ENGINE_VERSION } from "@/lib/engine";
 import { SCENARIOS } from "@/lib/fixtures/scenarios";
 
@@ -33,16 +33,23 @@ export default function TestsPage() {
   return (
     <>
       <PublicHeader current="tests" />
-      <main className="page-gutter max-w-5xl py-12">
-        <p className="mb-2 font-medium text-ink-2">لوحة التحقق</p>
-        <h1 className={`flex flex-wrap items-center gap-3 text-4xl font-bold ${allPassed ? "text-green-ink" : "text-zone-red"}`}>
-          <Icon name={allPassed ? "check" : "alert"} className="size-8" />
-          <span><bdi dir="ltr" className="font-mono">{passed}/{rows.length}</bdi> ناجحة</span>
+      <main className="page-gutter max-w-5xl py-10 lg:py-14">
+        <DocketHeader
+          items={[
+            { label: "المحرك", value: ENGINE_VERSION, mono: true },
+            { label: "تاريخ التشغيل", value: <DualDate date="2026-12-04" /> },
+            { label: "السيناريوهات", value: <bdi dir="ltr">{rows.length}</bdi> },
+          ]}
+        />
+        <p className="mt-8 font-medium text-ink-2">لوحة التحقق</p>
+        <h1 className={`display mt-1 flex flex-wrap items-baseline gap-4 text-[clamp(2.4rem,5vw,3.6rem)] ${allPassed ? "text-diwan" : "text-zone-red"}`}>
+          <bdi dir="ltr" className="font-mono text-[0.8em] font-medium">{passed}/{rows.length}</bdi>
+          <span>{allPassed ? "ناجحة كلّها" : "ناجحة"}</span>
         </h1>
-        <p className="mt-2 text-ink-2">مصدر النتيجة — تشغيل السيناريوهات الافتراضية بمحرك إنصاف <bdi dir="ltr" className="font-mono">{ENGINE_VERSION}</bdi></p>
-        <Sheet className="mt-8">
-          <h2 className="mb-3 text-xl font-semibold">سجل السيناريوهات</h2>
-          <div className="divide-y divide-rule border-y border-rule">
+        <p className="mt-3 max-w-[40em] text-ink-2">مصدر النتيجة — تشغيل السيناريوهات الافتراضية بمحرك إنصاف عند تحميل هذه الصفحة. كل صف يقارن القيمة المتوقعة بما أخرجه المحرك فعلًا.</p>
+        <Sheet className="mt-10">
+          <Clause index={1} className="mb-4 text-[1.5rem]">سجل السيناريوهات</Clause>
+          <div className="divide-y divide-rule border-y border-ink">
             {rows.map(({ s, month, codes, analysis, ok }) => {
               const figures = [
                 { label: "المتبقي الموثّق", expected: s.expect.retainedDocumented, actual: month?.retainedDocumented, money: true },
@@ -54,10 +61,10 @@ export default function TestsPage() {
                   <summary className="grid min-h-11 cursor-pointer list-none grid-cols-[2.5em_1fr_auto_auto] items-center gap-2 rounded-control py-3 text-sm sm:gap-4 sm:text-base [&::-webkit-details-marker]:hidden">
                     <bdi dir="ltr" className="font-mono text-ink-2">{s.id}</bdi>
                     <span className="font-medium">{s.titleAr}</span>
-                    <span className={`flex items-center gap-1 ${ok ? "text-green-ink" : "text-zone-red"}`}><Icon name={ok ? "check" : "close"} className="size-4" />{ok ? "ناجح" : "تعذّر التطابق"}</span>
+                    <span className={`flex items-center gap-1 text-sm font-medium ${ok ? "text-diwan" : "text-zone-red"}`}><Icon name={ok ? "check" : "close"} className="size-4" />{ok ? "ناجح" : "تعذّر التطابق"}</span>
                     <Icon name="chevron" className="size-4 group-open:rotate-180" />
                   </summary>
-                  <div className="mb-3 rounded-control bg-paper p-2 sm:p-3">
+                  <div className="mb-4 border-s-[3px] border-double border-[#D9C79C] bg-paper p-2 sm:p-4">
                     <LedgerTable caption={`المتوقع والفعلي — ${s.titleAr}`}>
                       <thead><tr><th scope="col">الفحص</th><th scope="col">المتوقع</th><th scope="col">الفعلي</th></tr></thead>
                       <tbody>

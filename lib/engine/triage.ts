@@ -14,10 +14,14 @@ const CATEGORY_BY_FINDING: Partial<Record<FindingCode, ComplaintCategory>> = {
 };
 
 export function triageComplaint(k: Complaint, c?: CaseFile, now: Date = new Date()): TriageResult {
-  const linked = c ? c.events.filter((e) => k.eventIds.includes(e.id) && e.confirmedByUser) : [];
+  // A complaint may only cite events from its own explicitly linked case.
+  const belongsToCase = !!c && k.caseId === c.id && (!c.officeId || c.officeId === k.officeId);
+  const linked = belongsToCase ? c!.events.filter((e) => k.eventIds.includes(e.id) && e.confirmedByUser) : [];
   const evidence: Record<EvidenceLevel, number> = { documented: 0, message: 0, circumstantial: 0, statement: 0 };
   for (const e of linked) evidence[e.source.evidence] += 1;
-  const findings = c ? analyzeCase(c, now).findings.filter((f) => f.eventIds.some((id) => k.eventIds.includes(id))) : [];
+  const findings = belongsToCase && c
+    ? analyzeCase(c, now).findings.filter((f) => f.eventIds.some((id) => linked.some((e) => e.id === id)))
+    : [];
   const ORDER: ComplaintCategory[] = ["wage_unpaid_late", "wage_return", "hours", "supervision", "registration"];
   const cats = new Set(findings.map((f) => CATEGORY_BY_FINDING[f.code]).filter(Boolean));
   const suggestedCategory = cats.has(k.category) ? k.category : ORDER.find((x) => cats.has(x)) ?? k.category;

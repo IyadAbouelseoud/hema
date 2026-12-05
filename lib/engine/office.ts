@@ -55,11 +55,11 @@ export function scoreOffice(s: OfficeSignals, now: Date = new Date()): OfficeSco
   const complaintsV = 100 - Math.min(100, s.complaintsSubstantiated * 50);
 
   const components: ScoreComponent[] = [
-    { key: "pay", labelAr: "انتظام الأجر (إقرارات المتدربين)", weight: W.pay, value: clamp(payV), noteAr: payTotal ? `${s.pay.received} من ${payTotal} إقرار «استلمت كاملًا»` : "لا توجد إقرارات بعد" },
-    { key: "retention", labelAr: "بقاء الأجر مع المتدرب", weight: W.retention, value: clamp(retentionV), noteAr: `${s.documentedReturnMonths} شهر بإرجاع موثّق من ${s.monthsObserved}` },
-    { key: "supervision", labelAr: "الإشراف وخطة التدريب", weight: W.supervision, value: clamp(supV), noteAr: `فجوة الإشراف ${s.supervisionGapPct ?? "—"}% · تقارير معتمدة ${s.signedReportPct ?? "—"}%` },
-    { key: "hours", labelAr: "ساعات التدريب", weight: W.hours, value: clamp(hoursV), noteAr: `${s.hoursOverLimitWeeks} أسبوع فوق الحد الأعلى` },
-    { key: "complaints", labelAr: "شكاوى ثبتت بعد المراجعة البشرية", weight: W.complaints, value: clamp(complaintsV), noteAr: `${s.complaintsSubstantiated} شكوى` },
+    { key: "pay", labelAr: "انتظام الأجر (إقرارات المتدربين)", weight: W.pay, value: clamp(payV), noteAr: payTotal ? `${s.pay.received} من ${payTotal} إقرار «استلمت كاملًا»؛ المصدر: إقرارات استلام الأجر المؤكدة` : "لا توجد إقرارات أجر مؤكدة؛ المصدر: سجل الإقرارات" },
+    { key: "retention", labelAr: "بقاء الأجر مع المتدرب", weight: W.retention, value: clamp(retentionV), noteAr: `${s.documentedReturnMonths} شهر بإرجاع موثّق من ${s.monthsObserved}؛ المصدر: تحليل ملفات المتدربين المؤكدة` },
+    { key: "supervision", labelAr: "الإشراف وخطة التدريب", weight: W.supervision, value: clamp(supV), noteAr: `فجوة الإشراف ${s.supervisionGapPct ?? "—"}% · تقارير معتمدة ${s.signedReportPct ?? "—"}%؛ المصدر: المهام والتقارير المعتمدة` },
+    { key: "hours", labelAr: "ساعات التدريب", weight: W.hours, value: clamp(hoursV), noteAr: `${s.hoursOverLimitWeeks} أسبوع فوق الحد الأعلى؛ المصدر: سجلات الحضور المؤكدة` },
+    { key: "complaints", labelAr: "شكاوى ثبتت بعد المراجعة البشرية", weight: W.complaints, value: clamp(complaintsV), noteAr: `${s.complaintsSubstantiated} شكوى ثبتت بقرار بشري؛ المصدر: قرارات الشكاوى البشرية` },
   ];
   const totalW = components.reduce((a, c) => a + c.weight, 0);
   let score = clamp(components.reduce((a, c) => a + c.value * c.weight, 0) / totalW);

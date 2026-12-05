@@ -1,4 +1,6 @@
-# «إنصاف» design system: "the dossier" «الملف»
+# «إنصاف» design system: «المحضر» (the docket)
+
+> v2, 5 Dec 2026 (approved by BUNYAN). Replaces the "dossier" palette: the old look read as a default template. Token source of truth: FigCraft `insaf-design-system.figcraft` → `insaf-tokens.css` → `app/globals.css`.
 
 Owner: M2. Every frontend agent (M1, M2, M5-console) follows this file. Research and sources: `docs/research/notes/ux_design_psychology.md`.
 
@@ -12,35 +14,17 @@ Three words: **هادئ، دقيق، موثوق** (calm, exact, trustworthy).
 
 ```css
 @theme {
-  --font-sans: "IBM Plex Sans Arabic", system-ui, sans-serif;   /* DGA-aligned, SIL OFL, via next/font/google */
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;         /* hashes, ids, amounts in tables */
+  --font-sans: "IBM Plex Sans Arabic";   /* all UI and body text (DGA-aligned) */
+  --font-display: "Markazi Text";        /* titles and clause headings ONLY */
+  --font-mono: "IBM Plex Mono";          /* references, hashes, amounts in tables */
 
-  /* surfaces */
-  --color-paper: #FAF7F0;      /* page background: warm paper */
-  --color-sheet: #FFFFFF;      /* raised sheet (tables, forms) */
-  --color-rule:  #E4DED1;      /* hairlines, table rules */
-  --color-ink:   #1C1B19;      /* body text */
-  --color-ink-2: #5B574F;      /* secondary text (≥ 4.5:1 on paper) */
-
-  /* brand */
-  --color-green-ink: #0F5132;  /* primary action, headings accent (deep Saudi green) */
-  --color-green-wash: #E7F0EA;
-  --color-seal: #B08D3C;       /* gold seal: decoration ONLY, never text (contrast) */
-
-  /* semantic: evidence levels (always with an icon and label) */
-  --color-ev-documented: #0F5132;   /* موثّق ✓ */
-  --color-ev-message:    #1D4E89;   /* رسالة 💬→ use an SVG icon */
-  --color-ev-circ:       #5B3F8C;   /* مدعوم بقرينة */
-  --color-ev-statement:  #8A5A00;   /* إفادة */
-
-  /* semantic: zones and severity (colour + icon + text, never colour alone) */
-  --color-zone-green:  #1E7B46;
-  --color-zone-yellow: #A66B00;     /* amber, text-safe; the wash is #FFF4D6 */
-  --color-zone-red:    #B42318;     /* also the ONLY error colour */
-
-  --radius-control: 6px;   /* inputs, buttons */
-  --radius-sheet: 10px;    /* panels */
-  /* tags: rounded-full. Never one radius everywhere. */
+  --color-paper: #F1EFE9;  --color-sheet: #FBFAF6;
+  --color-rule: #D6D1C4;   --color-rule-soft: #E6E2D8;
+  --color-ink: #15171A;    --color-ink-2: #55585A;  --color-ink-3: #6E706D (small print only);
+  --color-diwan: #12372A (primary; legacy alias --color-green-ink);  --color-green-wash: #E2EAE4;
+  --color-seal: #9C7A2E (decoration only, never text);  --color-seal-wash: #F3ECDB;
+  /* evidence and zone colours unchanged */
+  --radius-control: 3px;  --radius-sheet: 0;   /* tags stay rounded-full */
 }
 ```
 
@@ -50,12 +34,24 @@ Three words: **هادئ، دقيق، موثوق** (calm, exact, trustworthy).
 
 ## 3. Signature elements (what makes it ours)
 
-1. **Document numbers.** Every fact, complaint and decision has a visible reference such as «واقعة ٠٧» or «شكوى ك-٠٣» (mono, ltr). The file *feels* indexed.
+1. **Document numbers.** Every fact, complaint and decision has a visible reference such as «واقعة 07» or «C-03» (mono, ltr). The file *feels* indexed.
 2. **The seal.** A small gold circular seal SVG appears **only** where something is verified: a matching fingerprint, a supervisor-signed report, an intact audit chain. Seeing it means something is proven. Don't use it as decoration elsewhere.
 3. **Ledger tables.** Money, hours and queues are tables with hairline rules, right-aligned text, LTR numbers in a fixed column, and «مصدر الرقم» in small text under each figure. Use tables, not card grids.
 4. **Evidence chips.** Icon plus label, coloured per evidence level. The same chip appears in the timeline, results, file, complaint and console.
 5. **Zone badge.** A shape-coded icon (● green circle / ▲ yellow triangle / ■ red square) plus text («أخضر — بيئة تدريب سليمة») and the score number. Add «مؤقت» when provisional.
 6. **Simulation badge.** A dashed outline plus «محاكاة — يتطلب اتفاقية مع …» on every simulated integration. It's honest and consistent.
+
+## 3b. Docket signatures (components in `components/ui/docket.tsx`)
+
+- `DocketHeader`: the «الرقم · التاريخ · المرفقات» triad from Saudi official letters, top of every page.
+- `DualDate`: Hijri (Umm al-Qura) + Gregorian, Western digits in both. Pass the date; it never reads the clock.
+- `Clause`: section headings numbered «أولًا، ثانيًا». Never "01 / 02".
+- `WithMargin`: body + «الهامش». «مصدر الرقم» and evidence chips sit in the margin beside their row.
+- Ledger totals: `<tr className="ledger-total">` draws the accounting double rule.
+- `SealStamp`: stamps once (260ms) and only where something is proven.
+- `Redacted`: names hidden until an authorised opening, which the audit chain logs.
+- `Wordmark`: «إنصاف» in Markazi with the brass seal ring. Replaces the file-icon logo.
+- Paper grain is an inline SVG noise on `body` (no request). Motion budget: seal stamp 260ms, ledger ink-in 160ms, drawer 240ms, hover 120ms. No count-ups, no parallax, no loops.
 
 ## 4. Layout and patterns (from GOV.UK and NN/g, adapted)
 
@@ -71,7 +67,7 @@ Three words: **هادئ، دقيق، موثوق** (calm, exact, trustworthy).
 ## 5. Voice and copy (trauma-informed, empowering)
 
 - Write like a calm Saudi lawyer friend, with short sentences and specific verbs: «سجّل»، «أرفق»، «راجع»، «أكّد»، «صدّر».
-- **Facts, not verdicts.** Write «المتبقي الموثّق ١٬٠٠٠ أقل من المسجّل ٤٬٠٠٠», never «المكتب خالف».
+- **Facts, not verdicts.** Write «المتبقي الموثّق 1,000 أقل من المسجّل 4,000», never «المكتب خالف».
 - **Empower, don't frighten.** Write «ملفك يقوى كل يوم», never «ستخسر حقك».
 - **Reassure on control** wherever the trainee shares anything: «لن يُرسل شيء لأي جهة دون قرارك».
 - **Integrity alerts** (Fahd) are neutral and forward-looking: «أسبوع دون الحد الأدنى للتدريب — أكمل ساعاتك ليُحتسب تدريبك كاملًا».
@@ -91,7 +87,7 @@ Three words: **هادئ، دقيق، موثوق** (calm, exact, trustworthy).
 1. No Inter, no purple, **no gradients**, no glassmorphism, no glow, no gradient text.
 2. **No emoji** in the UI or headings. Use one SVG icon set (lucide-style, 1.5px stroke) drawn inline, with no new dependency unless M6 approves one.
 3. No hero with three equal feature cards. Vary column spans (8+4, 9+3).
-4. No fake or round stats («+١٠٬٠٠٠ متدرب»). Every number on screen traces to a source. Survey numbers are labelled «n=7».
+4. No fake or round stats («+10,000 متدرب»). Every number on screen traces to a source. Survey numbers are labelled «n=7».
 5. No filler verbs («نُمكّنك»، «ثورة»، «بسهولة تامة»).
 6. No uniform `rounded-2xl` or `shadow-xl` everywhere. Shadows: one subtle elevation for drawers only.
 7. No coloured left-border "accent" panels as decoration.

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button, DocRef, Drawer, EmptyState, EvidenceChip, Field, Icon, LedgerTable, Money, Seal, SeverityTag, Sheet, SimBadge, Skeleton, StepHeader, ZoneBadge } from "@/components/ui";
+import { Button, Clause, DocketHeader, DocRef, Drawer, DualDate, EmptyState, EvidenceChip, Field, Icon, LedgerTable, Money, Redacted, Seal, SealStamp, SeverityTag, Sheet, SimBadge, Skeleton, StepHeader, WithMargin, Wordmark, ZoneBadge } from "@/components/ui";
 import { sha256Hex } from "@/lib/crypto/hash";
 
 export default function UiPage() {
@@ -17,7 +17,27 @@ export default function UiPage() {
 
   return (
     <main className="page-gutter grid max-w-4xl gap-6 py-8">
+      <Wordmark />
+      <DocketHeader items={[{ label: "الملف", value: "INS-2026-0007", mono: true }, { label: "التاريخ", value: <DualDate date="2026-12-05" /> }, { label: "المرفقات", value: "3", mono: true }]} />
       <StepHeader step={2} total={4} title="مراجعة مكوّنات واجهة إنصاف" />
+      <Sheet aria-label="مكوّنات المحضر" className="grid gap-5">
+        <Clause index={1}>سجل الأجر</Clause>
+        <WithMargin margin={<><p>بيان التأمينات · <DocRef index={1} /></p><p>كشف حساب · <DocRef index={4} /></p><p>إيصال تحويل · <DocRef index={6} /></p></>}>
+          <LedgerTable caption="عيّنة سجل الأجر">
+            <thead><tr><th scope="col">البيان</th><th scope="col" className="text-end">ريال</th></tr></thead>
+            <tbody>
+              <tr><td>الأجر المسجّل</td><td className="text-end"><Money amount={4000} /></td></tr>
+              <tr><td>المُرجَع بتحويل</td><td className="text-end"><Money amount={-3000} /></td></tr>
+              <tr className="ledger-total"><td>المتبقي الموثّق</td><td className="text-end"><Money amount={1000} /></td></tr>
+            </tbody>
+          </LedgerTable>
+        </WithMargin>
+        <Clause index={2}>الختم والحجب</Clause>
+        <div className="flex flex-wrap items-center gap-6">
+          <SealStamp />
+          <p className="text-ink-2">يظهر الختم فقط عند ثبوت شيء. المتدرب: <Redacted /> (يُكشف بعد فتح مخوَّل يُسجَّل في سجل التدقيق).</p>
+        </div>
+      </Sheet>
       <Sheet aria-label="الأزرار والحقول" className="grid gap-4">
         <div className="flex flex-wrap gap-2">
           <Button onClick={() => setOpen(true)}>افتح اللوحة</Button>

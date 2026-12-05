@@ -23,7 +23,7 @@ export function Sheet({ className = "", ...props }: ComponentProps<"section">) {
 export function LedgerTable({ caption, children, className = "", ...props }: Omit<ComponentProps<"table">, "caption"> & { caption: ReactNode }) {
   return (
     <div className="ledger-scroll w-full overflow-x-auto">
-      <table className={`ledger w-full border-collapse text-start text-sm [&_td]:border-b [&_td]:border-rule [&_td]:px-2 [&_td]:py-2 [&_td]:align-top [&_th]:border-b [&_th]:border-rule [&_th]:px-2 [&_th]:py-2 [&_th]:text-start [&_th]:align-top ${className}`} {...props}>
+      <table className={`ledger w-full border-collapse text-start text-sm [&_td]:border-b [&_td]:border-rule [&_td]:px-2 [&_td]:py-2 [&_td]:align-top [&_th]:border-b [&_th]:border-rule [&_th]:px-2 [&_th]:py-2 [&_th]:align-top ${className}`} {...props}>
         <caption className="sr-only">{caption}</caption>
         {children}
       </table>
@@ -57,7 +57,7 @@ export function StepHeader({ step, total, title }: { step: number; total: number
   return (
     <header>
       <p className="text-sm text-ink-2">الخطوة <NumberValue value={step} /> من <NumberValue value={total} /></p>
-      <h1 className="mt-1 text-2xl font-semibold">{title}</h1>
+      <h1 className="display mt-1 text-[2.25rem]">{title}</h1>
     </header>
   );
 }

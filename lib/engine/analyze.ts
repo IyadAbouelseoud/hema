@@ -205,7 +205,8 @@ export function integrityAlerts(cases: CaseFile[], now: Date): {
     type: "hours_below_min" | "report_returned"; messageAr: string; eventIds: string[];
   }[] = [];
   for (const c of cases) {
-    const confirmed = c.events.filter((e) => e.confirmedByUser);
+    const today = now.toISOString().slice(0, 10);
+    const confirmed = c.events.filter((e) => e.confirmedByUser && e.date.slice(0, 10) <= today);
     for (const w of weeklyHours(confirmed)) {
       if (w.complete && w.hours < RULES.WEEKLY_HOURS_MIN) alerts.push({
         caseId: c.id, traineeAlias: c.traineeAlias, week: w.week, type: "hours_below_min",

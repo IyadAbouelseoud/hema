@@ -165,8 +165,7 @@ export const usePlatformStore = create<PlatformState>()(persist((set, get) => {
       if (!k) return fail("الشكوى غير موجودة.");
       if (role !== "admin") return fail("مراجعة الشكاوى من صلاحية إدارة المنصة.");
       const note = noteAr.trim();
-      if (action !== "forward" && note.length < 5) return fail("اكتب ملاحظة مكتوبة توضّح السبب.");
-      if (["decided", "closed"].includes(k.status)) return fail("الشكوى مغلقة أو صدر فيها قرار.");
+      if (k.status === "closed" || (k.status === "decided" && action !== "close")) return fail("الشكوى مغلقة أو صدر فيها قرار.");
       let status = k.status;
       switch (action) {
         case "forward": status = "in_review"; break; // from second_review: the second admin declines the proposed rejection
@@ -181,8 +180,11 @@ export const usePlatformStore = create<PlatformState>()(persist((set, get) => {
           status = "closed"; break;
         }
         case "escalate_inspection": status = "inspection"; break;
-        case "close": status = "closed"; break;
+        case "close": // closing without a decision would be a one-person rejection
+          if (k.status !== "decided") return fail("لا تُغلق شكوى قبل قرار. الرفض يمر بمراجِعَين مختلفَين.");
+          status = "closed"; break;
       }
+      if (action !== "forward" && note.length < 5) return fail("اكتب ملاحظة مكتوبة توضّح السبب.");
       const review: ReviewNote = { by: actor, role, at: nowIso(), action, noteAr: note || "قُبلت للمراجعة البشرية" };
       patchComplaint(id, (c) => ({ ...c, status, reviews: [...c.reviews, review] }));
       log(`complaint.${action}`, id, { from: k.status, to: status, noteAr: review.noteAr });

@@ -20,9 +20,9 @@ export default function Home() {
         <section className="page-gutter grid items-center gap-8 py-12 lg:grid-cols-12 lg:gap-12 lg:py-16">
           <div className="lg:col-span-7">
             <p className="mb-4 flex items-center gap-2 font-semibold text-green-ink"><Icon name="shield" /> تدريب المحاماة</p>
-            <h1 className="max-w-[14em] text-[clamp(2.2rem,5.1vw,4.75rem)] font-bold leading-[1.23]">
-              سارة مسجّلة بـ<bdi dir="ltr" className="whitespace-nowrap">{ledger.registered.toLocaleString("ar-SA-u-nu-latn")}</bdi> ريال.
-              <span className="block text-green-ink">كم بقي معها؟</span>
+            <h1 className="max-w-[14em] text-[clamp(2.2rem,4.55vw,4.35rem)] font-bold leading-[1.23]">
+              سارة مسجّلة <span className="whitespace-nowrap">بـ<bdi dir="ltr">{ledger.registered.toLocaleString("ar-SA-u-nu-latn")}</bdi> ريال.</span>{" "}
+              <span className="block text-green-ink">كم بقي معها؟</span>{" "}
               <span>وكم ساعة تدرّبت فعلًا؟</span>
             </h1>
             <p className="mt-4 text-lg text-ink-2 lg:text-xl">سجلّ يملكه المتدرب، يحمي حقه ويحمي الرخصة</p>
@@ -42,7 +42,7 @@ export default function Home() {
               </div>
               <dl>
                 {[
-                  { label: "الأجر المسجّل", value: ledger.registered, source: "بيان التأمينات (محاكاة)" },
+                  { label: "الأجر المسجّل", value: ledger.registered, source: "بيان التأمينات في ملف سارة الافتراضي" },
                   { label: "الأجر المودَع", value: ledger.deposited, source: "كشف الحساب" },
                   { label: "المبلغ المُرجَع", value: ledger.returnedDocumented, source: "إيصال التحويل" },
                 ].map(({ label, value, source }) => (

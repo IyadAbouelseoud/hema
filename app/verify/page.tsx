@@ -1,4 +1,22 @@
-// Owner: M2 — F8 verify page. See prompts/M2-frontend-outputs.md and AGENTS.md. Replace this stub.
-export default function Page() {
-  return <main className="mx-auto max-w-3xl p-8"><h1 className="text-2xl font-bold">التحقق من البصمة</h1><p className="mt-2 text-stone-500">قيد البناء (M2)</p></main>;
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import { PublicHeader } from "@/components/outputs/public-header";
+import { VerifyForm } from "@/components/outputs/verify-form";
+import { Icon, Skeleton } from "@/components/ui";
+
+export const metadata: Metadata = { title: "التحقق من ملف" };
+
+export default function VerifyPage() {
+  return (
+    <>
+      <PublicHeader current="verify" />
+      <main className="page-gutter max-w-3xl py-12">
+        <h1 className="text-4xl font-bold text-green-ink">التحقق من ملف الوقائع</h1>
+        <p className="mt-3 flex items-start gap-2 text-ink-2"><Icon name="shield" />تُجرى المقارنة على جهازك. تبقى الملفات على جهازك.</p>
+        <Suspense fallback={<Skeleton label="جارٍ تجهيز أداة التحقق" />}>
+          <VerifyForm />
+        </Suspense>
+      </main>
+    </>
+  );
 }

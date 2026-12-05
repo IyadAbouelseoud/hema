@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
-import { Button, Field, Icon, Seal, Sheet, Skeleton } from "@/components/ui";
+import { Button, Field, Icon, SealStamp, Sheet, Skeleton } from "@/components/ui";
 import { CHAIN_NOTE_AR } from "@/lib/crypto/chain";
 import { FINGERPRINT_NOTE_AR } from "@/lib/crypto/hash";
 import { HEX_SHA256, readDossier, readJson, verifyAuditExport, verifyDossier } from "./verification";
@@ -134,21 +134,47 @@ function VerificationFields({ mode, reference }: { mode: Mode; reference: string
       <div><Button type="submit" disabled={busy}>{isChain ? "تحقّق من السجل" : "تحقّق من البصمة"}</Button></div>
       {busy && <Skeleton label="جارٍ التحقق" rows={1} />}
       <div role="status">
-        {result && (
-          <div className={`flex items-start gap-3 rounded-sheet border p-4 ${result.ok ? "border-rule bg-green-wash text-green-ink" : "border-zone-red text-zone-red"}`}>
-            {result.ok ? <Seal /> : <Icon name="alert" />}
+        {result && (result.ok ? <MatchResult result={result} /> : (
+          <div className="flex items-start gap-3 border border-zone-red border-s-4 bg-sheet p-4 text-zone-red">
+            <Icon name="alert" />
             <div className="min-w-0">
               <p className="font-semibold">{result.title}</p>
               {result.detail && <p className="text-ink-2">{result.detail}</p>}
-              {result.hash && <bdi dir="ltr" className="block break-all font-mono text-sm">{result.hash}</bdi>}
+              {result.hash && <bdi dir="ltr" className="block break-all font-mono text-sm text-ink-2">{result.hash}</bdi>}
             </div>
           </div>
-        )}
+        ))}
       </div>
       <div className="border-t border-rule pt-3 text-sm text-ink-2">
         <p>{isChain ? CHAIN_NOTE_AR : FINGERPRINT_NOTE_AR}</p>
         {!isChain && <p>استخدم البصمة من الرابط المطبوع عند التحقق من نسخة وصلتك.</p>}
       </div>
     </form>
+  );
+}
+
+/**
+ * The proof moment: the recomputed fingerprint inks in left to right (≈400ms),
+ * then the seal is stamped once. Reduced motion shows the end state at once.
+ */
+function MatchResult({ result }: { result: Result }) {
+  const chars = (result.hash ?? "").split("");
+  const step = chars.length ? 400 / chars.length : 0;
+  return (
+    <div className="grid grid-cols-[1fr_auto] items-center gap-4 border-y-[3px] border-double border-diwan bg-sheet px-1 py-4 sm:px-4">
+      <div className="min-w-0">
+        <p className="display text-[1.9rem] text-diwan">{result.title.replace(/\s*✓$/, "")}</p>
+        {result.detail && <p className="text-ink-2">{result.detail}</p>}
+        {result.hash && (
+          <>
+            <p className="mt-2 text-xs text-ink-2">البصمة المحسوبة على جهازك</p>
+            <bdi dir="ltr" className="hash-ink block break-all font-mono text-sm" aria-label={result.hash}>
+              {chars.map((char, i) => <span key={i} aria-hidden="true" style={{ animationDelay: `${Math.round(i * step)}ms` }}>{char}</span>)}
+            </bdi>
+          </>
+        )}
+      </div>
+      <SealStamp label="مطابق" className="size-24 [animation-delay:420ms] sm:size-28" />
+    </div>
   );
 }

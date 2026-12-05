@@ -4,6 +4,20 @@ Newest entry on top. Format and rules: `AGENTS.md` §7. Read the last 10 entries
 
 ---
 
+### [2026-12-05 09:55 Riyadh] M2 (design lead, by Claude for BUNYAN) — «المحضر» verify: match-and-stamp moment
+- Branch/PR: claude/project-thread-tokciy-verify → into m2/local-verification (stacked on PR #5) / see GitHub
+- Done:
+  - /verify: display headline, a three-step «أولًا/ثانيًا/ثالثًا» explainer, «ولا يُرفع شيء».
+  - Match: the recomputed SHA-256 inks from grey to Diwan green left to right over 400ms, then the «مطابق» SealStamp is stamped once (260ms). This is the only animated seal in the product. Screen readers get the hash once via aria-label.
+  - Mismatch: a red start-border sheet, no seal, hash in grey.
+  - Reduced motion: added `animation-delay: 0` to the global reduced-motion rule so delayed animations end at once.
+  - Verified end-to-end in Chromium: downloaded Sara's JSON from the file page, opened the QR link → «مطابق» + seal; edited one character → «غير مطابق».
+  - Merge note: resolved conflicts with PR #5 in app/page.tsx (kept the new landing, adopted #5's source wording «بيان التأمينات في ملف سارة الافتراضي») and HANDOFF.md (kept every entry).
+- Checks: typecheck ✓ · lint ✓ · test ✓ (29 passed) · build ✓
+- Next: M1 and M5 adopt Wordmark/DocketHeader/Clause/Redacted (REQUEST in the 07:45 entry).
+- Blocked by / REQUEST to M<X>: REQUEST to M2 (Renad): `components/outputs/review/*.webp` (review screenshots from PR #5) look like they belong outside the app source (e.g. docs/review/); please move or drop them.
+- Contract/scope questions for M6: none
+
 ### [2026-12-05 09:20 Riyadh] M2 (design lead, by Claude for BUNYAN) — «المحضر» printable fact file
 - Branch/PR: claude/project-thread-tokciy-file → into m2/printable-file (stacked on PR #4) / see GitHub
 - Done:

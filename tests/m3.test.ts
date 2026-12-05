@@ -183,10 +183,21 @@ describe("named hard-rule invariants", () => {
 
 
 describe("weekly attendance and source details", () => {
-  it("duplicate attendance records on one date do not make five distinct days", () => {
+  it("duplicate attendance records on one date do not inflate hours or make five distinct days", () => {
     const dates = ["2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05"];
     const events = dates.flatMap((d, i) => [attendance(`a${i}`, d), ...(i === 0 ? [attendance("duplicate", d)] : [])]);
-    expect(weeklyHours(events)[0].complete).toBe(false);
+    const week = weeklyHours(events)[0];
+    expect(week.complete).toBe(false);
+    expect(week.hours).toBe(24);
+    expect(week.eventIds).not.toContain("duplicate");
+  });
+  it("hours statement does not double count duplicate attendance dates", () => {
+    const events = [
+      attendance("day-one", "2026-11-02"),
+      attendance("day-one-duplicate", "2026-11-02"),
+      attendance("day-two", "2026-11-03"),
+    ];
+    expect(hoursStatement(caseWith(events), NOW).loggedHours).toBe(12);
   });
   it("a week below the minimum is an alert only after five completed distinct days", () => {
     const c = caseWith(["2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05"].map((d, i) => attendance(String(i), d)));

@@ -5,6 +5,21 @@ The pre-pivot log («إنصاف», 4–5 Dec 2026) is in git history at commit `
 
 ---
 
+### [2026-12-07 03:20 Riyadh] Claude for BUNYAN — Hearings calendar, circulars and requests (from the «منصة محامي» review)
+- Branch/PR: `claude/project-thread-dauzar` / see PR "Add hearings calendar, circulars and requests"
+- Done:
+  - Reviewed the «منصة محامي» service-provider guide (145 pages). It is an office practice-management tool; kept only what serves the trainee journey and dropped cases, clients, finance and HR.
+  - `/trainee/calendar`: month grid with Najiz hearings, task due dates and the report deadline; .ics download for the phone calendar. `/office/calendar`: office hearings from Najiz; the supervisor registers trainees per hearing (feeds the trainee calendar); unstaffed hearings flagged.
+  - Circulars: `/authority/circulars` publishes to trainees, offices or both, with legal basis, required action and deadline, and a per-account read bar. `/trainee/circulars`, `/office/circulars`: unread/all, «اطّلعت على التعميم» confirmation, unread strip on both homes.
+  - Requests: `/trainee/requests`, `/office/requests` open a categorised request with a 5-day reply date and a 3-stage tracker; `/authority/requests` inbox sorted by due date with «طلب معلومات» and «الرد وإغلاق الطلب». Explained in the form that it is not a complaint channel.
+  - Shell: new «المركز» group in the rail (desktop) and header icons with counts (mobile), from `UTIL` in nav.ts.
+  - Contract (additive): `Circular`, `CircularAudience`, `SupportRequest`, `RequestCategory`, `RequestStatus`, `RequestEvent`, `OfficeHearing`. Store gains `circulars`, `requests`, `hearings`; key `bunyan-data-v7`.
+  - New threshold: `REQUEST_SLA_DAYS = 5` in rules.ts (proposed; confirm). Rules: `requestDueBy`, `daysUntil`, `circularsFor`, `toIcs`. Tests in `tests/center.test.ts`.
+  - AI ideas moved to the future-plan section of `docs/pitch-playbook.md`.
+- Checks: typecheck ✓ · lint ✓ · test ✓ (35 passed) · build ✓ · Playwright pass over the 8 new pages, no console errors
+- Next: rehearse the calendar step (office registers a trainee → trainee sees it) in the demo.
+- Open questions for BUNYAN: confirm the 5-day reply target for requests.
+
 ### [2026-12-07 01:00 Riyadh] Claude for BUNYAN — Feedback pass: working journeys for all four roles
 - Branch/PR: `claude/project-thread-7rvbt7` / PR "Make every role's journey work end to end"
 - Done:

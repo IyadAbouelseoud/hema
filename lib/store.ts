@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type {
-  AuditEntry, Contact, Inspection, Invitation, Justification, LicenceApplication, MatchRound, MonthlyReport, Placement,
+  AuditEntry, Circular, Contact, OfficeHearing, SupportRequest, Inspection, Invitation, Justification, LicenceApplication, MatchRound, MonthlyReport, Placement,
   Role, Seat, SessionClaim, Task, Trainee,
 } from "@/lib/domain/types";
 import * as seed from "@/lib/data/seed";
@@ -25,6 +25,9 @@ export interface DataState {
   /** Offices the authority asked to publish seats from the capacity map. */
   seatCalls: { region: string; at: string; offices: number }[];
   audit: AuditEntry[];
+  circulars: Circular[];
+  requests: SupportRequest[];
+  hearings: OfficeHearing[];
 }
 
 const initial = (): DataState => structuredClone({
@@ -32,6 +35,7 @@ const initial = (): DataState => structuredClone({
   justifications: seed.JUSTIFICATIONS, contacts: seed.CONTACTS,
   inspections: seed.INSPECTIONS, placements: seed.PLACEMENTS, invitations: seed.INVITATIONS, matchRounds: seed.MATCH_ROUNDS,
   savedSeats: {}, licenceApps: seed.LICENCE_APPS, seatCalls: [], audit: [],
+  circulars: seed.CIRCULARS, requests: seed.REQUESTS, hearings: seed.OFFICE_HEARINGS,
 });
 
 interface Actions {
@@ -57,6 +61,11 @@ interface Actions {
   setTraineeRanks: (roundId: string, traineeId: string, seatIds: string[]) => void;
   setSeatRanks: (roundId: string, seatId: string, traineeIds: string[]) => void;
   setMatchResult: (roundId: string, result: Record<string, string | null>) => void;
+  markCircularRead: (id: string, accountId: string, at: string) => void;
+  addCircular: (c: Circular) => void;
+  addRequest: (r: SupportRequest) => void;
+  addRequestEvent: (id: string, e: SupportRequest["events"][number]) => void;
+  setHearingTrainees: (ref: string, traineeIds: string[]) => void;
   log: (x: { actor: string; role: Role; action: string; refId: string; payload: unknown }) => Promise<void>;
 }
 
@@ -102,10 +111,15 @@ export const useStore = create<DataState & Actions>()(persist((set, get) => ({
   setMatchResult: (roundId, result) => set((s) => ({
     matchRounds: s.matchRounds.map((m) => m.id !== roundId ? m : { ...m, result, status: "matched" }),
   })),
+  markCircularRead: (id, accountId, at) => set((s) => ({ circulars: s.circulars.map((c) => c.id === id && !c.readBy[accountId] ? { ...c, readBy: { ...c.readBy, [accountId]: at } } : c) })),
+  addCircular: (c) => set((s) => ({ circulars: [c, ...s.circulars] })),
+  addRequest: (r) => set((s) => ({ requests: [r, ...s.requests] })),
+  addRequestEvent: (id, e) => set((s) => ({ requests: s.requests.map((r) => r.id !== id ? r : { ...r, events: [...r.events, e], status: e.status ?? r.status }) })),
+  setHearingTrainees: (ref, traineeIds) => set((s) => ({ hearings: s.hearings.map((h) => h.ref === ref ? { ...h, traineeIds } : h) })),
   log: async (x) => {
     const audit = await appendEntry(get().audit, { ...x, at: new Date().toISOString() });
     set({ audit });
   },
-}), { name: "bunyan-data-v6" }));
+}), { name: "bunyan-data-v7" }));
 
 export const initialData = initial;

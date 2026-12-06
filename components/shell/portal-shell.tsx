@@ -8,7 +8,8 @@ import { ACCOUNTS } from "@/lib/data/seed";
 import { PORTAL_HOME, appNow, useAccount, useSession } from "@/lib/session";
 import { useStore } from "@/lib/store";
 import { Wordmark } from "@/components/ui";
-import { NAV, PORTAL_NAME, PORTAL_RULE } from "./nav";
+import { NAV, PORTAL_NAME, PORTAL_RULE, UTIL } from "./nav";
+import { circularsFor } from "@/lib/domain/rules";
 import { useHydrated } from "./use-hydrated";
 
 /** Skeleton in the shape of a portal page, so the layout never jumps when data arrives. */
@@ -49,6 +50,7 @@ function Shell({ role, children }: { role: Role; children: ReactNode }) {
 
   const stage = role === "trainee" ? trainees.find((t) => t.id === account.refId)?.stage : undefined;
   const items = NAV[role].filter((i) => i.ready && (!i.stages || !stage || i.stages.includes(stage)));
+  const util = UTIL[role].filter((i) => i.ready && (!i.stages || !stage || i.stages.includes(stage)));
   const active = (href: string) => (href === PORTAL_HOME[role] ? path === href : path.startsWith(href));
 
   return (
@@ -63,6 +65,7 @@ function Shell({ role, children }: { role: Role; children: ReactNode }) {
           </div>
           <div className="flex items-center gap-1">
             <span className="hidden text-[12px] text-white/60 md:inline">{new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(appNow())}</span>
+            <UtilLinks items={util} active={active} />
             <AccountMenu />
           </div>
         </div>
@@ -70,7 +73,7 @@ function Shell({ role, children }: { role: Role; children: ReactNode }) {
       </header>
 
       <div className="wide flex gap-6 py-5 lg:py-6">
-        {items.length > 1 && <Rail label={PORTAL_NAME[role]} items={items} active={active} />}
+        {items.length > 1 && <Rail label={PORTAL_NAME[role]} items={items} util={util} active={active} />}
         <main id="main" tabIndex={-1} className="min-w-0 flex-1 outline-none">{children}</main>
       </div>
 
@@ -81,7 +84,34 @@ function Shell({ role, children }: { role: Role; children: ReactNode }) {
 
 type Item = (typeof NAV)[Role][number];
 
-function Rail({ label, items, active }: { label: string; items: Item[]; active: (h: string) => boolean }) {
+function UtilLinks({ items, active }: { items: Item[]; active: (h: string) => boolean }) {
+  const account = useAccount()!;
+  const circulars = useStore((s) => s.circulars);
+  const requests = useStore((s) => s.requests);
+  const badge = (href: string) => {
+    if (href.endsWith("/circulars") && account.role !== "authority") return circularsFor(circulars, account.role).filter((c) => !c.readBy[account.id]).length;
+    if (href.endsWith("/requests")) return account.role === "authority" ? requests.filter((r) => r.status === "open").length : requests.filter((r) => r.accountId === account.id && r.status === "needs_info").length;
+    return 0;
+  };
+  return (
+    <ul className="flex items-center lg:hidden">
+      {items.map(({ href, label, icon: Icon }) => { const n = badge(href); return (
+        <li key={href}>
+          <Link href={href} aria-label={n ? `${label} (${n})` : label} aria-current={active(href) ? "page" : undefined}
+            className={`relative grid size-10 place-items-center rounded-ui transition-colors hover:bg-white/10 ${active(href) ? "bg-white/15" : ""}`}>
+            <Icon size={19} strokeWidth={1.8} aria-hidden="true" />
+            {n > 0 && <span className="num absolute end-1 top-1 grid min-w-4 place-items-center rounded-full bg-brick px-1 text-[10px] font-bold leading-4">{n}</span>}
+          </Link>
+        </li>
+      ); })}
+    </ul>
+  );
+}
+
+function Rail({ label, items, util, active }: { label: string; items: Item[]; util: Item[]; active: (h: string) => boolean }) {
+  const account = useAccount()!;
+  const circulars = useStore((s) => s.circulars);
+  const unread = account.role === "authority" ? 0 : circularsFor(circulars, account.role).filter((c) => !c.readBy[account.id]).length;
   return (
     <nav aria-label={label} className="sticky top-20 hidden h-fit w-56 shrink-0 lg:block">
       <p className="px-3 pb-2 text-[11px] font-bold tracking-wide text-ink-3">الخدمات</p>
@@ -95,6 +125,20 @@ function Rail({ label, items, active }: { label: string; items: Item[]; active: 
           </li>
         ))}
       </ul>
+      {util.length > 0 && <>
+        <p className="px-3 pb-2 pt-5 text-[11px] font-bold tracking-wide text-ink-3">المركز</p>
+        <ul className="flex flex-col">
+          {util.map(({ href, label: l, icon: Icon }) => (
+            <li key={href}>
+              <Link href={href} aria-current={active(href) ? "page" : undefined}
+                className={`flex min-h-9 items-center gap-2.5 rounded-ui px-3 text-[13.5px] font-semibold transition-colors ${active(href) ? "text-primary" : "text-ink-2 hover:text-ink"}`}>
+                <Icon size={16} strokeWidth={1.75} aria-hidden="true" /> <span className="flex-1">{l}</span>
+                {href.endsWith("/circulars") && unread > 0 && <span className="num rounded-full bg-brick-wash px-1.5 text-[11px] font-bold text-brick">{unread}</span>}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </>}
     </nav>
   );
 }

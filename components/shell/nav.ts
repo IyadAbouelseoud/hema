@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   Briefcase, Layers, ClipboardCheck, FileText, Home, Landmark, LayoutDashboard, ListChecks, ListTodo, MapPinned, Search,
-  Shuffle, UserRound, Users, History, GraduationCap, Stamp,
+  Shuffle, UserRound, Users, History, GraduationCap, Stamp, Bell, CalendarDays, MessagesSquare,
 } from "lucide-react";
 import type { Role, TraineeStage } from "@/lib/domain/types";
 
@@ -52,3 +52,22 @@ export const NAV: Record<Role, NavItem[]> = {
 };
 
 export const isReady = (href: string) => Object.values(NAV).flat().some((i) => i.href === href && i.ready);
+
+/** Utility destinations shown in the header and under «المركز» in the rail: calendar, circulars, requests. */
+export const UTIL: Record<Role, NavItem[]> = {
+  trainee: [
+    { href: "/trainee/calendar", label: "جدول الجلسات", icon: CalendarDays, ready: true, stages: ["training", "licensing"] },
+    { href: "/trainee/circulars", label: "التعاميم", icon: Bell, ready: true },
+    { href: "/trainee/requests", label: "طلباتي للهيئة", icon: MessagesSquare, ready: true },
+  ],
+  office: [
+    { href: "/office/calendar", label: "جدول الجلسات", icon: CalendarDays, ready: true },
+    { href: "/office/circulars", label: "التعاميم", icon: Bell, ready: true },
+    { href: "/office/requests", label: "طلبات المكتب", icon: MessagesSquare, ready: true },
+  ],
+  authority: [
+    { href: "/authority/circulars", label: "التعاميم", icon: Bell, ready: true },
+    { href: "/authority/requests", label: "الطلبات الواردة", icon: MessagesSquare, ready: true },
+  ],
+  inspector: [],
+};

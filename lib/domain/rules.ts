@@ -3,6 +3,7 @@ import type {
   InspectionOutcome, ReportStatus, SessionRole, TaskStatus, LicenceStep, Seat, Supervisor, ExperienceEntry,
   Contact, Justification, LearningModule, LicenceRequirement, MonthlyReport, Office, Plan, PlanItem,
   PracticeArea, SessionCheck, SessionClaim, SourceKey, Task, Trainee, EscalationStage, Inspection, Placement,
+  Role, RequestCategory, RequestStatus, CircularAudience,
 } from "./types";
 
 // ── Thresholds ──────────────────────────────────────────────────────────────
@@ -325,3 +326,54 @@ export function seatFit(seat: Seat, t: Trainee) {
 /** Free supervisor places: each supervisor's cap minus the trainees they supervise now. */
 export const freeSlots = (sups: Supervisor[], trainees: Trainee[]) =>
   sups.reduce((a, s) => a + Math.max(0, s.traineeCap - trainees.filter((t) => t.supervisorId === s.id && t.stage !== "graduate" && t.stage !== "licensed").length), 0);
+
+// ---- Circulars, requests and the hearings calendar ----
+export const REQUEST_SLA_DAYS = 5;          // working answer due within 5 days of a request (proposed service level)
+
+export const REQUEST_CATEGORY_LABEL: Record<RequestCategory, string> = {
+  plan: "الخطة التدريبية", report: "التقرير الشهري", placement: "التدريب التكميلي", licence: "الرخصة", account: "الحساب والبيانات", other: "أخرى",
+};
+export const REQUEST_STATUS_LABEL: Record<RequestStatus, string> = {
+  open: "جديد", in_review: "قيد المعالجة", needs_info: "بانتظار ردّك", closed: "مغلق",
+};
+export const AUDIENCE_LABEL: Record<CircularAudience, string> = { trainee: "المتدربون", office: "المكاتب", all: "المتدربون والمكاتب" };
+
+/** Response due date for a request opened at `at` (ISO), counting calendar days. */
+export function requestDueBy(at: string): string {
+  const d = new Date(at);
+  d.setUTCDate(d.getUTCDate() + REQUEST_SLA_DAYS);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Days left until a YYYY-MM-DD date, negative when past. */
+export function daysUntil(day: string, now: Date): number {
+  const a = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const [y, m, d] = day.split("-").map(Number);
+  return Math.round((Date.UTC(y, m - 1, d) - a) / 86_400_000);
+}
+
+/** Circulars an account should see, newest first. */
+export function circularsFor<T extends { audience: CircularAudience; publishedAt: string }>(all: T[], role: Role): T[] {
+  return all.filter((c) => role === "authority" || c.audience === "all" || c.audience === role).sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+}
+
+export interface CalendarEvent { uid: string; title: string; date: string; time?: string; place?: string }
+/** iCalendar text (RFC 5545) for the trainee's calendar app. Times are Riyadh local (UTC+3). */
+export function toIcs(events: CalendarEvent[], stamp: Date): string {
+  const esc = (s: string) => s.replace(/[\;,]/g, (c) => `\\${c}`).replace(/\n/g, "\\n");
+  const dt = (date: string, time?: string) => {
+    if (!time) return `;VALUE=DATE:${date.replace(/-/g, "")}`;
+    const [h, m] = time.split(":").map(Number);
+    const u = new Date(Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, Number(date.slice(8, 10)), h - 3, m));
+    return `:${u.toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`;
+  };
+  const st = stamp.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Miras//AR", "CALSCALE:GREGORIAN"];
+  for (const e of events) {
+    lines.push("BEGIN:VEVENT", `UID:${e.uid}@miras`, `DTSTAMP:${st}`, `DTSTART${dt(e.date, e.time)}`, `SUMMARY:${esc(e.title)}`);
+    if (e.place) lines.push(`LOCATION:${esc(e.place)}`);
+    lines.push("END:VEVENT");
+  }
+  lines.push("END:VCALENDAR");
+  return lines.join("\r\n");
+}

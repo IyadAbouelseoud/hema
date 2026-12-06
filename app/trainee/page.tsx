@@ -11,6 +11,7 @@ import { passportFor } from "@/lib/passport";
 import { CoverageList } from "@/components/coverage";
 import type { Trainee } from "@/lib/domain/types";
 import { Avatar, BrickBar, Chip, EmptyState, IconBadge, Meter, NextStep, PageHeader, Ring, Section, SourceTag, Stat } from "@/components/ui";
+import { CircularStrip } from "@/components/center";
 import { isReady } from "@/components/shell/nav";
 
 export default function TraineeHome() {
@@ -60,6 +61,7 @@ function TrainingHome({ t }: { t: Trainee }) {
           {licensing ? <Link href="/trainee/licence" className="btn btn-accent"><Landmark size={16} aria-hidden="true" /> طلب الرخصة</Link>
             : !reportSent && isReady("/trainee/report") && <Link href="/trainee/report" className="btn btn-primary"><FileText size={16} aria-hidden="true" /> {returned ? "عدّل التقرير" : "رفع التقرير"}</Link>}
         </>} />
+      <CircularStrip />
 
       {licensing && (
         <div className="panel-deep mb-4 flex flex-wrap items-center gap-5 p-5">

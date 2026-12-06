@@ -1,6 +1,6 @@
 // Initial data. Names, offices and references are fictional. Do not add real people, firms or IDs.
 import type {
-  Account, Contact, Inspection, Invitation, Justification, LearningModule, LicenceApplication, MatchRound,
+  Account, Circular, OfficeHearing, SupportRequest, Contact, Inspection, Invitation, Justification, LearningModule, LicenceApplication, MatchRound,
   MonthlyReport, Office, Placement, Plan, PracticeArea, Seat, SessionClaim, Supervisor, Task, Trainee, TrackModule,
 } from "@/lib/domain/types";
 import type { NajizSessionRecord } from "@/lib/domain/rules";
@@ -331,4 +331,50 @@ export const INSPECTION_CHECKLIST = [
   "عدد المتدربين لا يتجاوز الحد المسموح للمشرف",
   "متدربو السنة الأولى يحضرون كل أنواع القضايا في الخطة، لدى المكتب أو بتدريب تكميلي باتفاقية ثلاثية معتمدة",
   "إن كان المكتب مضيفًا: المتدرب الزائر مسجّل في سجل المشرف، ووقّع إقرار السرية، ولم يحضر قضية يمثل فيها المكتب طرفًا ضد عملاء مكتبه",
+];
+
+/** Circulars from the authority. Numbers and dates are invented. */
+export const CIRCULARS: Circular[] = [
+  {
+    id: "c1", no: "ت/1448/112", title: "موعد رفع التقرير الشهري لشهر نوفمبر", audience: "trainee", publishedAt: "2026-12-01T08:00:00Z",
+    body: "يُرفع تقرير شهر نوفمبر عبر المنصة، وتُسجَّل فيه الجلسات بأرقامها في ناجز ليجري التحقق منها. التقرير الذي يصل بعد الموعد يُطلب له توضيح، ولا يُحذف شيء من السجل.",
+    basis: "وفق المادة 31 من اللائحة التنفيذية لنظام المحاماة", action: { text: "ارفع تقرير نوفمبر", by: "2026-12-10" }, readBy: {},
+  },
+  {
+    id: "c2", no: "ت/1448/109", title: "فتح جولة المطابقة للربع الأول 2027", audience: "all", publishedAt: "2026-11-24T08:00:00Z",
+    body: "تُنشر شروط المقاعد قبل المقابلات ولا تتغير بعد المطابقة. على المكاتب نشر مقاعدها، وعلى الخريجين ترتيب اختياراتهم قبل إغلاق الجولة.",
+    action: { text: "انشر المقاعد أو رتّب اختياراتك", by: "2026-12-20" }, readBy: { "acc-office": "2026-11-24T10:12:00Z" },
+  },
+  {
+    id: "c3", no: "ت/1448/104", title: "تحديث نموذج الإقرار بإتمام التدريب", audience: "office", publishedAt: "2026-11-10T08:00:00Z",
+    body: "يوقّع المشرف الإقرار بإتمام التدريب من صفحة طلبات الرخصة مباشرة، ولا يُقبل الإقرار الورقي بعد صدور هذا التعميم.",
+    basis: "وفق المادة 34 من اللائحة التنفيذية لنظام المحاماة", readBy: {},
+  },
+];
+
+export const REQUESTS: SupportRequest[] = [
+  {
+    id: "rq1", no: "REQ-26-0418", accountId: "acc-trainee", fromName: "نورة القحطاني", fromRole: "trainee", category: "placement",
+    subject: "تعديل تاريخ بدء التدريب التكميلي في القضاء الإداري", createdAt: "2026-12-02T09:20:00Z", dueBy: "2026-12-07", status: "in_review",
+    events: [
+      { at: "2026-12-02T09:20:00Z", by: "نورة القحطاني", role: "trainee", text: "أرجو تأجيل بدء التدريب التكميلي أسبوعًا لتعارضه مع جلسة تنفيذ مسجّلة باسمي.", status: "open" },
+      { at: "2026-12-03T11:05:00Z", by: "ريم السبيعي", role: "authority", text: "استلمنا طلبك ونراجعه مع المكتب المستضيف.", status: "in_review" },
+    ],
+  },
+  {
+    id: "rq2", no: "REQ-26-0402", accountId: "acc-office", fromName: "خالد المالكي", fromRole: "office", category: "plan",
+    subject: "إضافة بند صياغة العقود التجارية إلى الخطة المعتمدة", createdAt: "2026-11-27T13:00:00Z", dueBy: "2026-12-02", status: "closed",
+    events: [
+      { at: "2026-11-27T13:00:00Z", by: "خالد المالكي", role: "office", text: "نطلب إضافة بند صياغة العقود التجارية للسنة الثانية.", status: "open" },
+      { at: "2026-11-30T10:00:00Z", by: "ريم السبيعي", role: "authority", text: "أُضيف البند إلى الخطة p1 بعد المراجعة.", status: "closed" },
+    ],
+  },
+];
+
+/** Office hearings on Najiz for the coming weeks, with the trainees registered to attend. */
+export const OFFICE_HEARINGS: OfficeHearing[] = [
+  ...NAJIZ_UPCOMING.map((h): OfficeHearing => ({ ref: h.ref, officeId: "o1", date: h.date, time: h.time, court: h.court, circuit: h.circuit, caseType: h.caseType, traineeIds: [h.traineeId] })),
+  { ref: "JD-4471-22650", officeId: "o1", date: "2026-12-09", time: "09:30", court: "المحكمة التجارية بجدة", circuit: "الدائرة التجارية الأولى", caseType: "commercial", traineeIds: [] },
+  { ref: "JD-4471-22777", officeId: "o1", date: "2026-12-15", time: "12:00", court: "المحكمة العامة بجدة", circuit: "الدائرة العقارية", caseType: "real_estate", traineeIds: [] },
+  { ref: "JD-4471-23102", officeId: "o1", date: "2026-12-22", time: "10:00", court: "محكمة التنفيذ بجدة", circuit: "دائرة التنفيذ الأولى", caseType: "enforcement", traineeIds: [] },
 ];

@@ -30,9 +30,9 @@ export const NAV: Record<Role, NavItem[]> = {
   ],
   office: [
     { href: "/office", label: "الرئيسية", icon: Home, ready: true },
-    { href: "/office/trainees", label: "المتدربون", icon: Users, ready: false },
-    { href: "/office/registry", label: "البحث في السجل", icon: Search, ready: false },
-    { href: "/office/seats", label: "المقاعد والخطط", icon: ListChecks, ready: false },
+    { href: "/office/trainees", label: "المتدربون", icon: Users, ready: true },
+    { href: "/office/registry", label: "البحث في السجل", icon: Search, ready: true },
+    { href: "/office/seats", label: "المقاعد والخطط", icon: ListChecks, ready: true },
   ],
   authority: [
     { href: "/authority", label: "نظرة عامة", icon: LayoutDashboard, ready: true },

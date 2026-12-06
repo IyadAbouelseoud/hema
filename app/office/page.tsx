@@ -5,11 +5,9 @@ import { useStore } from "@/lib/store";
 import { appNow, useAccount } from "@/lib/session";
 import { OFFICES, SUPERVISORS } from "@/lib/data/seed";
 import { ESCALATION_LABEL, escalation, monthLabel, AREA_LABEL } from "@/lib/domain/rules";
-import type { EscalationStage } from "@/lib/domain/types";
-import { Chip, Section, Stat, type Tone } from "@/components/ui";
+import { Chip, Section, STAGE_TONE, Stat } from "@/components/ui";
 import { isReady } from "@/components/shell/nav";
 
-const STAGE_TONE: Record<EscalationStage, Tone> = { on_track: "ok", late: "warn", justification_requested: "warn", paused: "info", referred: "risk" };
 
 export default function OfficeHome() {
   const account = useAccount()!;

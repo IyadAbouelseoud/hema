@@ -36,13 +36,13 @@ export const NAV: Record<Role, NavItem[]> = {
   ],
   authority: [
     { href: "/authority", label: "نظرة عامة", icon: LayoutDashboard, ready: true },
-    { href: "/authority/reports", label: "التقارير والتحقق", icon: ClipboardCheck, ready: false },
-    { href: "/authority/escalations", label: "التصعيد والتفتيش", icon: MapPinned, ready: false },
-    { href: "/authority/match", label: "المطابقة", icon: Shuffle, ready: false },
+    { href: "/authority/reports", label: "التقارير والتحقق", icon: ClipboardCheck, ready: true },
+    { href: "/authority/escalations", label: "التصعيد والتفتيش", icon: MapPinned, ready: true },
+    { href: "/authority/match", label: "المطابقة", icon: Shuffle, ready: true },
   ],
   inspector: [
     { href: "/inspector", label: "زيارات اليوم", icon: MapPinned, ready: true },
-    { href: "/inspector/history", label: "الزيارات السابقة", icon: History, ready: false },
+    { href: "/inspector/history", label: "الزيارات السابقة", icon: History, ready: true },
   ],
 };
 

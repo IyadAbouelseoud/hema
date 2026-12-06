@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { appNow } from "@/lib/session";
 import { OFFICES } from "@/lib/data/seed";
@@ -33,7 +35,7 @@ export default function AuthorityHome() {
         <Stat label="زيارات ميدانية مجدولة" value={scheduled} source="المصدر: إدارة الرقابة الميدانية" />
       </div>
 
-      <Section title="تحتاج متابعة" hint={`عند تأخر التقرير يُطلب تبرير. بعد ${REFERRAL_MONTHS} أشهر دون تقرير أو تواصل أو تبرير تُحال الحالة للهيئة.`}>
+      <Section title="تحتاج متابعة" action={<Link href="/authority/escalations" className="btn btn-quiet">افتح التصعيد <ArrowLeft size={16} aria-hidden="true" /></Link>} hint={`عند تأخر التقرير يُطلب تبرير. بعد ${REFERRAL_MONTHS} أشهر دون تقرير أو تواصل أو تبرير تُحال الحالة للهيئة.`}>
         <ul className="card divide-y divide-line">
           {attention.map(({ t, e }) => {
             const office = OFFICES.find((o) => o.id === t.officeId);
@@ -50,7 +52,7 @@ export default function AuthorityHome() {
         </ul>
       </Section>
 
-      <Section title="التحقق من الجلسات" hint="مطابقة الجلسات المذكورة في التقارير مع سجلات ناجز المتاحة.">
+      <Section title="التحقق من الجلسات" action={<Link href="/authority/reports" className="btn btn-quiet">قائمة التحقق <ArrowLeft size={16} aria-hidden="true" /></Link>} hint="مطابقة الجلسات المذكورة في التقارير مع سجلات ناجز المتاحة.">
         <div className="card p-5">
           <div className="flex h-3 overflow-hidden rounded-full" role="img" aria-label={mix.map((m) => `${SESSION_CHECK_LABEL[m.c]} ${m.n}`).join("، ")}>
             {mix.map((m) => <span key={m.c} className={CHECK_COLOR[m.c]} style={{ width: `${(m.n / Math.max(1, sessions.length)) * 100}%` }} />)}

@@ -1,5 +1,6 @@
 "use client";
-import { MapPin } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, MapPin } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { useAccount } from "@/lib/session";
 import { OFFICES, SUPERVISORS } from "@/lib/data/seed";
@@ -20,7 +21,7 @@ export default function InspectorHome() {
 
       <ul className="mt-6 flex flex-col gap-3">
         {visits.length === 0 && <li><EmptyState title="لا زيارات مسندة اليوم" body="حين تسند الهيئة زيارة إليك تظهر هنا مع سببها ودرجة المخاطر." /></li>}
-        {visits.map((v) => {
+        {visits.map((v, i) => {
           const office = OFFICES.find((o) => o.id === v.officeId)!;
           const sups = SUPERVISORS.filter((s) => s.officeId === office.id);
           const count = trainees.filter((t) => t.officeId === office.id && t.stage === "training").length;
@@ -37,6 +38,7 @@ export default function InspectorHome() {
                 </div>
                 <p className="mt-3"><span className="font-semibold">سبب الزيارة: </span>{v.reason}</p>
                 <p className="mt-1 text-[14px] text-ink-2">المشرفون: {sups.map((s) => s.name).join("، ")} · المتدربون: <span className="num">{count}</span> · المجالات: {office.practiceAreas.map((a) => AREA_LABEL[a]).join("، ")}</p>
+                <Link href={`/inspector/visit/${v.id}`} className={`btn mt-4 w-full sm:w-auto ${i === 0 ? "btn-primary" : "btn-secondary"}`}>ابدأ الزيارة <ArrowLeft size={18} aria-hidden="true" /></Link>
               </div>
             </li>
           );

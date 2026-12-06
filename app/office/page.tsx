@@ -36,9 +36,10 @@ export default function OfficeHome() {
           ) : (
             <div>
               <p className="text-[20px] font-bold">لا توجد تقارير بانتظارك</p>
-              <p className="text-ink-2">ستظهر هنا تقارير المتدربين فور إرسالها.</p>
+              <p className="text-ink-2">ستظهر هنا تقارير المتدربين فور إرسالها. في الأثناء، ابحث في سجل المتدربين عن مرشح لمقعدك.</p>
             </div>
           )}
+          {waiting.length === 0 && isReady("/office/registry") && <Link href="/office/registry" className="btn btn-primary">ابحث في السجل <ArrowLeft size={18} aria-hidden="true" /></Link>}
           {waiting.length > 0 && isReady("/office/trainees") && <Link href="/office/trainees" className="btn btn-primary">راجع التقارير <ArrowLeft size={18} aria-hidden="true" /></Link>}
         </div>
       </div>

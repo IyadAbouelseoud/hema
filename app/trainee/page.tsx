@@ -4,7 +4,7 @@ import { ArrowLeft, Mail } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { appNow, useAccount } from "@/lib/session";
 import { OFFICES, PLANS, SUPERVISORS } from "@/lib/data/seed";
-import { REPORT_DUE_DAY, REPORT_STATUS_LABEL, SPECIALIZATION_PICK_MONTH, TASK_STATUS_LABEL, YEAR_LABEL, YEAR_ONE_MONTHS, addMonths, dateLabel, monthKey, monthLabel, planProgress, trainingMonth, trainingYear, AREA_LABEL } from "@/lib/domain/rules";
+import { REPORT_DUE_DAY, REPORT_STATUS_LABEL, SPECIALIZATION_PICK_MONTH, TASK_STATUS_LABEL, YEAR_LABEL, YEAR_ONE_MONTHS, addMonths, dateLabel, hostName, monthKey, monthLabel, planProgress, trainingMonth, trainingYear, AREA_LABEL } from "@/lib/domain/rules";
 import { passportFor } from "@/lib/passport";
 import { CoverageList } from "@/components/coverage";
 import type { Trainee } from "@/lib/domain/types";
@@ -20,7 +20,8 @@ export default function TraineeHome() {
 }
 
 function TrainingHome({ t }: { t: Trainee }) {
-  const { reports, tasks, placements } = useStore();
+  const { reports, tasks, placements, updatePlacement, log } = useStore();
+  const toSign = placements.filter((p) => p.traineeId === t.id && p.status === "proposed" && !p.agreement?.trainee);
   const now = appNow();
   const office = OFFICES.find((o) => o.id === t.officeId);
   const supervisor = SUPERVISORS.find((s) => s.id === t.supervisorId);
@@ -97,8 +98,18 @@ function TrainingHome({ t }: { t: Trainee }) {
         <section id="coverage" className="mt-8 scroll-mt-24">
           <div className="mb-3">
             <h2 className="text-[18px] font-bold">التأسيس الشامل: كل أنواع القضايا عمليًا</h2>
-            <p className="text-[14px] text-ink-2">تشترط الهيئة في السنة الأولى أن تحضر كل أنواع القضايا في الخطة. ما لا يتعامل معه مكتبك تحضره بتدريب تكميلي لدى مكتب آخر تسنده الهيئة.</p>
+            <p className="text-[14px] text-ink-2">تشترط الهيئة في السنة الأولى أن تحضر كل أنواع القضايا في الخطة. ما لا يتعامل معه مكتبك تحضره بتدريب تكميلي لدى مكتب مضيف في مدينتك، باتفاقية ثلاثية تعتمدها الهيئة. تبقى موظفًا في مكتبك وتستمر مكافأتك.</p>
           </div>
+          {toSign.map((p) => (
+            <div key={p.id} className="card mb-3 flex flex-wrap items-center justify-between gap-3 border-warn p-4">
+              <p className="text-[14px]"><span className="block font-bold">اتفاقية تدريب تكميلي بانتظار موافقتك</span>
+                {AREA_LABEL[p.caseType]} لدى {hostName(p, OFFICES)} · {dateLabel(p.from)} إلى {dateLabel(p.to)}. تتعهد فيها بسرية ما تطّلع عليه لدى المكتب المضيف.</p>
+              <button type="button" className="btn btn-primary" onClick={() => {
+                updatePlacement(p.id, { agreement: { ...p.agreement!, trainee: true } });
+                void log({ actor: t.name, role: "trainee", action: "موافقة المتدرب على اتفاقية تدريب تكميلي", refId: p.id, payload: { caseType: p.caseType } });
+              }}>أوافق وأتعهد بالسرية</button>
+            </div>
+          ))}
           <CoverageList t={t} plan={plan} office={office} placements={placements} tasks={tasks} reports={reports} />
           <p className="mt-2 text-[13px] text-ink-3">المصدر: بُنيان (الخطة والتكليف) وناجز (الجلسات).</p>
         </section>

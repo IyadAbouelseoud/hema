@@ -40,8 +40,8 @@ export default function AuthorityHome() {
       {uncovered.length > 0 && (
         <div className="mt-6"><NextStep status="التأسيس الشامل"
           title={<><span className="num">{uncovered.length}</span> أنواع قضايا دون تغطية لمتدربي السنة الأولى</>}
-          body="مكاتب لا تتعامل معها. أسند تدريبًا تكميليًا لدى مكتب في المدينة نفسها."
-          action={<Link href="/authority/coverage" className="btn btn-light">أسند التدريب التكميلي <ArrowLeft size={18} aria-hidden="true" /></Link>} /></div>
+          body="مكاتب لا تتعامل معها. أرسل اتفاقية تدريب تكميلي مع مكتب مضيف في المدينة نفسها واعتمدها بعد توقيع الأطراف."
+          action={<Link href="/authority/coverage" className="btn btn-light">افتح التأسيس الشامل <ArrowLeft size={18} aria-hidden="true" /></Link>} /></div>
       )}
 
       <Section title="تحتاج متابعة" action={<Link href="/authority/escalations" className="btn btn-quiet">افتح التصعيد <ArrowLeft size={16} aria-hidden="true" /></Link>} hint={`عند تأخر التقرير يُطلب تبرير. بعد ${REFERRAL_MONTHS} أشهر دون تقرير أو تواصل أو تبرير تُحال الحالة للهيئة.`}>

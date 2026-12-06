@@ -8,7 +8,7 @@ import { MODULES, OFFICES, PLANS, SUPERVISORS } from "@/lib/data/seed";
 import { najiz } from "@/lib/integrations";
 import {
   AREA_LABEL, REPORT_DUE_DAY, REPORT_STATUS_LABEL, SESSION_CHECK_LABEL, SESSION_ROLE_LABEL, SOURCE_LABEL, addMonths, checkSession, dateLabel,
-  monthKey, monthLabel, monthName, planGaps, recommendModules, trainingYear,
+  hostName, monthKey, monthLabel, monthName, planGaps, recommendModules, trainingYear,
 } from "@/lib/domain/rules";
 import { CoverageList } from "@/components/coverage";
 import type { MonthlyReport, Placement, SessionClaim, SessionRole, Trainee } from "@/lib/domain/types";
@@ -177,7 +177,7 @@ function SessionsStep({ draft, setDraft, t, month, plan, year, placements }: Ste
   const spec = t.specialization ? ` (${AREA_LABEL[t.specialization]})` : "";
   const sessionItems = plan.items.filter((i) => (i.category === "sessions" || i.category === "pleading") && (!i.year || i.year === year))
     .map((i) => ({ ...i, title: i.specialization ? `${i.title}${spec}` : i.title }));
-  const placementFor = (date: string, planItemId: string) => placements.find((p) => p.planItemId === planItemId && date >= p.from && date <= p.to);
+  const placementFor = (date: string, planItemId: string) => placements.find((p) => p.status !== "proposed" && p.planItemId === planItemId && date >= p.from && date <= p.to);
   const found = najiz.sessionsFor(traineeId, month);
   const added = new Set(draft.sessions.map((s) => s.najizRef));
   const [form, setForm] = useState({ najizRef: "", date: `${month}-`, court: "", role: "listener" as SessionRole, planItemId: "i1" });
@@ -243,7 +243,7 @@ function SessionsStep({ draft, setDraft, t, month, plan, year, placements }: Ste
               </div>
             </div>
             <p className="mt-2 text-[14px] text-ink-2">{s.checkNote}</p>
-            {s.placementId && <p className="mt-1"><Chip tone="info">ضمن التدريب التكميلي لدى {OFFICES.find((o) => o.id === placements.find((p) => p.id === s.placementId)?.hostOfficeId)?.name}</Chip></p>}
+            {s.placementId && <p className="mt-1"><Chip tone="info">ضمن التدريب التكميلي لدى {(() => { const p = placements.find((x) => x.id === s.placementId); return p ? hostName(p, OFFICES) : ""; })()}</Chip></p>}
             <label className="mt-3 block text-[14px]">
               <span className="font-semibold">يُحتسب في بند</span>
               <select className="field mt-1" value={s.planItemId} onChange={(e) => patch(s.id, { planItemId: e.target.value })}>
@@ -328,7 +328,7 @@ function StudyStep({ draft, setDraft, plan, office, tasks, t, placements, report
     <section aria-labelledby="s3">
       {year === 1 ? (
         <>
-          <h2 id="s3" className="flex flex-wrap items-center gap-x-3 text-[18px] font-bold">التأسيس الشامل <Explain term="التدريب التكميلي">في السنة الأولى تحضر كل أنواع القضايا في الخطة عمليًا. ما لا يتعامل معه مكتبك تسند لك الهيئة حضوره لدى مكتب آخر في مدينتك لفترة محددة، وتُحتسب جلساته في البند نفسه.</Explain></h2>
+          <h2 id="s3" className="flex flex-wrap items-center gap-x-3 text-[18px] font-bold">التأسيس الشامل <Explain term="التدريب التكميلي">في السنة الأولى تحضر كل أنواع القضايا في الخطة عمليًا. ما لا يتعامل معه مكتبك تحضره لدى مكتب مضيف باتفاقية ثلاثية تعتمدها الهيئة في مدينتك لفترة محددة، وتُحتسب جلساته في البند نفسه.</Explain></h2>
           <p className="text-ink-2">أين وصلت في كل نوع من القضايا، مع جلسات هذا التقرير.</p>
           <div className="mt-4"><CoverageList t={t} plan={plan} office={office} placements={placements} tasks={tasks} reports={withDraft} /></div>
         </>

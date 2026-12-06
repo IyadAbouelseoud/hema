@@ -128,7 +128,7 @@ export default function SeatsAndPlans() {
                   <li key={i.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
                     <span className="font-semibold">{i.title} <span className="text-[13px] font-normal text-ink-3">· <span className="num">{i.requiredCount}</span> {i.unit}</span></span>
                     {i.specialization ? <Chip tone="primary">بحسب تخصص المتدرب</Chip>
-                      : <Chip tone={covered ? "ok" : "brick"}>{covered ? "يغطيه المكتب" : "تدريب تكميلي تسنده الهيئة"}</Chip>}
+                      : <Chip tone={covered ? "ok" : "brick"}>{covered ? "يغطيه المكتب" : "تدريب تكميلي لدى مكتب مضيف"}</Chip>}
                   </li>
                 );
               })}

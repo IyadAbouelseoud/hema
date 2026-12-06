@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { appNow, useAccount } from "@/lib/session";
 import { OFFICES, PLANS, SUPERVISORS } from "@/lib/data/seed";
-import { ESCALATION_LABEL, escalation, monthLabel, trainingYear, yearOneCoverage, AREA_LABEL } from "@/lib/domain/rules";
+import { ESCALATION_LABEL, escalation, hostName, monthLabel, trainingYear, yearOneCoverage, AREA_LABEL } from "@/lib/domain/rules";
 import { Chip, NextStep, Section, STAGE_TONE, Stat } from "@/components/ui";
 import { isReady } from "@/components/shell/nav";
 
@@ -41,11 +41,17 @@ export default function OfficeHome() {
         return (
           <div className="card mt-4 p-4">
             <p className="font-bold">التأسيس الشامل لمتدربي السنة الأولى</p>
-            <p className="text-[14px] text-ink-2">مكتبك لا يتعامل مع بعض أنواع القضايا في الخطة. تسند الهيئة حضورها لدى مكتب آخر، وعليك إتاحة وقت المتدرب لها.</p>
+            <p className="text-[14px] text-ink-2">مكتبك لا يتعامل مع بعض أنواع القضايا في الخطة. يحضرها المتدرب لدى مكتب مضيف باتفاقية ثلاثية: يبقى موظفًا لديك وتستمر مكافأته، ويشرف عليه مشرف المكتب المضيف في تلك القضايا.</p>
             <ul className="mt-2 space-y-1 text-[14px]">
               {rows.map(({ t, c }) => (
                 <li key={t.id + c.item.id} className="flex flex-wrap items-center gap-2">{t.name} · {c.item.title}
-                  <Chip tone={c.by === "placement" ? "info" : "risk"}>{c.by === "placement" ? `تكميلي لدى ${OFFICES.find((o) => o.id === c.placement!.hostOfficeId)?.name}` : "بانتظار إسناد الهيئة"}</Chip></li>
+                  <Chip tone={c.by === "placement" ? "info" : c.placement ? "warn" : "risk"}>{c.by === "placement" ? `تكميلي لدى ${hostName(c.placement!, OFFICES)}` : c.placement ? `اتفاقية مع ${hostName(c.placement, OFFICES)}` : "بانتظار مكتب مضيف"}</Chip>
+                  {c.placement?.status === "proposed" && !c.placement.agreement?.home && (
+                    <button type="button" className="btn btn-secondary min-h-9 px-3 text-[14px]" onClick={() => {
+                      data.updatePlacement(c.placement!.id, { agreement: { ...c.placement!.agreement!, home: true } });
+                      void data.log({ actor: account.name, role: "office", action: "توقيع اتفاقية تدريب تكميلي (المكتب الأصلي)", refId: c.placement!.id, payload: { trainee: t.id } });
+                    }}>وقّع بصفتك المكتب الأصلي</button>)}
+                  {c.placement?.agreement?.home && c.placement.status === "proposed" && <span className="text-[13px] text-ok">وقّعت</span>}</li>
               ))}
             </ul>
           </div>

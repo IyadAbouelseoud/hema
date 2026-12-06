@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { coverageSummary, hostOffices, trainingYear, yearOneCoverage, checkSession, escalation, lastDueMonth, licencePassport, planGaps, riskScore, REFERRAL_MONTHS } from "@/lib/domain/rules";
+import { coverageSummary, hostOffices, agreementReady, trainingYear, yearOneCoverage, checkSession, escalation, lastDueMonth, licencePassport, planGaps, riskScore, REFERRAL_MONTHS } from "@/lib/domain/rules";
 import { PLACEMENTS, INSPECTIONS, NAJIZ_SESSIONS, OFFICES, PLANS, REPORTS, TRAINEES } from "@/lib/data/seed";
 
 const now = new Date("2026-12-07T09:00:00Z");
@@ -89,8 +89,21 @@ describe("two-year curriculum", () => {
     expect(cov.covered).toBe(1);
     expect(cov.complete).toBe(false);
   });
-  it("suggests host offices in the same city that practise the case type", () => {
-    expect(hostOffices("criminal", "جدة", OFFICES, "o1").map((o) => o.id)).toEqual(["o2", "o5"]);
+  it("suggests only opted-in host offices in the same city with a free hosting place", () => {
+    expect(hostOffices("criminal", "جدة", OFFICES, "o1", PLACEMENTS).map((o) => o.id)).toEqual(["o2", "o5"]);
+    const full = [...PLACEMENTS, { ...PLACEMENTS[1], id: "x1" }, { ...PLACEMENTS[1], id: "x2" }];
+    expect(hostOffices("criminal", "جدة", OFFICES, "o1", full).map((o) => o.id)).toEqual(["o2"]);
+    const notOptedIn = OFFICES.map((o) => ({ ...o, hosting: undefined }));
+    expect(hostOffices("criminal", "جدة", notOptedIn, "o1")).toEqual([]);
+  });
+  it("a proposed agreement is not coverage until all parties sign and the authority approves", () => {
+    const p = { ...PLACEMENTS[0], id: "pc", planItemId: "i9", caseType: "criminal" as const, status: "proposed" as const,
+      agreement: { home: true, host: true, trainee: false, conflictCleared: true } };
+    expect(agreementReady(p)).toBe(false);
+    expect(agreementReady({ ...p, agreement: { ...p.agreement, trainee: true } })).toBe(true);
+    const crim = yearOneCoverage(t("t1"), PLANS[0], OFFICES[0], [...PLACEMENTS, p]).find((c) => c.item.caseType === "criminal")!;
+    expect(crim.by).toBe("none");
+    expect(crim.placement?.id).toBe("pc");
   });
   it("raises the risk of an office with an uncovered year-one trainee", () => {
     const base = { trainees: TRAINEES, reports: REPORTS, justifications: [], contacts: [], inspections: INSPECTIONS, now };

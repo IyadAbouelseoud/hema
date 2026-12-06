@@ -5,6 +5,18 @@ The pre-pivot log («إنصاف», 4–5 Dec 2026) is in git history at commit `
 
 ---
 
+### [2026-12-06 19:30 Riyadh] Claude for BUNYAN — Two-year curriculum: full coverage in year one, specialization in year two
+- Branch/PR: `claude/project-thread-vaaxx3` / [PR 20](https://github.com/IyadAbouelseoud/hema/pull/20) (same PR)
+- Done:
+  - BUNYAN's rule: offices must give year-one trainees every case type in the plan, enforced by the authority; year two is a specialization. Theory modules no longer stand in for practice.
+  - Contract (additive, approved by BUNYAN's request): `Trainee.specialization`, `PlanItem.year` + `PlanItem.specialization`, `SessionClaim.placementId`, new `Placement` (supplementary placement at a host office). Store: `placements` + `addPlacement` (persist key bumped to v4).
+  - Rules: `trainingMonth`, `trainingYear`, `yearOneCoverage`, `hostOffices`, `coverageSummary`; thresholds `YEAR_ONE_MONTHS=12`, `SPECIALIZATION_PICK_MONTH=9`, `UNCOVERED_POINTS=10`; risk score counts uncovered year-one trainees; passport gains row 9 «التأسيس الشامل» (main trainee now 6 of 9); study counts only toward hour items.
+  - Seed: plan split into both-years / year 1 (5 case types) / year 2 (3 specialization items); new Jeddah office «مكتب ميثاق للمحاماة» (o5, labour/administrative/criminal); main trainee starts Jan 2026 (month 12 on demo day) with three placements and criminal left uncovered for the demo; labour-court Najiz record in November.
+  - UI: shared `CoverageList`; trainee home (year chip, coverage, specialization card), report step 3 «التغطية والإرسال» and placement tags on sessions, profile specialization picker, passport, seat cards; office home notice, trainee cards with coverage, plan grouped by year; new authority page `/authority/coverage` with «أسند تدريبًا تكميليًا (شهران)» + overview banner; inspector checklist item. Landing stage 2 and passport figure updated; docs (build-plan F16, idea, playbook, ux) updated.
+- Checks: typecheck ✓ · lint ✓ · test ✓ (24 passed) · build ✓ · demo walk at 1280/375 with no console errors
+- Next: merge PR 20 and rehearse; in the report add the labour-court session (shows «ضمن التدريب التكميلي»), then on the authority side assign criminal cases.
+- Open questions for BUNYAN: the two-year split and the five year-one case types are a proposal, not a current regulation; confirm the list with the lawyers.
+
 ### [2026-12-06 18:45 Riyadh] Claude for BUNYAN — Build the Bunyan demo path (all four portals)
 - Branch/PR: `claude/project-thread-vaaxx3` / PR "Build the Bunyan demo path"
 - Done:

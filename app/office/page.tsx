@@ -3,8 +3,8 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { appNow, useAccount } from "@/lib/session";
-import { OFFICES, SUPERVISORS } from "@/lib/data/seed";
-import { ESCALATION_LABEL, escalation, monthLabel, AREA_LABEL } from "@/lib/domain/rules";
+import { OFFICES, PLANS, SUPERVISORS } from "@/lib/data/seed";
+import { ESCALATION_LABEL, escalation, monthLabel, trainingYear, yearOneCoverage, AREA_LABEL } from "@/lib/domain/rules";
 import { Chip, Section, STAGE_TONE, Stat } from "@/components/ui";
 import { isReady } from "@/components/shell/nav";
 
@@ -43,6 +43,24 @@ export default function OfficeHome() {
           {waiting.length > 0 && isReady("/office/trainees") && <Link href="/office/trainees" className="btn btn-primary">راجع التقارير <ArrowLeft size={18} aria-hidden="true" /></Link>}
         </div>
       </div>
+
+      {(() => {
+        const rows = trainees.filter((t) => t.planId && trainingYear(t, now) === 1).flatMap((t) =>
+          yearOneCoverage(t, PLANS.find((p) => p.id === t.planId)!, office, data.placements).filter((c) => c.by !== "office").map((c) => ({ t, c })));
+        if (!rows.length) return null;
+        return (
+          <div className="card mt-4 p-4">
+            <p className="font-bold">التأسيس الشامل لمتدربي السنة الأولى</p>
+            <p className="text-[14px] text-ink-2">مكتبك لا يتعامل مع بعض أنواع القضايا في الخطة. تسند الهيئة حضورها لدى مكتب آخر، وعليك إتاحة وقت المتدرب لها.</p>
+            <ul className="mt-2 space-y-1 text-[14px]">
+              {rows.map(({ t, c }) => (
+                <li key={t.id + c.item.id} className="flex flex-wrap items-center gap-2">{t.name} · {c.item.title}
+                  <Chip tone={c.by === "placement" ? "info" : "risk"}>{c.by === "placement" ? `تكميلي لدى ${OFFICES.find((o) => o.id === c.placement!.hostOfficeId)?.name}` : "بانتظار إسناد الهيئة"}</Chip></li>
+              ))}
+            </ul>
+          </div>
+        );
+      })()}
 
       <div className="mt-6 grid gap-3 sm:grid-cols-3">
         <Stat label="المتدربون لديك" value={`${trainees.length} من ${supervisor.traineeCap}`} source="الحد الأقصى وفق المادة 30 من اللائحة التنفيذية" />

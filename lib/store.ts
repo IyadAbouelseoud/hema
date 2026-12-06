@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type {
-  AuditEntry, Contact, Inspection, Invitation, Justification, MatchRound, MonthlyReport,
+  AuditEntry, Contact, Inspection, Invitation, Justification, MatchRound, MonthlyReport, Placement,
   Role, Seat, SessionClaim, Task, Trainee,
 } from "@/lib/domain/types";
 import * as seed from "@/lib/data/seed";
@@ -17,6 +17,7 @@ export interface DataState {
   justifications: Justification[];
   contacts: Contact[];
   inspections: Inspection[];
+  placements: Placement[];
   invitations: Invitation[];
   matchRounds: MatchRound[];
   savedSeats: Record<string, string[]>;   // traineeId → saved seatIds
@@ -26,7 +27,7 @@ export interface DataState {
 const initial = (): DataState => structuredClone({
   trainees: seed.TRAINEES, seats: seed.SEATS, tasks: seed.TASKS, reports: seed.REPORTS,
   justifications: seed.JUSTIFICATIONS, contacts: seed.CONTACTS,
-  inspections: seed.INSPECTIONS, invitations: seed.INVITATIONS, matchRounds: seed.MATCH_ROUNDS,
+  inspections: seed.INSPECTIONS, placements: seed.PLACEMENTS, invitations: seed.INVITATIONS, matchRounds: seed.MATCH_ROUNDS,
   savedSeats: {}, audit: [],
 });
 
@@ -42,6 +43,7 @@ interface Actions {
   addJustification: (j: Justification) => void;
   addContact: (c: Contact) => void;
   addInspection: (i: Inspection) => void;
+  addPlacement: (p: Placement) => void;
   updateInspection: (id: string, patch: Partial<Inspection>) => void;
   toggleSavedSeat: (traineeId: string, seatId: string) => void;
   setTraineeRanks: (roundId: string, traineeId: string, seatIds: string[]) => void;
@@ -72,6 +74,7 @@ export const useStore = create<DataState & Actions>()(persist((set, get) => ({
   addJustification: (j) => set((s) => ({ justifications: [...s.justifications, j] })),
   addContact: (c) => set((s) => ({ contacts: [...s.contacts, c] })),
   addInspection: (i) => set((s) => ({ inspections: [...s.inspections, i] })),
+  addPlacement: (p) => set((s) => ({ placements: [...s.placements, p] })),
   updateInspection: (id, patch) => set((s) => ({ inspections: s.inspections.map((i) => i.id === id ? { ...i, ...patch } : i) })),
   toggleSavedSeat: (traineeId, seatId) => set((s) => {
     const cur = s.savedSeats[traineeId] ?? [];
@@ -90,6 +93,6 @@ export const useStore = create<DataState & Actions>()(persist((set, get) => ({
     const audit = await appendEntry(get().audit, { ...x, at: new Date().toISOString() });
     set({ audit });
   },
-}), { name: "bunyan-data-v3" }));
+}), { name: "bunyan-data-v4" }));
 
 export const initialData = initial;

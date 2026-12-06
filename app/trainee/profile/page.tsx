@@ -2,8 +2,9 @@
 import { useState } from "react";
 import { Check, Eye, EyeOff, X } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { useAccount } from "@/lib/session";
-import { AREA_LABEL, SOURCE_LABEL } from "@/lib/domain/rules";
+import { appNow, useAccount } from "@/lib/session";
+import { AREA_LABEL, SOURCE_LABEL, SPECIALIZATION_PICK_MONTH, YEAR_ONE_MONTHS, trainingMonth, trainingYear } from "@/lib/domain/rules";
+import { OFFICES } from "@/lib/data/seed";
 import type { PracticeArea, Trainee } from "@/lib/domain/types";
 import { BrickBar, Chip, Explain, PageHeader, Section, SourceTag } from "@/components/ui";
 
@@ -107,6 +108,8 @@ export default function ProfilePage() {
         </ul>
       </Section>
 
+      {inTraining && <Specialization t={t} onPick={(a) => updateTrainee(t.id, { specialization: a })} />}
+
       <section id="readiness" className="mt-8 scroll-mt-24">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -137,5 +140,44 @@ export default function ProfilePage() {
         </div>
       </section>
     </div>
+  );
+}
+
+function Specialization({ t, onPick }: { t: Trainee; onPick: (a: PracticeArea) => void }) {
+  const now = appNow();
+  const month = trainingMonth(t, now);
+  const year = trainingYear(t, now);
+  const office = OFFICES.find((o) => o.id === t.officeId);
+  const open = month >= SPECIALIZATION_PICK_MONTH && year === 1;
+  const areas = (Object.keys(AREA_LABEL) as PracticeArea[]).filter((a) => a !== "general");
+  return (
+    <section id="specialization" className="mt-8 scroll-mt-24">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-[18px] font-bold">تخصص السنة الثانية</h2>
+          <p className="text-[14px] text-ink-2">بعد أن تحضر كل أنواع القضايا في السنة الأولى، تختار نوعًا تتعمق فيه في السنة الثانية.</p>
+        </div>
+        <Explain term="التخصص">بنود السنة الثانية (قضايا التخصص، والمرافعة فيه، ومذكراته) تُحتسب في المجال الذي تختاره. إن كان مكتبك لا يتعامل معه، تنسّق الهيئة تدريبًا تكميليًا.</Explain>
+      </div>
+      <div className="card p-5">
+        <p className="text-[14px] text-ink-2">
+          {year === 2 ? (t.specialization ? `أنت في السنة الثانية، وتخصصك ${AREA_LABEL[t.specialization]}.` : "أنت في السنة الثانية. اختر تخصصك مع مشرفك.")
+            : open ? `أنت في الشهر ${month} من ${YEAR_ONE_MONTHS}. يمكنك الاختيار وتعديله حتى نهاية السنة الأولى.` : `يُتاح الاختيار من الشهر ${SPECIALIZATION_PICK_MONTH} من السنة الأولى. أنت الآن في الشهر ${month}.`}
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="تخصص السنة الثانية">
+          {areas.map((a) => {
+            const on = t.specialization === a;
+            const atOffice = office?.practiceAreas.includes(a);
+            return (
+              <button key={a} type="button" role="radio" aria-checked={on} disabled={!open && !(year === 2 && !t.specialization)} onClick={() => onPick(a)}
+                className={`min-h-11 rounded-full border px-4 text-[14px] font-semibold disabled:opacity-60 ${on ? "border-primary bg-primary-wash text-primary" : "border-line text-ink-2"}`}>
+                {AREA_LABEL[a]}{atOffice ? "" : " · تكميلي"}
+              </button>
+            );
+          })}
+        </div>
+        <p className="mt-3 text-[13px] text-ink-3">«تكميلي» يعني أن مكتبك لا يتعامل مع هذا المجال، فتُسند الهيئة حضوره لدى مكتب آخر.</p>
+      </div>
+    </section>
   );
 }

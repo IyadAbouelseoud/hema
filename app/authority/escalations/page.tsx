@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Check, MapPinned } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { appNow, useAccount } from "@/lib/session";
-import { INSPECTION_CHECKLIST, OFFICES } from "@/lib/data/seed";
+import { INSPECTION_CHECKLIST, OFFICES, PLANS } from "@/lib/data/seed";
 import {
   ESCALATION_LABEL, OUTCOME_LABEL, REFERRAL_MONTHS, REPORT_DUE_DAY, RISK_INSPECT_AT, dateLabel, escalation, isoDay, monthLabel, riskScore,
 } from "@/lib/domain/rules";
@@ -29,7 +29,7 @@ export default function Escalations() {
     .map((t) => ({ t, e: escalation(t, s.reports, s.justifications, s.contacts, now) }))
     .filter(({ e }) => e.stage !== "on_track")
     .sort((a, b) => b.e.silentMonths - a.e.silentMonths);
-  const risk = OFFICES.map((office) => ({ office, ...riskScore({ office, trainees: s.trainees, reports: s.reports, justifications: s.justifications, contacts: s.contacts, inspections: s.inspections, now }) }))
+  const risk = OFFICES.map((office) => ({ office, ...riskScore({ office, trainees: s.trainees, reports: s.reports, justifications: s.justifications, contacts: s.contacts, inspections: s.inspections, now, plans: PLANS, placements: s.placements }) }))
     .sort((a, b) => b.score - a.score);
   const scheduled = (officeId: string) => s.inspections.find((i) => i.officeId === officeId && i.status === "scheduled");
   const lastDone = (officeId: string) => s.inspections.filter((i) => i.officeId === officeId && i.status === "done").sort((a, b) => b.date.localeCompare(a.date))[0];

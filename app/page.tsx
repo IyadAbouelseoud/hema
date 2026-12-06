@@ -8,8 +8,8 @@ const STAGES = [
     points: ["سجل مهني موحّد تبحث فيه المكاتب دون إعلان وظيفة", "دورة مطابقة كل ربع سنة بقائمة ترتيب سرية", "إكمال التدريب النظري المطلوب للرخصة أثناء البحث"],
   },
   {
-    n: "2", title: "تدريب", lead: "خطة معتمدة من الهيئة، ومهام مرتبطة بها.",
-    points: ["تقرير شهري يعتمده المشرف", "مطابقة الجلسات مع سجلات ناجز", "مواد معتمدة تُحتسب في الخطة عند غياب نوع من القضايا"],
+    n: "2", title: "تدريب", lead: "سنة أولى في كل أنواع القضايا، وسنة ثانية في تخصص يختاره المتدرب.",
+    points: ["ما لا يتعامل معه المكتب تسنده الهيئة لمكتب آخر بتدريب تكميلي", "تقرير شهري يعتمده المشرف", "مطابقة الجلسات مع سجلات ناجز"],
   },
   {
     n: "3", title: "رخصة", lead: "كل متطلبات الرخصة في قائمة واحدة.",
@@ -29,7 +29,7 @@ const PASSPORT = [
   { t: "تسجيل المتدرب لدى المشرف", s: "ناجز", done: true },
   { t: "خطة تدريب معتمدة", s: "الهيئة", done: true },
   { t: "التقارير الشهرية المعتمدة", s: "بُنيان", done: true },
-  { t: "التدريب النظري", s: "الهيئة", done: false },
+  { t: "التأسيس الشامل في السنة الأولى", s: "الهيئة", done: false },
 ];
 
 export default function Landing() {
@@ -66,9 +66,9 @@ export default function Landing() {
           <figure className="card bg-bg p-5 sm:p-6" aria-label="مثال على صفحة الرخصة">
             <div className="flex items-center justify-between">
               <p className="font-bold">جواز الرخصة</p>
-              <Chip tone="primary">6 من 8</Chip>
+              <Chip tone="primary">6 من 9</Chip>
             </div>
-            <div className="mt-4"><BrickBar done={6} total={8} courses={2} label="6 من 8 متطلبات مكتملة" /></div>
+            <div className="mt-4"><BrickBar done={6} total={9} courses={2} label="6 من 9 متطلبات مكتملة" /></div>
             <ul className="mt-5 divide-y divide-line rounded-ui border border-line bg-surface">
               {PASSPORT.map((p) => (
                 <li key={p.t} className="flex items-center justify-between gap-3 px-4 py-3">
@@ -76,7 +76,7 @@ export default function Landing() {
                     <span className="block text-[15px] font-semibold">{p.t}</span>
                     <span className="text-[13px] text-ink-3">المصدر: {p.s}</span>
                   </span>
-                  {p.done ? <Chip tone="ok"><Check size={14} aria-hidden="true" /> مكتمل</Chip> : <Chip tone="warn">60%</Chip>}
+                  {p.done ? <Chip tone="ok"><Check size={14} aria-hidden="true" /> مكتمل</Chip> : <Chip tone="warn">4 من 5 أنواع</Chip>}
                 </li>
               ))}
             </ul>

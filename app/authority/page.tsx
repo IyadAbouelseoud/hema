@@ -3,8 +3,8 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { appNow } from "@/lib/session";
-import { OFFICES } from "@/lib/data/seed";
-import { ESCALATION_LABEL, REFERRAL_MONTHS, RISK_INSPECT_AT, SESSION_CHECK_LABEL, escalation, riskScore } from "@/lib/domain/rules";
+import { OFFICES, PLANS } from "@/lib/data/seed";
+import { trainingYear, yearOneCoverage, ESCALATION_LABEL, REFERRAL_MONTHS, RISK_INSPECT_AT, SESSION_CHECK_LABEL, escalation, riskScore } from "@/lib/domain/rules";
 import type { SessionCheck } from "@/lib/domain/types";
 import { Chip, Explain, Section, Stat } from "@/components/ui";
 
@@ -18,8 +18,10 @@ export default function AuthorityHome() {
   const attention = esc.filter(({ e }) => e.stage !== "on_track").sort((a, b) => b.e.silentMonths - a.e.silentMonths);
   const sessions = s.reports.flatMap((r) => r.sessions).filter((x) => x.check);
   const mix = (["confirmed", "review", "unavailable"] as SessionCheck[]).map((c) => ({ c, n: sessions.filter((x) => x.check === c).length }));
+  const uncovered = training.filter((t) => t.planId && t.officeId && trainingYear(t, now) === 1)
+    .flatMap((t) => yearOneCoverage(t, PLANS.find((p) => p.id === t.planId)!, OFFICES.find((o) => o.id === t.officeId)!, s.placements).filter((c) => c.by === "none"));
   const scheduled = s.inspections.filter((i) => i.status === "scheduled").length;
-  const risk = OFFICES.map((office) => ({ office, ...riskScore({ office, trainees: s.trainees, reports: s.reports, justifications: s.justifications, contacts: s.contacts, inspections: s.inspections, now }) }))
+  const risk = OFFICES.map((office) => ({ office, ...riskScore({ office, trainees: s.trainees, reports: s.reports, justifications: s.justifications, contacts: s.contacts, inspections: s.inspections, now, plans: PLANS, placements: s.placements }) }))
     .sort((a, b) => b.score - a.score);
 
   return (
@@ -34,6 +36,13 @@ export default function AuthorityHome() {
         <Stat label="حالات تحتاج متابعة" value={attention.length} tone={attention.length ? "warn" : undefined} source={`قاعدة التصعيد: ${REFERRAL_MONTHS} أشهر`} />
         <Stat label="زيارات ميدانية مجدولة" value={scheduled} source="المصدر: إدارة الرقابة الميدانية" />
       </div>
+
+      {uncovered.length > 0 && (
+        <div className="card mt-6 flex flex-wrap items-center justify-between gap-3 overflow-hidden p-4">
+          <p><span className="block font-bold"><span className="num">{uncovered.length}</span> أنواع قضايا دون تغطية لمتدربي السنة الأولى</span><span className="text-[14px] text-ink-2">مكاتب لا تتعامل معها. أسند تدريبًا تكميليًا لدى مكتب في المدينة نفسها.</span></p>
+          <Link href="/authority/coverage" className="btn btn-primary">التأسيس الشامل <ArrowLeft size={18} aria-hidden="true" /></Link>
+        </div>
+      )}
 
       <Section title="تحتاج متابعة" action={<Link href="/authority/escalations" className="btn btn-quiet">افتح التصعيد <ArrowLeft size={16} aria-hidden="true" /></Link>} hint={`عند تأخر التقرير يُطلب تبرير. بعد ${REFERRAL_MONTHS} أشهر دون تقرير أو تواصل أو تبرير تُحال الحالة للهيئة.`}>
         <ul className="card divide-y divide-line">

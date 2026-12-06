@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  Briefcase, ClipboardCheck, FileText, Home, Landmark, LayoutDashboard, ListChecks, MapPinned, Search,
+  Briefcase, Layers, ClipboardCheck, FileText, Home, Landmark, LayoutDashboard, ListChecks, MapPinned, Search,
   Shuffle, UserRound, Users, History,
 } from "lucide-react";
 import type { Role, TraineeStage } from "@/lib/domain/types";
@@ -37,6 +37,7 @@ export const NAV: Record<Role, NavItem[]> = {
   authority: [
     { href: "/authority", label: "نظرة عامة", icon: LayoutDashboard, ready: true },
     { href: "/authority/reports", label: "التقارير والتحقق", icon: ClipboardCheck, ready: true },
+    { href: "/authority/coverage", label: "التأسيس الشامل", icon: Layers, ready: true },
     { href: "/authority/escalations", label: "التصعيد والتفتيش", icon: MapPinned, ready: true },
     { href: "/authority/match", label: "المطابقة", icon: Shuffle, ready: true },
   ],

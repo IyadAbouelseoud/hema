@@ -26,7 +26,7 @@ export default function OpportunitiesPage() {
 
   return (
     <div>
-      <PageHeader title="فرص التدريب" purpose="مقاعد تدريب بشروط معلنة قبل المقابلة: الخطة، والساعات، والمكافأة، والمشرف. الشروط لا تتغير بعد المطابقة." />
+      <PageHeader title="فرص التدريب" purpose="مقاعد تدريب بشروط معلنة قبل المقابلة: الخطة، والساعات، والمكافأة، والمشرف. في السنة الأولى تحضر كل أنواع القضايا في أي مقعد تختاره." />
 
       {t.stage !== "graduate" && (
         <p className="card mb-6 bg-primary-wash p-4">أنت في التدريب الآن لدى {OFFICES.find((o) => o.id === t.officeId)?.name}. يمكنك تصفّح المقاعد، ويُتاح الترتيب في دورة المطابقة للخريجين الباحثين عن مقعد.</p>
@@ -114,6 +114,13 @@ function SeatCard({ seat, saved, ranked, canRank, onSave, onRank, share }: { sea
       <ul className="mt-3 space-y-1 text-[14px]">
         <li><span className="text-ink-3">المشرف: </span>{sup.name} · <span className="num">{sup.yearsPractice}</span> {sup.yearsPractice > 10 ? "سنة" : "سنوات"} ممارسة</li>
         <li><span className="text-ink-3">الخطة: </span>{plan.title}</li>
+        {(() => {
+          const y1 = plan.items.filter((i) => i.year === 1 && i.caseType);
+          const own = y1.filter((i) => office.practiceAreas.includes(i.caseType!));
+          const rest = y1.filter((i) => !office.practiceAreas.includes(i.caseType!));
+          return <li><span className="text-ink-3">السنة الأولى: </span>يغطي المكتب <span className="num">{own.length}</span> من <span className="num">{y1.length}</span> أنواع{rest.length > 0 && <>، و{rest.map((i) => AREA_LABEL[i.caseType!]).join(" و")} بتدريب تكميلي تسنده الهيئة</>}</li>;
+        })()}
+        <li><span className="text-ink-3">تخصص السنة الثانية لديه: </span>{office.practiceAreas.filter((a) => a !== "general").map((a) => AREA_LABEL[a]).join("، ")}</li>
         <li><span className="text-ink-3">المتطلبات: </span>{seat.requirements.join("، ")}</li>
         {share !== null && <li><span className="text-ink-3">التزام المكتب: </span><span className="num">{share}%</span> من تقارير متدربيه أُرسلت في موعدها <span className="text-[13px] text-ink-3">(المصدر: بُنيان)</span></li>}
       </ul>

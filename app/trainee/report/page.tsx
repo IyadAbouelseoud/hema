@@ -7,19 +7,20 @@ import { appNow, useAccount } from "@/lib/session";
 import { MODULES, OFFICES, PLANS, SUPERVISORS } from "@/lib/data/seed";
 import { najiz } from "@/lib/integrations";
 import {
-  REPORT_DUE_DAY, REPORT_STATUS_LABEL, SESSION_CHECK_LABEL, SESSION_ROLE_LABEL, SOURCE_LABEL, addMonths, checkSession, dateLabel,
-  monthKey, monthLabel, monthName, planGaps, recommendModules,
+  AREA_LABEL, REPORT_DUE_DAY, REPORT_STATUS_LABEL, SESSION_CHECK_LABEL, SESSION_ROLE_LABEL, SOURCE_LABEL, addMonths, checkSession, dateLabel,
+  monthKey, monthLabel, monthName, planGaps, recommendModules, trainingYear,
 } from "@/lib/domain/rules";
-import type { MonthlyReport, SessionClaim, SessionRole } from "@/lib/domain/types";
+import { CoverageList } from "@/components/coverage";
+import type { MonthlyReport, Placement, SessionClaim, SessionRole, Trainee } from "@/lib/domain/types";
 import type { AssistResponse } from "@/lib/ai/assist";
 import { BrickBar, CHECK_TONE, Chip, EmptyState, Explain, PageHeader, SourceTag } from "@/components/ui";
 
-const STEPS = ["المهام", "الجلسات", "الدراسة والإرسال"];
+const STEPS = ["المهام", "الجلسات", "التغطية والإرسال"];
 const uid = () => Math.random().toString(36).slice(2, 9);
 
 export default function MonthlyReportPage() {
   const account = useAccount()!;
-  const { trainees, tasks, reports, upsertReport } = useStore();
+  const { trainees, tasks, reports, placements, upsertReport } = useStore();
   const t = trainees.find((x) => x.id === account.refId)!;
   const now = appNow();
   const month = addMonths(monthKey(now), -1);
@@ -87,8 +88,8 @@ export default function MonthlyReportPage() {
       </ol>
 
       {step === 0 && <TasksStep draft={draft} setDraft={setDraft} tasks={tasks.filter((k) => k.traineeId === t.id && k.month === month)} plan={plan} />}
-      {step === 1 && <SessionsStep draft={draft} setDraft={setDraft} traineeId={t.id} month={month} plan={plan} />}
-      {step === 2 && <StudyStep draft={draft} setDraft={setDraft} plan={plan} office={office} tasks={tasks} />}
+      {step === 1 && <SessionsStep draft={draft} setDraft={setDraft} t={t} month={month} plan={plan} year={trainingYear(t, now)} placements={placements.filter((p) => p.traineeId === t.id)} />}
+      {step === 2 && <StudyStep draft={draft} setDraft={setDraft} plan={plan} office={office} tasks={tasks} t={t} placements={placements} reports={reports} year={trainingYear(t, now)} />}
 
       {error && <p role="alert" className="mt-4 rounded-ui bg-risk-wash p-3 font-semibold text-risk">{error}</p>}
 
@@ -172,8 +173,12 @@ function TasksStep({ draft, setDraft, tasks, plan }: StepProps & { tasks: Return
   );
 }
 
-function SessionsStep({ draft, setDraft, traineeId, month, plan }: StepProps & { traineeId: string; month: string; plan: (typeof PLANS)[number] }) {
-  const sessionItems = plan.items.filter((i) => i.category === "sessions" || i.category === "pleading");
+function SessionsStep({ draft, setDraft, t, month, plan, year, placements }: StepProps & { t: Trainee; month: string; plan: (typeof PLANS)[number]; year: 1 | 2; placements: Placement[] }) {
+  const traineeId = t.id;
+  const spec = t.specialization ? ` (${AREA_LABEL[t.specialization]})` : "";
+  const sessionItems = plan.items.filter((i) => (i.category === "sessions" || i.category === "pleading") && (!i.year || i.year === year))
+    .map((i) => ({ ...i, title: i.specialization ? `${i.title}${spec}` : i.title }));
+  const placementFor = (date: string, planItemId: string) => placements.find((p) => p.planItemId === planItemId && date >= p.from && date <= p.to);
   const found = najiz.sessionsFor(traineeId, month);
   const added = new Set(draft.sessions.map((s) => s.najizRef));
   const [form, setForm] = useState({ najizRef: "", date: `${month}-`, court: "", role: "listener" as SessionRole, planItemId: "i1" });
@@ -183,11 +188,17 @@ function SessionsStep({ draft, setDraft, traineeId, month, plan }: StepProps & {
 
   const add = (c: Omit<SessionClaim, "id" | "check" | "checkNote">) => {
     const r = checkSession(c, traineeId, najiz.records());
-    setDraft({ ...draft, sessions: [...draft.sessions, { ...c, id: uid(), check: r.check, checkNote: r.note }] });
+    const pl = placementFor(c.date, c.planItemId);
+    setDraft({ ...draft, sessions: [...draft.sessions, { ...c, id: uid(), check: r.check, checkNote: r.note, placementId: pl?.id }] });
   };
-  const patch = (id: string, p: Partial<SessionClaim>) => setDraft({ ...draft, sessions: draft.sessions.map((s) => s.id === id ? { ...s, ...p } : s) });
+  const patch = (id: string, p: Partial<SessionClaim>) => setDraft({ ...draft, sessions: draft.sessions.map((s) => {
+    if (s.id !== id) return s;
+    const next = { ...s, ...p };
+    return { ...next, placementId: placementFor(next.date, next.planItemId)?.id };
+  }) });
   const remove = (id: string) => setDraft({ ...draft, sessions: draft.sessions.filter((s) => s.id !== id) });
-  const defaultItem = (court: string) => (court.includes("التجارية") ? "i4" : court.includes("العمالية") ? "i5" : court.includes("الأحوال") ? "i6" : "i1");
+  const defaultItem = (court: string) => year === 2 && t.specialization ? "i11"
+    : court.includes("التجارية") ? "i4" : court.includes("العمالية") ? "i5" : court.includes("الأحوال") ? "i6" : court.includes("الجزائية") ? "i9" : court.includes("الإدارية") ? "i10" : "i1";
 
   const extract = async () => {
     setBusy(true);
@@ -233,6 +244,7 @@ function SessionsStep({ draft, setDraft, traineeId, month, plan }: StepProps & {
               </div>
             </div>
             <p className="mt-2 text-[14px] text-ink-2">{s.checkNote}</p>
+            {s.placementId && <p className="mt-1"><Chip tone="info">ضمن التدريب التكميلي لدى {OFFICES.find((o) => o.id === placements.find((p) => p.id === s.placementId)?.hostOfficeId)?.name}</Chip></p>}
             <label className="mt-3 block text-[14px]">
               <span className="font-semibold">يُحتسب في بند</span>
               <select className="field mt-1" value={s.planItemId} onChange={(e) => patch(s.id, { planItemId: e.target.value })}>
@@ -297,41 +309,56 @@ function SessionsStep({ draft, setDraft, traineeId, month, plan }: StepProps & {
   );
 }
 
-function StudyStep({ draft, setDraft, plan, office, tasks }: StepProps & { plan: (typeof PLANS)[number]; office: (typeof OFFICES)[number]; tasks: ReturnType<typeof useStore.getState>["tasks"] }) {
+function StudyStep({ draft, setDraft, plan, office, tasks, t, placements, reports, year }: StepProps & {
+  plan: (typeof PLANS)[number]; office: (typeof OFFICES)[number]; tasks: ReturnType<typeof useStore.getState>["tasks"];
+  t: Trainee; placements: Placement[]; reports: MonthlyReport[]; year: 1 | 2;
+}) {
   const recs = useMemo(() => recommendModules(planGaps(plan, office), MODULES), [plan, office]);
+  const studyItem = plan.items.find((i) => i.category === "study")!;
   const hoursFor = (moduleId: string) => draft.study.find((s) => s.moduleId === moduleId)?.hours ?? 0;
-  const setHours = (moduleId: string, planItemId: string, hours: number) => {
+  const setHours = (moduleId: string, hours: number) => {
     const rest = draft.study.filter((s) => s.moduleId !== moduleId);
-    setDraft({ ...draft, study: hours > 0 ? [...rest, { moduleId, planItemId, hours, note: "" }] : rest });
+    setDraft({ ...draft, study: hours > 0 ? [...rest, { moduleId, planItemId: studyItem.id, hours, note: "" }] : rest });
   };
   const confirmed = draft.sessions.filter((s) => s.check === "confirmed").length;
+  const inPlacement = draft.sessions.filter((s) => s.placementId).length;
+  // Show this month's draft in the coverage counts.
+  const withDraft = [...reports.filter((r) => r.id !== draft.id), draft];
 
   return (
     <section aria-labelledby="s3">
-      <h2 id="s3" className="flex flex-wrap items-center gap-x-3 text-[18px] font-bold">بنود لا يغطيها مكتبك <Explain term="يُحتسب في الخطة">حين لا يتعامل مكتبك مع نوع من القضايا في خطتك، تدرس مادة معتمدة بديلة. ساعاتها تُحتسب في البند نفسه بعد اعتماد المشرف.</Explain></h2>
-      <p className="text-ink-2">{office.name} لا يتعامل مع: {recs.map((r) => r.item.title).join("، ")}. سجّل ما درسته هذا الشهر من المواد المعتمدة.</p>
+      {year === 1 ? (
+        <>
+          <h2 id="s3" className="flex flex-wrap items-center gap-x-3 text-[18px] font-bold">التأسيس الشامل <Explain term="التدريب التكميلي">في السنة الأولى تحضر كل أنواع القضايا في الخطة عمليًا. ما لا يتعامل معه مكتبك تسند لك الهيئة حضوره لدى مكتب آخر في مدينتك لفترة محددة، وتُحتسب جلساته في البند نفسه.</Explain></h2>
+          <p className="text-ink-2">أين وصلت في كل نوع من القضايا، مع جلسات هذا التقرير.</p>
+          <div className="mt-4"><CoverageList t={t} plan={plan} office={office} placements={placements} tasks={tasks} reports={withDraft} /></div>
+        </>
+      ) : (
+        <>
+          <h2 id="s3" className="text-[18px] font-bold">السنة الثانية: {t.specialization ? AREA_LABEL[t.specialization] : "التخصص"}</h2>
+          <p className="text-ink-2">جلسات التخصص تُحتسب في بنود السنة الثانية.</p>
+        </>
+      )}
 
-      <div className="mt-4 flex flex-col gap-4">
-        {recs.map(({ item, modules }) => (
-          <div key={item.id}>
-            <p className="font-semibold">{item.title} <span className="text-[13px] font-normal text-ink-3">· المطلوب <span className="num">{item.requiredCount}</span> {item.unit}</span></p>
-            <ul className="mt-2 grid gap-2 md:grid-cols-2">
-              {modules.map((m) => (
-                <li key={m.id} className={`card p-4 ${hoursFor(m.id) ? "border-primary" : ""}`}>
-                  <p className="font-semibold">{m.title}</p>
-                  <p className="text-[13px] text-ink-2">{SOURCE_LABEL[m.provider]} · <span className="num">{m.hours}</span> ساعة</p>
-                  <p className="mt-2"><Chip tone="brick">يُحتسب في: {item.title}</Chip></p>
-                  <label className="mt-3 flex items-center gap-2 text-[14px]">
-                    <span className="font-semibold">ساعات هذا الشهر</span>
-                    <input type="number" inputMode="numeric" min={0} max={m.hours} className="field num w-24" dir="ltr" value={hoursFor(m.id) || ""}
-                      onChange={(e) => setHours(m.id, item.id, Math.max(0, Math.min(m.hours, Number(e.target.value) || 0)))} />
-                  </label>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
+      {recs.length > 0 && (
+        <details className="card mt-6 p-4">
+          <summary className="cursor-pointer font-semibold text-primary">مواد داعمة للأنواع التي تحضرها خارج مكتبك (اختياري)</summary>
+          <p className="mt-2 text-[14px] text-ink-2">تدعم الحضور العملي ولا تغني عنه. ساعاتها تُحتسب في: {studyItem.title}.</p>
+          <ul className="mt-3 grid gap-2 md:grid-cols-2">
+            {recs.flatMap(({ modules }) => modules).map((m) => (
+              <li key={m.id} className={`rounded-ui border p-3 ${hoursFor(m.id) ? "border-primary" : "border-line"}`}>
+                <p className="font-semibold">{m.title}</p>
+                <p className="text-[13px] text-ink-2">{SOURCE_LABEL[m.provider]} · <span className="num">{m.hours}</span> ساعة · {AREA_LABEL[m.caseType]}</p>
+                <label className="mt-2 flex items-center gap-2 text-[14px]">
+                  <span className="font-semibold">ساعات هذا الشهر</span>
+                  <input type="number" inputMode="numeric" min={0} max={m.hours} className="field num w-24" dir="ltr" value={hoursFor(m.id) || ""}
+                    onChange={(e) => setHours(m.id, Math.max(0, Math.min(m.hours, Number(e.target.value) || 0)))} />
+                </label>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
 
       <label className="mt-6 block">
         <span className="font-semibold">ملخص الشهر <span className="font-normal text-ink-3">(اختياري، سطران)</span></span>
@@ -342,10 +369,10 @@ function StudyStep({ draft, setDraft, plan, office, tasks }: StepProps & { plan:
         <p className="font-bold">قبل الإرسال</p>
         <ul className="mt-2 grid gap-1 text-[15px]">
           <li><span className="num">{draft.taskIds.length}</span> مهام منجزة: {draft.taskIds.map((id) => tasks.find((k) => k.id === id)?.title).filter(Boolean).join("، ") || "—"}</li>
-          <li><span className="num">{draft.sessions.length}</span> جلسات، منها <span className="num">{confirmed}</span> {SESSION_CHECK_LABEL.confirmed}</li>
-          <li><span className="num">{draft.study.reduce((a, s) => a + s.hours, 0)}</span> ساعة دراسة تُحتسب في الخطة</li>
+          <li><span className="num">{draft.sessions.length}</span> جلسات، منها <span className="num">{confirmed}</span> {SESSION_CHECK_LABEL.confirmed}{inPlacement > 0 && <> و<span className="num">{inPlacement}</span> ضمن التدريب التكميلي</>}</li>
+          <li><span className="num">{draft.study.reduce((a, s) => a + s.hours, 0)}</span> ساعة دراسة تُحتسب في: {studyItem.title}</li>
         </ul>
-        <p className="mt-2 text-[13px] text-ink-3">يصل التقرير إلى المشرف للاعتماد، وتطّلع الهيئة على نتيجة التحقق من الجلسات.</p>
+        <p className="mt-2 text-[13px] text-ink-3">يصل التقرير إلى المشرف للاعتماد، وتطّلع الهيئة على نتيجة التحقق من الجلسات والتغطية.</p>
       </div>
     </section>
   );

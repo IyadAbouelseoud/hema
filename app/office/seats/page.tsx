@@ -56,7 +56,7 @@ export default function SeatsAndPlans() {
               <input type="date" className="field num mt-1" dir="ltr" min={today} value={form.due} onChange={(e) => setForm({ ...form, due: e.target.value })} /></label>
             <div className="flex items-end"><button type="button" className="btn btn-primary w-full md:w-auto" disabled={!valid} onClick={assign}>أسند المهمة</button></div>
           </div>
-          <p className="mt-3 text-[13px] text-ink-3">البنود التي لا يغطيها مكتبك لا تظهر هنا: يُقترح على المتدرب مواد دراسية معتمدة تُحتسب فيها.</p>
+          <p className="mt-3 text-[13px] text-ink-3">أنواع القضايا التي لا يتعامل معها مكتبك لا تظهر هنا: تسند الهيئة حضورها لدى مكتب آخر، وتصلك جلساتها في تقرير المتدرب.</p>
         </div>
         <ul className="card mt-3 divide-y divide-line">
           {open.length === 0 && <li className="p-4 text-ink-2">لا مهام مفتوحة.</li>}
@@ -117,18 +117,25 @@ export default function SeatsAndPlans() {
         )}
       </Section>
 
-      <Section title="الخطة المعتمدة" hint={PLANS[0].basis}>
-        <ul className="card divide-y divide-line">
-          {PLANS[0].items.map((i) => {
-            const covered = !i.caseType || office.practiceAreas.includes(i.caseType);
-            return (
-              <li key={i.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
-                <span className="font-semibold">{i.title} <span className="text-[13px] font-normal text-ink-3">· <span className="num">{i.requiredCount}</span> {i.unit}</span></span>
-                <Chip tone={covered ? "ok" : "brick"}>{covered ? "يغطيه المكتب" : "يُغطّى بدراسة معتمدة"}</Chip>
-              </li>
-            );
-          })}
-        </ul>
+      <Section title="الخطة المعتمدة: سنتان" hint="السنة الأولى تأسيس شامل في كل أنواع القضايا، والسنة الثانية تخصص يختاره المتدرب.">
+        {([[undefined, "في السنتين"], [1, "السنة الأولى: التأسيس الشامل"], [2, "السنة الثانية: التخصص"]] as const).map(([y, label]) => (
+          <div key={label} className="mb-4">
+            <p className="eyebrow mb-2">{label}</p>
+            <ul className="card divide-y divide-line">
+              {PLANS[0].items.filter((i) => i.year === y).map((i) => {
+                const covered = !i.caseType || office.practiceAreas.includes(i.caseType);
+                return (
+                  <li key={i.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
+                    <span className="font-semibold">{i.title} <span className="text-[13px] font-normal text-ink-3">· <span className="num">{i.requiredCount}</span> {i.unit}</span></span>
+                    {i.specialization ? <Chip tone="primary">بحسب تخصص المتدرب</Chip>
+                      : <Chip tone={covered ? "ok" : "brick"}>{covered ? "يغطيه المكتب" : "تدريب تكميلي تسنده الهيئة"}</Chip>}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+        <p className="mt-1 text-[13px] text-ink-3">{PLANS[0].basis}</p>
         <p className="mt-2 text-[13px] text-ink-3">اعتمدتها {PLANS[0].approvedBy} في {PLANS[0].approvedAt && dateLabel(PLANS[0].approvedAt)}.</p>
       </Section>
     </div>

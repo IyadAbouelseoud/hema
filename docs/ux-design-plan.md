@@ -39,9 +39,9 @@ Design target: every screen answers three questions in under five seconds: **Whe
    |---|---|---|---|
    | الرئيسية | الرئيسية | نظرة عامة | زيارات اليوم |
    | الفرص | المتدربون | التقارير والتحقق | الزيارات السابقة |
-   | التقرير الشهري | البحث في السجل | التصعيد والتفتيش | |
-   | الرخصة | المقاعد والخطط | المطابقة | |
-   | ملفي | | | |
+   | التقرير الشهري | البحث في السجل | التأسيس الشامل | |
+   | الرخصة | المقاعد والخطط | التصعيد والتفتيش | |
+   | ملفي | | المطابقة | |
 
 4. **Every page starts with the same header:** title as a task or a place («تقرير نوفمبر»), one sentence on what it is for, and at most one primary button. Nested pages show a back link with the parent's name («→ التقرير الشهري»).
 5. **Home = next action.** Each portal home opens with one large "next step" card, then status, then everything else. No feature tour.
@@ -55,7 +55,7 @@ Design target: every screen answers three questions in under five seconds: **Whe
 
 | Principle | Where we use it |
 |---|---|
-| **Goal-gradient effect** (people speed up near a goal) | Brick bar on the trainee home and passport: "6 of 8 courses laid". |
+| **Goal-gradient effect** (people speed up near a goal) | Brick bar on the trainee home and passport: "6 of 9 courses laid". |
 | **Zeigarnik effect** (unfinished tasks stay in mind) | The next-step card names the one unfinished item, never a list of ten. |
 | **Hick's law** (more choices, slower decisions) | One primary action per screen; ≤ 5 nav items. |
 | **Chunking** (Miller) | The monthly report is 3 short steps: tasks → sessions → gaps & send. |

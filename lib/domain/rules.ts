@@ -2,7 +2,7 @@
 import type {
   InspectionOutcome, ReportStatus, SessionRole, TaskStatus,
   Contact, Justification, LearningModule, LicenceRequirement, MonthlyReport, Office, Plan, PlanItem,
-  PracticeArea, SessionCheck, SessionClaim, SourceKey, Task, Trainee, EscalationStage, Inspection,
+  PracticeArea, SessionCheck, SessionClaim, SourceKey, Task, Trainee, EscalationStage, Inspection, Placement,
 } from "./types";
 
 // ── Thresholds ──────────────────────────────────────────────────────────────
@@ -10,6 +10,9 @@ export const REPORT_DUE_DAY = 10;         // a month's report is due by the 10th
 export const REFERRAL_MONTHS = 3;         // team rule: 3 months with no report, contact or justification → referred
 export const RISK_INSPECT_AT = 60;        // risk score at which an office is suggested for a visit
 export const MIN_HOURS_WEEK = 30;         // Sept 2025 ministerial decision (Art. 32 minimum)
+export const YEAR_ONE_MONTHS = 12;        // proposed: year one covers every case type in the plan, practically
+export const SPECIALIZATION_PICK_MONTH = 9; // proposed: the trainee picks the year-two specialization from month 9
+export const UNCOVERED_POINTS = 10;       // risk points per year-one trainee with a case type that has no coverage
 
 // ── Labels (one wording everywhere) ─────────────────────────────────────────
 export const SOURCE_LABEL: Record<SourceKey, string> = {
@@ -119,31 +122,64 @@ export function checkSession(claim: Pick<SessionClaim, "najizRef" | "date" | "ro
   return { check: "confirmed", note: "سجل مطابق في ناجز." };
 }
 
+// ── Two-year curriculum ─────────────────────────────────────────────────────
+/** 1-based month of training at `now` (0 before the start). */
+export function trainingMonth(t: Trainee, now: Date): number {
+  if (!t.startDate) return 0;
+  const [y, m] = t.startDate.split("-").map(Number);
+  return (now.getUTCFullYear() - y) * 12 + (now.getUTCMonth() + 1 - m) + 1;
+}
+export const trainingYear = (t: Trainee, now: Date): 1 | 2 => (trainingMonth(t, now) <= YEAR_ONE_MONTHS ? 1 : 2);
+export const YEAR_LABEL: Record<1 | 2, string> = { 1: "السنة الأولى: التأسيس الشامل", 2: "السنة الثانية: التخصص" };
+
+export type CoverageBy = "office" | "placement" | "none";
+/** Year-one case types and who covers each one practically: the office itself, an authority placement, or nobody yet. */
+export function yearOneCoverage(t: Trainee, plan: Plan, office: Office, placements: Placement[]) {
+  return plan.items.filter((i) => i.year === 1 && i.caseType).map((item) => {
+    if (office.practiceAreas.includes(item.caseType!)) return { item, by: "office" as CoverageBy };
+    const placement = placements.find((p) => p.traineeId === t.id && p.planItemId === item.id);
+    return { item, by: (placement ? "placement" : "none") as CoverageBy, placement };
+  });
+}
+
+/** Offices in the same city that practise the case type and can host a placement. */
+export const hostOffices = (caseType: PracticeArea, city: string, offices: Office[], exclude?: string) =>
+  offices.filter((o) => o.id !== exclude && o.city === city && o.practiceAreas.includes(caseType));
+
 // ── Plan progress and gaps ──────────────────────────────────────────────────
 export function planProgress(plan: Plan, tasks: Task[], reports: MonthlyReport[]) {
   return plan.items.map((item) => {
     const fromTasks = tasks.filter((t) => t.planItemId === item.id && t.status !== "assigned").length;
     const fromSessions = reports.flatMap((r) => r.sessions).filter((s) => s.planItemId === item.id && s.check === "confirmed").length;
     const studyHours = reports.flatMap((r) => r.study).filter((s) => s.planItemId === item.id).reduce((a, s) => a + s.hours, 0);
-    const fromStudy = item.unit === "ساعة" ? studyHours : studyHours > 0 ? 1 : 0;
+    // Study counts only toward hour-based items: a case type is covered by practice, never by a course.
+    const fromStudy = item.unit === "ساعة" ? studyHours : 0;
     const done = Math.min(item.requiredCount, fromTasks + fromSessions + fromStudy);
     return { item, done, pct: Math.round((done / item.requiredCount) * 100), countedViaStudy: fromStudy > 0 };
   });
 }
 
-/** Plan items whose case type the office does not practise: the trainee needs study modules for them. */
+/** Year-one case types the office does not practise: covered by an authority placement, never by study alone. */
 export function planGaps(plan: Plan, office: Office): PlanItem[] {
-  return plan.items.filter((i) => i.caseType && !office.practiceAreas.includes(i.caseType));
+  return plan.items.filter((i) => i.year === 1 && i.caseType && !office.practiceAreas.includes(i.caseType));
 }
 
 export function recommendModules(gaps: PlanItem[], catalogue: LearningModule[]) {
   return gaps.map((item) => ({ item, modules: catalogue.filter((m) => m.caseType === item.caseType) }));
 }
 
+/** Year-one coverage summary for the licence passport: covered = has practice; complete = every case type reached its count. */
+export function coverageSummary(t: Trainee, plan: Plan, office: Office, placements: Placement[], tasks: Task[], reports: MonthlyReport[]) {
+  const cov = yearOneCoverage(t, plan, office, placements);
+  const prog = planProgress(plan, tasks, reports);
+  const complete = cov.every((c) => (prog.find((p) => p.item.id === c.item.id)?.done ?? 0) >= c.item.requiredCount);
+  return { covered: cov.filter((c) => c.by !== "none").length, total: cov.length, complete };
+}
+
 // ── Office risk score (recommendation only; a human inspection decides) ─────
 export function riskScore(ctx: {
   office: Office; trainees: Trainee[]; reports: MonthlyReport[]; justifications: Justification[]; contacts: Contact[];
-  inspections: Inspection[]; now: Date;
+  inspections: Inspection[]; now: Date; plans?: Plan[]; placements?: Placement[];
 }): { score: number; factors: { label: string; points: number }[] } {
   const mine = ctx.trainees.filter((t) => t.officeId === ctx.office.id);
   const factors: { label: string; points: number }[] = [];
@@ -155,6 +191,13 @@ export function riskScore(ctx: {
   const sessions = ctx.reports.filter((r) => mine.some((t) => t.id === r.traineeId)).flatMap((r) => r.sessions);
   const unverified = sessions.filter((s) => s.check && s.check !== "confirmed").length;
   if (sessions.length && unverified / sessions.length > 0.4) factors.push({ label: "أكثر من 40% من الجلسات غير مؤكدة", points: 15 });
+  if (ctx.plans && ctx.placements) {
+    const uncovered = mine.filter((t) => {
+      const plan = ctx.plans!.find((p) => p.id === t.planId);
+      return plan && trainingYear(t, ctx.now) === 1 && yearOneCoverage(t, plan, ctx.office, ctx.placements!).some((c) => c.by === "none");
+    }).length;
+    if (uncovered) factors.push({ label: `${uncovered === 1 ? "متدرب" : `${uncovered} متدربين`} في السنة الأولى دون تغطية كل أنواع القضايا`, points: UNCOVERED_POINTS * uncovered });
+  }
   const last = ctx.inspections.filter((i) => i.officeId === ctx.office.id && i.status === "done").sort((a, b) => b.date.localeCompare(a.date))[0];
   if (last?.outcome === "follow_up") factors.push({ label: "آخر زيارة تطلّبت متابعة", points: 20 });
   if (last?.outcome === "compliant") factors.push({ label: "آخر زيارة: ملتزم", points: -10 });
@@ -163,7 +206,10 @@ export function riskScore(ctx: {
 }
 
 // ── Licence passport ────────────────────────────────────────────────────────
-export function licencePassport(t: Trainee, ctx: { reports: MonthlyReport[]; now: Date; contractInQiwa: boolean; gosiActive: boolean; criminalRecordDone: boolean }): LicenceRequirement[] {
+export function licencePassport(t: Trainee, ctx: {
+  reports: MonthlyReport[]; now: Date; contractInQiwa: boolean; gosiActive: boolean; criminalRecordDone: boolean;
+  coverage?: { covered: number; total: number; complete: boolean };
+}): LicenceRequirement[] {
   const owed = dueMonths(t, ctx.now);
   const approved = ctx.reports.filter((r) => r.traineeId === t.id && r.status === "approved").length;
   const monthsTrained = owed.length;
@@ -175,6 +221,9 @@ export function licencePassport(t: Trainee, ctx: { reports: MonthlyReport[]; now
     req("gosi", "التسجيل في التأمينات الاجتماعية", "gosi", ctx.gosiActive ? "done" : "missing", ctx.gosiActive ? "اشتراك نشط" : "لا يوجد اشتراك"),
     req("plan", "خطة تدريب معتمدة من الهيئة", "sba", t.planId ? "done" : "missing", t.planId ? "معتمدة" : "بانتظار الخطة"),
     req("experience", "مدة الخبرة العملية (24 شهرًا)", "bunyan", monthsTrained >= 24 ? "done" : monthsTrained > 0 ? "in_progress" : "missing", `${monthsTrained} من 24 شهرًا`),
+    req("coverage", "التأسيس الشامل: كل أنواع القضايا في السنة الأولى", "sba",
+      ctx.coverage?.complete ? "done" : ctx.coverage && ctx.coverage.covered > 0 ? "in_progress" : "missing",
+      ctx.coverage ? `${ctx.coverage.covered} من ${ctx.coverage.total} أنواع مغطاة عمليًا` : "يبدأ مع أول شهر تدريب"),
     req("reports", "التقارير الشهرية المعتمدة", "bunyan", owed.length && approved >= owed.length ? "done" : approved > 0 ? "in_progress" : "missing",
       owed.length ? `${Math.min(approved, owed.length)} من ${owed.length} تقريرًا` : "تبدأ مع أول شهر تدريب"),
     req("theoretical", "الحد الأدنى من التدريب النظري", t.theoretical.track === "jtc" ? "jtc" : "sba",

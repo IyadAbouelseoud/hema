@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
-import { AlertCircle, ArrowLeft, Mail } from "lucide-react";
+import { ArrowLeft, Mail } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { appNow, useAccount } from "@/lib/session";
 import { OFFICES, PLANS, SUPERVISORS } from "@/lib/data/seed";
-import { REPORT_DUE_DAY, REPORT_STATUS_LABEL, TASK_STATUS_LABEL, addMonths, dateLabel, licencePassport, monthKey, monthLabel, planGaps, planProgress, AREA_LABEL } from "@/lib/domain/rules";
-import { passportContext } from "@/lib/integrations";
+import { REPORT_DUE_DAY, REPORT_STATUS_LABEL, SPECIALIZATION_PICK_MONTH, TASK_STATUS_LABEL, YEAR_LABEL, YEAR_ONE_MONTHS, addMonths, dateLabel, monthKey, monthLabel, planProgress, trainingMonth, trainingYear, AREA_LABEL } from "@/lib/domain/rules";
+import { passportFor } from "@/lib/passport";
+import { CoverageList } from "@/components/coverage";
 import type { Trainee } from "@/lib/domain/types";
 import { BrickBar, Chip, REPORT_TONE, Section, SourceTag, Explain } from "@/components/ui";
 import { isReady } from "@/components/shell/nav";
@@ -19,7 +20,7 @@ export default function TraineeHome() {
 }
 
 function TrainingHome({ t }: { t: Trainee }) {
-  const { reports, tasks } = useStore();
+  const { reports, tasks, placements } = useStore();
   const now = appNow();
   const office = OFFICES.find((o) => o.id === t.officeId);
   const supervisor = SUPERVISORS.find((s) => s.id === t.supervisorId);
@@ -29,10 +30,11 @@ function TrainingHome({ t }: { t: Trainee }) {
   const openMonth = addMonths(monthKey(now), -1);
   const openReport = mine.find((r) => r.month === openMonth);
   const daysLeft = Math.max(0, REPORT_DUE_DAY - now.getUTCDate());
-  const passport = licencePassport(t, { reports: mine, now, ...passportContext(t) });
+  const passport = passportFor(t, { reports, tasks, placements }, now);
+  const month = trainingMonth(t, now);
+  const year = trainingYear(t, now);
   const done = passport.filter((p) => p.status === "done").length;
   const progress = plan ? planProgress(plan, tasks.filter((k) => k.traineeId === t.id), mine) : [];
-  const gaps = plan && office ? planGaps(plan, office) : [];
   const monthTasks = tasks.filter((k) => k.traineeId === t.id && (k.month === openMonth || k.status === "assigned"));
 
   const reportSent = openReport && (openReport.status === "submitted" || openReport.status === "approved");
@@ -40,7 +42,7 @@ function TrainingHome({ t }: { t: Trainee }) {
 
   return (
     <div>
-      <p className="text-ink-2">مرحبًا {t.name.split(" ")[0]}</p>
+      <p className="flex flex-wrap items-center gap-2 text-ink-2">مرحبًا {t.name.split(" ")[0]} <Chip tone="primary">{YEAR_LABEL[year]} · الشهر <span className="num">{month}</span></Chip></p>
       <h1 className="text-[24px] font-bold sm:text-[28px]">خطوتك التالية</h1>
 
       <div className="card mt-4 overflow-hidden">
@@ -108,20 +110,31 @@ function TrainingHome({ t }: { t: Trainee }) {
         </ul>
       </Section>
 
-      {gaps.length > 0 && (
-        <Section title="بنود لا يغطيها مكتبك" hint="ادرس المادة المعتمدة، وتُحتسب في خطتك بعد مراجعة المشرف.">
-          <div className="card flex items-start gap-3 border-warn/30 bg-warn-wash p-4">
-            <AlertCircle size={20} className="mt-0.5 shrink-0 text-warn" aria-hidden="true" />
-            <p>مكتب {office?.name} لا يتعامل مع: {gaps.map((g) => g.caseType && AREA_LABEL[g.caseType]).join("، ")}. ستظهر لك المواد المقترحة في التقرير الشهري.</p>
+      {year === 1 && plan && office && (
+        <section id="coverage" className="mt-8 scroll-mt-24">
+          <div className="mb-3">
+            <h2 className="text-[18px] font-bold">التأسيس الشامل: كل أنواع القضايا عمليًا</h2>
+            <p className="text-[14px] text-ink-2">تشترط الهيئة في السنة الأولى أن تحضر كل أنواع القضايا في الخطة. ما لا يتعامل معه مكتبك تحضره بتدريب تكميلي لدى مكتب آخر تسنده الهيئة.</p>
           </div>
-        </Section>
+          <CoverageList t={t} plan={plan} office={office} placements={placements} tasks={tasks} reports={reports} />
+          <p className="mt-2 text-[13px] text-ink-3">المصدر: بُنيان (الخطة والتكليف) وناجز (الجلسات).</p>
+        </section>
       )}
 
-      <Section title="تقدّم الخطة">
+      <Section title={year === 1 ? "تخصص السنة الثانية" : `تخصصك: ${t.specialization ? AREA_LABEL[t.specialization] : "لم يُختر"}`}
+        hint={year === 1 ? `تبدأ السنة الثانية بعد الشهر ${YEAR_ONE_MONTHS}. تتعمق فيها في نوع واحد من القضايا.` : "بنود السنة الثانية تُحتسب في تخصصك."}>
+        <div className="card flex flex-wrap items-center justify-between gap-4 p-5">
+          <p>{t.specialization ? <>اخترت <b>{AREA_LABEL[t.specialization]}</b>. {year === 1 ? "يبدأ مسارك المتخصص مع السنة الثانية." : "قضاياك ومرافعاتك ومذكراتك هذه السنة في هذا المجال."}</>
+            : month >= SPECIALIZATION_PICK_MONTH ? "حان وقت اختيار تخصص سنتك الثانية بعد أن رأيت كل أنواع القضايا." : `يُتاح الاختيار من الشهر ${SPECIALIZATION_PICK_MONTH}.`}</p>
+          {!t.specialization && month >= SPECIALIZATION_PICK_MONTH && isReady("/trainee/profile") && <Link href="/trainee/profile#specialization" className="btn btn-secondary">اختر التخصص</Link>}
+        </div>
+      </Section>
+
+      <Section title="تقدّم الخطة" hint={`${YEAR_LABEL[year]} · الشهر ${month} من 24`}>
         <ul className="card divide-y divide-line">
-          {progress.map(({ item, done: d, pct }) => (
+          {progress.filter(({ item }) => !item.year || item.year === year).map(({ item, done: d, pct }) => (
             <li key={item.id} className="grid grid-cols-[1fr_auto] items-center gap-3 p-4">
-              <span className="font-semibold">{item.title}</span>
+              <span className="font-semibold">{item.title}{item.specialization && t.specialization ? ` (${AREA_LABEL[t.specialization]})` : ""}</span>
               <span className="num text-[14px] text-ink-2">{d} / {item.requiredCount} {item.unit}</span>
               <span className="col-span-2 h-1.5 overflow-hidden rounded-full bg-line-soft"><span className="block h-full bg-primary" style={{ width: `${pct}%` }} /></span>
             </li>
@@ -134,12 +147,12 @@ function TrainingHome({ t }: { t: Trainee }) {
 }
 
 function GraduateHome({ t }: { t: Trainee }) {
-  const { reports, seats, matchRounds, invitations, setInvitationStatus } = useStore();
+  const { reports, tasks, placements, seats, matchRounds, invitations, setInvitationStatus } = useStore();
   const round = matchRounds[0];
   const ranks = round?.traineeRanks[t.id] ?? [];
   const result = round?.status === "matched" ? round.result?.[t.id] : undefined;
   const mine = invitations.filter((i) => i.traineeId === t.id);
-  const passport = licencePassport(t, { reports: reports.filter((r) => r.traineeId === t.id), now: appNow(), ...passportContext(t) });
+  const passport = passportFor(t, { reports, tasks, placements }, appNow());
   const done = passport.filter((p) => p.status === "done").length;
   const matchedOffice = result ? OFFICES.find((o) => o.id === seats.find((s) => s.id === result)?.officeId) : undefined;
 

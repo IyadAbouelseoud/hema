@@ -3,9 +3,10 @@ import { useState } from "react";
 import { Check } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { appNow, useAccount } from "@/lib/session";
-import { MODULES, PLANS, SUPERVISORS } from "@/lib/data/seed";
+import { MODULES, OFFICES, PLANS, SUPERVISORS } from "@/lib/data/seed";
+import { CoverageList } from "@/components/coverage";
 import {
-  ESCALATION_LABEL, REPORT_STATUS_LABEL, SESSION_CHECK_LABEL, SESSION_ROLE_LABEL, dateLabel, escalation, monthLabel, planProgress,
+  AREA_LABEL, ESCALATION_LABEL, YEAR_LABEL, trainingMonth, trainingYear, REPORT_STATUS_LABEL, SESSION_CHECK_LABEL, SESSION_ROLE_LABEL, dateLabel, escalation, monthLabel, planProgress,
 } from "@/lib/domain/rules";
 import type { MonthlyReport } from "@/lib/domain/types";
 import { CHECK_TONE, Chip, EmptyState, Explain, PageHeader, REPORT_TONE, STAGE_TONE, Section } from "@/components/ui";
@@ -21,7 +22,7 @@ export default function OfficeTrainees() {
 
   return (
     <div>
-      <PageHeader title="المتدربون" purpose="راجع التقارير الشهرية واعتمدها أو أعدها بملاحظة، وتابع تقدّم كل متدرب في خطته." />
+      <PageHeader title="المتدربون" purpose="راجع التقارير الشهرية واعتمدها أو أعدها بملاحظة، وتابع تغطية متدربي السنة الأولى لكل أنواع القضايا." />
 
       {done && (
         <p role="status" className="card mb-5 flex items-center gap-2 bg-ok-wash p-4 font-semibold text-ok">
@@ -50,6 +51,7 @@ export default function OfficeTrainees() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="font-bold">{t.name}</p>
+                    <p className="mt-1"><Chip tone="primary">{YEAR_LABEL[trainingYear(t, now)]} · الشهر <span className="num">{trainingMonth(t, now)}</span></Chip>{t.specialization && <span className="ms-2 text-[13px] text-ink-2">التخصص: {AREA_LABEL[t.specialization]}</span>}</p>
                     <p className="text-[13px] text-ink-3">منذ {t.startDate && dateLabel(t.startDate)} · آخر تقرير: {last ? `${monthLabel(last.month)} (${REPORT_STATUS_LABEL[last.status]})` : "لا يوجد"}</p>
                   </div>
                   <Chip tone={STAGE_TONE[e.stage]}>{ESCALATION_LABEL[e.stage]}</Chip>
@@ -59,6 +61,12 @@ export default function OfficeTrainees() {
                   <span className="num text-[13px] text-ink-2">{pct}% من الخطة</span>
                 </div>
                 {e.missing.length > 0 && <p className="mt-2 text-[13px] text-warn">تقارير لم تصل: {e.missing.map(monthLabel).join("، ")}</p>}
+                {plan && trainingYear(t, now) === 1 && (
+                  <div className="mt-3 border-t border-line pt-3">
+                    <p className="eyebrow mb-2">التأسيس الشامل</p>
+                    <CoverageList compact t={t} plan={plan} office={OFFICES.find((o) => o.id === t.officeId)!} placements={data.placements} tasks={data.tasks} reports={data.reports} />
+                  </div>
+                )}
               </li>
             );
           })}
@@ -70,7 +78,7 @@ export default function OfficeTrainees() {
 
 function ReviewCard({ report, onDone }: { report: MonthlyReport; onDone: (approved: boolean) => void }) {
   const account = useAccount()!;
-  const { trainees, tasks, setReportStatus, log } = useStore();
+  const { trainees, tasks, placements, setReportStatus, log } = useStore();
   const t = trainees.find((x) => x.id === report.traineeId)!;
   const plan = PLANS.find((p) => p.id === t.planId)!;
   const item = (id: string) => plan.items.find((i) => i.id === id)?.title;
@@ -122,6 +130,7 @@ function ReviewCard({ report, onDone }: { report: MonthlyReport; onDone: (approv
                   {s.check && <Chip tone={CHECK_TONE[s.check]}>{SESSION_CHECK_LABEL[s.check]}</Chip>}
                 </div>
                 <p className="text-[13px] text-ink-2">{s.court} · {dateLabel(s.date)} · {SESSION_ROLE_LABEL[s.role]} · يُحتسب في: {item(s.planItemId)}</p>
+                {s.placementId && <p className="mt-1"><Chip tone="info">ضمن التدريب التكميلي لدى {OFFICES.find((o) => o.id === placements.find((p) => p.id === s.placementId)?.hostOfficeId)?.name}</Chip></p>}
                 {s.clarification && <p className="mt-1 text-[14px]"><span className="text-ink-3">توضيح المتدرب: </span>{s.clarification}</p>}
               </li>
             ))}

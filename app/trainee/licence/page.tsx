@@ -4,8 +4,7 @@ import { useState } from "react";
 import { Check, CircleDashed, Clock } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { appNow, useAccount } from "@/lib/session";
-import { passportContext } from "@/lib/integrations";
-import { licencePassport } from "@/lib/domain/rules";
+import { passportFor } from "@/lib/passport";
 import type { RequirementStatus } from "@/lib/domain/types";
 import { BrickBar, Chip, Explain, PageHeader, SourceTag, type Tone } from "@/components/ui";
 
@@ -15,14 +14,15 @@ const ICON = { done: Check, in_progress: Clock, missing: CircleDashed };
 
 const ACTION: Record<string, { href: string; label: string } | undefined> = {
   reports: { href: "/trainee/report", label: "التقرير الشهري" },
+  coverage: { href: "/trainee#coverage", label: "التغطية" },
   theoretical: { href: "/trainee/profile#readiness", label: "التدريب النظري" },
 };
 
 export default function LicencePage() {
   const account = useAccount()!;
-  const { trainees, reports } = useStore();
+  const { trainees, reports, tasks, placements } = useStore();
   const t = trainees.find((x) => x.id === account.refId)!;
-  const rows = licencePassport(t, { reports: reports.filter((r) => r.traineeId === t.id), now: appNow(), ...passportContext(t) });
+  const rows = passportFor(t, { reports, tasks, placements }, appNow());
   const done = rows.filter((r) => r.status === "done").length;
   const complete = done === rows.length;
   const remaining = rows.filter((r) => r.status !== "done");
@@ -35,7 +35,7 @@ export default function LicencePage() {
       <div className="card p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <p className="num text-[32px] font-bold">{done} <span className="text-[16px] font-semibold text-ink-2">من {rows.length} متطلبات مكتملة</span></p>
-          <Explain term="جواز الرخصة">قائمة واحدة تجمع متطلبات الرخصة من ناجز ووزارة العدل والهيئة ومركز التدريب العدلي وقوى والتأمينات. تتحدث الحالة تلقائيًا من مصدرها.</Explain>
+          <Explain term="جواز الرخصة">قائمة واحدة تجمع متطلبات الرخصة، ومنها التأسيس الشامل في السنة الأولى، من ناجز ووزارة العدل والهيئة ومركز التدريب العدلي وقوى والتأمينات. تتحدث الحالة تلقائيًا من مصدرها.</Explain>
         </div>
         <div className="mt-4"><BrickBar done={done} total={rows.length} courses={2} label={`${done} من ${rows.length} متطلبات مكتملة`} /></div>
       </div>

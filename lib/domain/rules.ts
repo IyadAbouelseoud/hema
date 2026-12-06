@@ -1,6 +1,6 @@
 // Pure rules. No React, no window, no Date.now(): pass `now`. Thresholds live ONLY here.
 import type {
-  InspectionOutcome, ReportStatus, SessionRole, TaskStatus,
+  InspectionOutcome, ReportStatus, SessionRole, TaskStatus, LicenceStep, Seat, Supervisor, ExperienceEntry,
   Contact, Justification, LearningModule, LicenceRequirement, MonthlyReport, Office, Plan, PlanItem,
   PracticeArea, SessionCheck, SessionClaim, SourceKey, Task, Trainee, EscalationStage, Inspection, Placement,
 } from "./types";
@@ -40,7 +40,7 @@ export const REPORT_STATUS_LABEL: Record<ReportStatus, string> = {
   draft: "مسودة", submitted: "بانتظار اعتماد المشرف", approved: "معتمد", returned: "أُعيد بملاحظة",
 };
 
-export const TASK_STATUS_LABEL: Record<TaskStatus, string> = { assigned: "مسندة", done: "منجزة", approved: "معتمدة" };
+export const TASK_STATUS_LABEL: Record<TaskStatus, string> = { assigned: "مسندة", in_progress: "قيد العمل", done: "بانتظار الاعتماد", approved: "معتمدة" };
 
 export const SESSION_ROLE_LABEL: Record<SessionRole, string> = { listener: "مستمع", assisting: "مساعد", pleading: "مترافع" };
 
@@ -165,7 +165,8 @@ export const hostName = (p: Placement, offices: Office[]) =>
 // ── Plan progress and gaps ──────────────────────────────────────────────────
 export function planProgress(plan: Plan, tasks: Task[], reports: MonthlyReport[]) {
   return plan.items.map((item) => {
-    const fromTasks = tasks.filter((t) => t.planItemId === item.id && t.status !== "assigned").length;
+    // A task counts once the trainee hands it in (done) or the supervisor approves it.
+    const fromTasks = tasks.filter((t) => t.planItemId === item.id && (t.status === "done" || t.status === "approved")).length;
     const fromSessions = reports.flatMap((r) => r.sessions).filter((s) => s.planItemId === item.id && s.check === "confirmed").length;
     const studyHours = reports.flatMap((r) => r.study).filter((s) => s.planItemId === item.id).reduce((a, s) => a + s.hours, 0);
     // Study counts only toward hour-based items: a case type is covered by practice, never by a course.
@@ -245,7 +246,7 @@ export function licencePassport(t: Trainee, ctx: {
     req("theoretical", "الحد الأدنى من التدريب النظري", t.theoretical.track === "jtc" ? "jtc" : "sba",
       t.theoretical.progressPct >= 100 ? "done" : t.theoretical.progressPct > 0 ? "in_progress" : "missing",
       t.theoretical.track === "none" ? "اختر الاعتماد المهني أو برنامج تطوير المحامين" : `${t.theoretical.progressPct}% مكتمل`),
-    req("criminal_record", "شهادة خلو السوابق", "moj", ctx.criminalRecordDone ? "done" : "missing", ctx.criminalRecordDone ? "صادرة" : "تُطلب عند التقديم"),
+    req("criminal_record", "شهادة خلو السوابق", "moj", ctx.criminalRecordDone ? "done" : "missing", ctx.criminalRecordDone ? "صادرة من وزارة العدل" : "تُطلب من وزارة العدل قبل التقديم"),
   ];
 }
 
@@ -258,3 +259,69 @@ export function onTimeShare(officeId: string, trainees: Trainee[], reports: Mont
   const onTime = sent.filter((r) => r.submittedAt!.slice(0, 7) === addMonths(r.month, 1) && Number(r.submittedAt!.slice(8, 10)) <= REPORT_DUE_DAY).length;
   return Math.round((onTime / sent.length) * 100);
 }
+
+
+// ── Task deadlines (added 7 Dec) ────────────────────────────────────────────
+export const DUE_SOON_HOURS = 48;         // a task due within 48 hours is flagged «قريب»
+/** Deadline as an absolute time. Times are Riyadh (UTC+3). */
+export const taskDeadline = (t: Pick<Task, "due" | "dueTime">) => new Date(`${t.due}T${t.dueTime ?? "23:59"}:00+03:00`);
+export type DeadlineState = "overdue" | "soon" | "later" | "closed";
+export function deadline(t: Pick<Task, "due" | "dueTime" | "status">, now: Date): { state: DeadlineState; ms: number; label: string } {
+  const ms = taskDeadline(t).getTime() - now.getTime();
+  if (t.status === "done" || t.status === "approved") return { state: "closed", ms, label: t.status === "approved" ? "معتمدة" : "سُلّمت" };
+  const abs = Math.abs(ms);
+  const days = Math.floor(abs / 864e5);
+  const hours = Math.floor((abs % 864e5) / 36e5);
+  const span = days ? `${days} ${days === 1 ? "يوم" : days === 2 ? "يومان" : days <= 10 ? "أيام" : "يومًا"}${hours ? ` و${hours} س` : ""}` : `${Math.max(1, hours)} س`;
+  if (ms < 0) return { state: "overdue", ms, label: `متأخرة ${span}` };
+  return { state: ms <= DUE_SOON_HOURS * 36e5 ? "soon" : "later", ms, label: `متبقٍ ${span}` };
+}
+/** «الإثنين 8 ديسمبر · 09:00» */
+const AR_DAYS = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+export const dayName = (iso: string) => AR_DAYS[new Date(`${iso.slice(0, 10)}T12:00:00Z`).getUTCDay()];
+
+// ── Licence workflow (added 7 Dec) ──────────────────────────────────────────
+export const LICENCE_FEE = 500;           // SAR, five-year licence, paid through SADAD after the ministry's approval (to confirm with the authority)
+export const LICENCE_YEARS = 5;
+export const LICENCE_STEPS: { key: LicenceStep; title: string; who: string }[] = [
+  { key: "ready", title: "اكتمال المتطلبات", who: "مِراس" },
+  { key: "supervisor", title: "إقرار المشرف بإتمام التدريب", who: "المكتب" },
+  { key: "authority", title: "شهادة إتمام التدريب", who: "الهيئة" },
+  { key: "moj_review", title: "طلب الترخيص في ناجز", who: "وزارة العدل" },
+  { key: "payment", title: "سداد رسوم الرخصة", who: "سداد" },
+  { key: "issued", title: "إصدار الرخصة", who: "وزارة العدل" },
+];
+export const licenceStepIndex = (k: LicenceStep) => LICENCE_STEPS.findIndex((s) => s.key === k);
+
+// ── Readiness and the trainee record (added 7 Dec) ──────────────────────────
+export const EXPERIENCE_LABEL: Record<ExperienceEntry["kind"], string> = {
+  internship: "تدريب صيفي", volunteer: "تطوع", moot: "محكمة صورية", research: "بحث", work: "عمل",
+};
+/** What makes a registry profile useful to an office. Each item is a fact the trainee controls. */
+export function profileChecks(t: Trainee) {
+  return [
+    { key: "headline", label: "نبذة قصيرة", done: !!t.headline?.trim() },
+    { key: "interests", label: "مجال واحد على الأقل", done: t.interests.length > 0 },
+    { key: "skills", label: "ثلاث مهارات", done: t.skills.length >= 3 },
+    { key: "experience", label: "خبرة أو نشاط واحد", done: (t.experience?.length ?? 0) > 0 },
+    { key: "track", label: "مسار التدريب النظري", done: t.theoretical.track !== "none" },
+  ];
+}
+
+/** How well a seat fits a graduate: a sort hint shown with its reasons, never a filter or a score the office sees. */
+export function seatFit(seat: Seat, t: Trainee) {
+  const reasons: string[] = [];
+  const areas = seat.practiceAreas.filter((a) => t.interests.includes(a));
+  if (seat.city === t.city) reasons.push("في مدينتك");
+  if (areas.length) reasons.push(`${areas.map((a) => AREA_LABEL[a]).join(" و")} من اهتماماتك`);
+  const skills = (seat.preferredSkills ?? []).filter((k) => t.skills.includes(k));
+  if (skills.length) reasons.push(`مهارة مطلوبة لديك: ${skills.join("، ")}`);
+  if (seat.hoursPerWeek >= MIN_HOURS_WEEK) reasons.push(`${seat.hoursPerWeek} ساعة أسبوعيًا`);
+  const level = (seat.city === t.city ? 1 : 0) + (areas.length ? 1 : 0) + (skills.length ? 1 : 0);
+  return { level: level as 0 | 1 | 2 | 3, reasons };
+}
+
+// ── Capacity map (added 7 Dec) ──────────────────────────────────────────────
+/** Free supervisor places: each supervisor's cap minus the trainees they supervise now. */
+export const freeSlots = (sups: Supervisor[], trainees: Trainee[]) =>
+  sups.reduce((a, s) => a + Math.max(0, s.traineeCap - trainees.filter((t) => t.supervisorId === s.id && t.stage !== "graduate" && t.stage !== "licensed").length), 0);

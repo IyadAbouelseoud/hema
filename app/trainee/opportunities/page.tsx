@@ -1,13 +1,13 @@
 "use client";
 import { useState } from "react";
-import { ArrowDown, ArrowUp, Bookmark, BookmarkCheck, Clock, Lock, Plus, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Bookmark, BookmarkCheck, Clock, Lock, Plus, Sparkle, X } from "lucide-react";
 import { differenceInCalendarDays } from "date-fns";
 import { useStore } from "@/lib/store";
 import { useAccount } from "@/lib/session";
 import { OFFICES, PLANS, SUPERVISORS } from "@/lib/data/seed";
-import { AREA_LABEL, dateLabel, onTimeShare } from "@/lib/domain/rules";
+import { AREA_LABEL, dateLabel, onTimeShare, seatFit } from "@/lib/domain/rules";
 import type { Seat } from "@/lib/domain/types";
-import { Chip, EmptyState, Explain, PageHeader, Section } from "@/components/ui";
+import { Avatar, Chip, EmptyState, Explain, PageHeader, Section } from "@/components/ui";
 
 export default function OpportunitiesPage() {
   const account = useAccount()!;
@@ -17,8 +17,10 @@ export default function OpportunitiesPage() {
   const ranks = round?.traineeRanks[t.id] ?? [];
   const saved = savedSeats[t.id] ?? [];
   const [city, setCity] = useState<string>("all");
-  const cities = [...new Set(seats.map((s) => s.city))];
-  const shown = seats.filter((s) => city === "all" || s.city === city || (city === "saved" && saved.includes(s.id)));
+  const cities = [...new Set(seats.filter((s) => s.state !== "draft").map((s) => s.city))];
+  const live = seats.filter((s) => s.state !== "draft");
+  const shown = live.filter((s) => city === "all" || s.city === city || (city === "saved" && saved.includes(s.id)))
+    .map((s) => ({ s, fit: seatFit(s, t) })).sort((a, b) => b.fit.level - a.fit.level);
   const savedUnranked = saved.filter((id) => !ranks.includes(id) && seats.some((s) => s.id === id));
   const daysLeft = round ? differenceInCalendarDays(new Date(round.closesAt), new Date()) : 0;
   const canRank = t.stage === "graduate" && round?.status === "ranking";
@@ -104,7 +106,7 @@ export default function OpportunitiesPage() {
       <div className="flex flex-wrap gap-2" role="group" aria-label="تصفية المقاعد">
         {["all", ...(saved.length ? ["saved"] : []), ...cities].map((c) => (
           <button key={c} type="button" aria-pressed={city === c} onClick={() => setCity(c)}
-            className={`min-h-9 rounded-ui border px-3 text-[13.5px] font-semibold ${city === c ? "border-primary bg-primary-wash text-primary" : "border-line bg-surface text-ink-2"}`}>
+            className="pick">
             {c === "all" ? "كل المدن" : c === "saved" ? <>المحفوظة (<span className="num" dir="ltr">{saved.length}</span>)</> : c}
           </button>
         ))}
@@ -113,7 +115,7 @@ export default function OpportunitiesPage() {
       <Section title={`${shown.length} مقاعد منشورة`} hint="شروط كل مقعد منشورة كما اعتمدها المكتب، ومصدر الحقائق ظاهر.">
         {shown.length === 0 ? <EmptyState title="لا مقاعد في هذه المدينة الآن" body="تُنشر المقاعد قبل كل دورة مطابقة. فعّل ظهور ملفك في السجل لتصلك دعوات المكاتب." /> : (
           <ul className="grid gap-3 md:grid-cols-2">
-            {shown.map((s) => <SeatCard key={s.id} seat={s} saved={saved.includes(s.id)} ranked={ranks.includes(s.id)} canRank={canRank}
+            {shown.map(({ s, fit }) => <SeatCard key={s.id} seat={s} fit={fit} saved={saved.includes(s.id)} ranked={ranks.includes(s.id)} canRank={canRank}
               onSave={() => toggleSavedSeat(t.id, s.id)} onRank={() => toggleRank(s.id)} share={onTimeShare(s.officeId, trainees, reports)} />)}
           </ul>
         )}
@@ -122,20 +124,24 @@ export default function OpportunitiesPage() {
   );
 }
 
-function SeatCard({ seat, saved, ranked, canRank, onSave, onRank, share }: { seat: Seat; saved: boolean; ranked: boolean; canRank: boolean; onSave: () => void; onRank: () => void; share: number | null }) {
+function SeatCard({ seat, fit, saved, ranked, canRank, onSave, onRank, share }: { seat: Seat; fit: ReturnType<typeof seatFit>; saved: boolean; ranked: boolean; canRank: boolean; onSave: () => void; onRank: () => void; share: number | null }) {
   const office = OFFICES.find((o) => o.id === seat.officeId)!;
   const sup = SUPERVISORS.find((s) => s.id === seat.supervisorId)!;
   const plan = PLANS.find((p) => p.id === seat.planId)!;
   return (
-    <li className="card flex flex-col p-4">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-[17px] font-bold">{office.name}</p>
-          <p className="text-[14px] text-ink-2">{seat.city} · {seat.practiceAreas.map((a) => AREA_LABEL[a]).join(" و")}</p>
+    <li className={`card flex flex-col overflow-hidden ${ranked ? "ring-2 ring-primary/40" : ""}`}>
+      {fit.level >= 2 && <p className="flex items-center gap-1.5 bg-primary-wash px-4 py-1.5 text-[12.5px] font-semibold text-primary"><Sparkle size={13} aria-hidden="true" /> يناسبك: {fit.reasons.slice(0, 2).join(" · ")}</p>}
+      <div className="flex flex-col p-4 pb-0">
+      <div className="flex items-start gap-3">
+        <Avatar name={office.name.replace("مكتب ", "").replace("شركة ", "")} size={40} />
+        <div className="min-w-0 flex-1">
+          <p className="text-[16px] font-bold leading-snug">{seat.title ?? office.name}</p>
+          <p className="text-[13.5px] text-ink-2">{seat.title ? `${office.name} · ` : ""}{seat.city} · {seat.practiceAreas.map((a) => AREA_LABEL[a]).join(" و")}</p>
         </div>
-        {office.badge && <Chip tone="primary">جهة تدريب معتمدة</Chip>}
+        {office.badge && <Chip tone="ok">معتمد</Chip>}
       </div>
-      <dl className="mt-4 grid grid-cols-3 gap-2 rounded-ui bg-bg p-3 text-[14px]">
+      {seat.description && <p className="mt-3 text-[13.5px] text-ink-2">{seat.description}</p>}
+      <dl className="mt-4 grid grid-cols-3 gap-px overflow-hidden rounded-ui bg-line text-[14px] [&>div]:bg-sand [&>div]:p-3">
         <div><dt className="text-ink-3">المكافأة الشهرية</dt><dd className="num font-bold">{seat.stipend ? `${seat.stipend.toLocaleString("en")} ر.س` : "بدون مكافأة"}</dd></div>
         <div><dt className="text-ink-3">الساعات أسبوعيًا</dt><dd className="num font-bold">{seat.hoursPerWeek}</dd></div>
         <div><dt className="text-ink-3">المقاعد</dt><dd className="num font-bold">{seat.openings}</dd></div>
@@ -151,12 +157,15 @@ function SeatCard({ seat, saved, ranked, canRank, onSave, onRank, share }: { sea
         })()}
         <li><span className="text-ink-3">تخصص السنة الثانية لديه: </span>{office.practiceAreas.filter((a) => a !== "general").map((a) => AREA_LABEL[a]).join("، ")}</li>
         <li><span className="text-ink-3">المتطلبات: </span>{seat.requirements.join("، ")}</li>
+        {!!seat.preferredSkills?.length && <li><span className="text-ink-3">مهارات مفضّلة: </span>{seat.preferredSkills.join("، ")}</li>}
         {share !== null && <li><span className="text-ink-3">التزام المكتب: </span><span className="num">{share}%</span> من تقارير متدربيه أُرسلت في موعدها <span className="text-[13px] text-ink-3">(المصدر: مِراس)</span></li>}
       </ul>
       <p className="mt-2 text-[13px] text-ink-3">نُشرت الشروط في {dateLabel(seat.publishedAt)} · لا تتغير بعد المطابقة</p>
-      <div className="mt-auto flex flex-wrap gap-2 pt-4">
+      {!!seat.revisions?.length && <p className="mt-1 rounded-ui bg-warn-wash px-2.5 py-1.5 text-[12.5px] text-warn">عُدّلت الشروط {dateLabel(seat.revisions.at(-1)!.at)}: {seat.revisions.at(-1)!.change}</p>}
+      </div>
+      <div className="mt-auto flex flex-wrap gap-2 p-4">
         {canRank && (
-          <button type="button" className={`btn ${ranked ? "btn-secondary" : "btn-secondary border-primary text-primary"}`} aria-pressed={ranked} onClick={onRank}>
+          <button type="button" className={`btn ${ranked ? "btn-secondary" : "btn-primary"}`} aria-pressed={ranked} onClick={onRank}>
             {ranked ? <>في ترتيبك <X size={16} aria-hidden="true" /></> : <><Plus size={18} aria-hidden="true" /> أضف إلى ترتيبي</>}
           </button>
         )}

@@ -1,0 +1,172 @@
+// Pure rules. No React, no window, no Date.now(): pass `now`. Thresholds live ONLY here.
+import type {
+  Contact, Justification, LearningModule, LicenceRequirement, MonthlyReport, Office, Plan, PlanItem,
+  PracticeArea, SessionCheck, SessionClaim, SourceKey, Task, Trainee, EscalationStage, Inspection,
+  ConfidentialReport,
+} from "./types";
+
+// ── Thresholds ──────────────────────────────────────────────────────────────
+export const REPORT_DUE_DAY = 10;         // a month's report is due by the 10th of the next month
+export const REFERRAL_MONTHS = 3;         // team rule: 3 months with no report, contact or justification → referred
+export const RISK_INSPECT_AT = 60;        // risk score at which an office is suggested for a visit
+export const MIN_HOURS_WEEK = 30;         // Sept 2025 ministerial decision (Art. 32 minimum)
+
+// ── Labels (one wording everywhere) ─────────────────────────────────────────
+export const SOURCE_LABEL: Record<SourceKey, string> = {
+  najiz: "ناجز", moj: "وزارة العدل", sba: "الهيئة السعودية للمحامين", jtc: "مركز التدريب العدلي",
+  qiwa: "قوى", gosi: "التأمينات الاجتماعية", mudad: "مُدد", muwathiq: "موثّق", mueen: "مُعين", bunyan: "بُنيان",
+};
+
+export const AREA_LABEL: Record<PracticeArea, string> = {
+  commercial: "التجاري", labor: "العمالي", family: "الأحوال الشخصية", criminal: "الجزائي",
+  administrative: "الإداري", real_estate: "العقاري", enforcement: "التنفيذ", general: "العام",
+};
+
+export const SESSION_CHECK_LABEL: Record<SessionCheck, string> = {
+  confirmed: "حضور مؤكَّد", review: "تحتاج مراجعة", unavailable: "بيانات التحقق غير متاحة",
+};
+
+export const ESCALATION_LABEL: Record<EscalationStage, string> = {
+  on_track: "منتظم", late: "تقرير متأخر", justification_requested: "طُلب تبرير", paused: "تبرير مقدَّم", referred: "مُحال للهيئة",
+};
+
+// ── Months ──────────────────────────────────────────────────────────────────
+const AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+export const monthKey = (d: Date) => `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+export const monthLabel = (m: string) => { const [y, mm] = m.split("-").map(Number); return `${AR_MONTHS[mm - 1]} ${y}`; };
+export function addMonths(m: string, n: number): string {
+  const [y, mm] = m.split("-").map(Number);
+  const d = new Date(Date.UTC(y, mm - 1 + n, 1));
+  return monthKey(d);
+}
+
+/** The latest month whose report is already due at `now`. */
+export function lastDueMonth(now: Date): string {
+  const cur = monthKey(now);
+  return now.getUTCDate() > REPORT_DUE_DAY ? addMonths(cur, -1) : addMonths(cur, -2);
+}
+
+/** Months the trainee owes a report for, oldest first. */
+export function dueMonths(trainee: Trainee, now: Date): string[] {
+  if (!trainee.startDate) return [];
+  const out: string[] = [];
+  let m = trainee.startDate.slice(0, 7);
+  const last = lastDueMonth(now);
+  while (m <= last) { out.push(m); m = addMonths(m, 1); }
+  return out;
+}
+
+// ── Escalation ladder ───────────────────────────────────────────────────────
+export function escalation(
+  trainee: Trainee, reports: MonthlyReport[], justifications: Justification[], contacts: Contact[], now: Date,
+): { stage: EscalationStage; silentMonths: number; missing: string[] } {
+  const months = dueMonths(trainee, now);
+  const sent = new Set(reports.filter((r) => r.traineeId === trainee.id && r.status !== "draft").map((r) => r.month));
+  const justified = new Set(justifications.filter((j) => j.traineeId === trainee.id).map((j) => j.month));
+  const contacted = new Set(contacts.filter((c) => c.traineeId === trainee.id).map((c) => c.at.slice(0, 7)));
+  const missing = months.filter((m) => !sent.has(m));
+  let silent = 0;
+  for (let i = months.length - 1; i >= 0; i--) {
+    const m = months[i];
+    if (sent.has(m) || justified.has(m) || contacted.has(m) || contacted.has(addMonths(m, 1))) break;
+    silent++;
+  }
+  const latest = months.at(-1);
+  let stage: EscalationStage = "on_track";
+  if (latest && !sent.has(latest)) {
+    if (justified.has(latest)) stage = "paused";
+    else if (silent >= REFERRAL_MONTHS) stage = "referred";
+    else if (silent === 2) stage = "justification_requested";
+    else stage = "late";
+  }
+  return { stage, silentMonths: silent, missing };
+}
+
+// ── Najiz session check (three states, never a rejection) ───────────────────
+export interface NajizSessionRecord {
+  ref: string;
+  date: string;
+  court: string;
+  attendees: { traineeId: string; capacity: "assisting" | "pleading" }[];
+}
+
+export function checkSession(claim: Pick<SessionClaim, "najizRef" | "date" | "role">, traineeId: string, records: NajizSessionRecord[]):
+  { check: SessionCheck; note: string } {
+  const rec = records.find((r) => r.ref === claim.najizRef);
+  if (!rec) return { check: "unavailable", note: "لا يوجد سجل متاح لهذه الجلسة. أضف توضيحًا أو إثباتًا من المشرف." };
+  const mine = rec.attendees.find((a) => a.traineeId === traineeId);
+  if (!mine) {
+    return claim.role === "listener"
+      ? { check: "unavailable", note: "الجلسة موجودة، لكن الحضور بصفة مستمع لا يُسجَّل بالاسم. أضف توضيحًا." }
+      : { check: "review", note: "الجلسة موجودة ولا يظهر اسمك ضمن الحضور. ستراجعها الهيئة." };
+  }
+  if (rec.date !== claim.date) return { check: "review", note: `تاريخ الجلسة في ناجز ${rec.date}، وفي التقرير ${claim.date}.` };
+  if (claim.role !== "listener" && mine.capacity !== claim.role) return { check: "review", note: "صفة المشاركة تختلف عن السجل." };
+  return { check: "confirmed", note: "سجل مطابق في ناجز." };
+}
+
+// ── Plan progress and gaps ──────────────────────────────────────────────────
+export function planProgress(plan: Plan, tasks: Task[], reports: MonthlyReport[]) {
+  return plan.items.map((item) => {
+    const fromTasks = tasks.filter((t) => t.planItemId === item.id && t.status !== "assigned").length;
+    const fromSessions = reports.flatMap((r) => r.sessions).filter((s) => s.planItemId === item.id && s.check === "confirmed").length;
+    const studyHours = reports.flatMap((r) => r.study).filter((s) => s.planItemId === item.id).reduce((a, s) => a + s.hours, 0);
+    const fromStudy = item.unit === "ساعة" ? studyHours : studyHours > 0 ? 1 : 0;
+    const done = Math.min(item.requiredCount, fromTasks + fromSessions + fromStudy);
+    return { item, done, pct: Math.round((done / item.requiredCount) * 100), countedViaStudy: fromStudy > 0 };
+  });
+}
+
+/** Plan items whose case type the office does not practise: the trainee needs study modules for them. */
+export function planGaps(plan: Plan, office: Office): PlanItem[] {
+  return plan.items.filter((i) => i.caseType && !office.practiceAreas.includes(i.caseType));
+}
+
+export function recommendModules(gaps: PlanItem[], catalogue: LearningModule[]) {
+  return gaps.map((item) => ({ item, modules: catalogue.filter((m) => m.caseType === item.caseType) }));
+}
+
+// ── Office risk score (recommendation only; a human inspection decides) ─────
+export function riskScore(ctx: {
+  office: Office; trainees: Trainee[]; reports: MonthlyReport[]; justifications: Justification[]; contacts: Contact[];
+  confidential: ConfidentialReport[]; inspections: Inspection[]; now: Date;
+}): { score: number; factors: { label: string; points: number }[] } {
+  const mine = ctx.trainees.filter((t) => t.officeId === ctx.office.id);
+  const factors: { label: string; points: number }[] = [];
+  const esc = mine.map((t) => escalation(t, ctx.reports, ctx.justifications, ctx.contacts, ctx.now));
+  const referred = esc.filter((e) => e.stage === "referred").length;
+  const late = esc.filter((e) => e.stage === "late" || e.stage === "justification_requested").length;
+  if (referred) factors.push({ label: `${referred} متدرب مُحال بعد ${REFERRAL_MONTHS} أشهر دون تقرير`, points: 35 * referred });
+  if (late) factors.push({ label: `${late} تقرير متأخر`, points: 10 * late });
+  const sessions = ctx.reports.filter((r) => mine.some((t) => t.id === r.traineeId)).flatMap((r) => r.sessions);
+  const unverified = sessions.filter((s) => s.check && s.check !== "confirmed").length;
+  if (sessions.length && unverified / sessions.length > 0.4) factors.push({ label: "أكثر من 40% من الجلسات غير مؤكدة", points: 15 });
+  const open = ctx.confidential.filter((c) => c.officeId === ctx.office.id && c.status !== "closed").length;
+  if (open) factors.push({ label: `${open} بلاغ سري مفتوح`, points: 20 * open });
+  const last = ctx.inspections.filter((i) => i.officeId === ctx.office.id && i.status === "done").sort((a, b) => b.date.localeCompare(a.date))[0];
+  if (last?.outcome === "follow_up") factors.push({ label: "آخر زيارة تطلّبت متابعة", points: 20 });
+  if (last?.outcome === "compliant") factors.push({ label: "آخر زيارة: ملتزم", points: -10 });
+  const score = Math.max(0, Math.min(100, factors.reduce((a, f) => a + f.points, 0)));
+  return { score, factors };
+}
+
+// ── Licence passport ────────────────────────────────────────────────────────
+export function licencePassport(t: Trainee, ctx: { reports: MonthlyReport[]; now: Date; contractInQiwa: boolean; gosiActive: boolean; criminalRecordDone: boolean }): LicenceRequirement[] {
+  const owed = dueMonths(t, ctx.now);
+  const approved = ctx.reports.filter((r) => r.traineeId === t.id && r.status === "approved").length;
+  const monthsTrained = owed.length;
+  const req = (key: string, title: string, source: SourceKey, status: LicenceRequirement["status"], detail: string): LicenceRequirement => ({ key, title, source, status, detail });
+  return [
+    req("najiz_registration", "تسجيل المتدرب لدى المشرف", "najiz", t.najizRegisteredAt ? "done" : "missing",
+      t.najizRegisteredAt ? `مسجّل منذ ${t.najizRegisteredAt}` : "يسجّلك المشرف خلال 5 أيام من التعاقد"),
+    req("contract", "عقد العمل موثّق", "qiwa", ctx.contractInQiwa ? "done" : "missing", ctx.contractInQiwa ? "عقد ساري" : "لم يظهر عقد ساري"),
+    req("gosi", "التسجيل في التأمينات الاجتماعية", "gosi", ctx.gosiActive ? "done" : "missing", ctx.gosiActive ? "اشتراك نشط" : "لا يوجد اشتراك"),
+    req("plan", "خطة تدريب معتمدة من الهيئة", "sba", t.planId ? "done" : "missing", t.planId ? "معتمدة" : "بانتظار الخطة"),
+    req("experience", "مدة الخبرة العملية (24 شهرًا)", "bunyan", monthsTrained >= 24 ? "done" : monthsTrained > 0 ? "in_progress" : "missing", `${monthsTrained} من 24 شهرًا`),
+    req("reports", "التقارير الشهرية المعتمدة", "bunyan", owed.length && approved >= owed.length ? "done" : approved > 0 ? "in_progress" : "missing", `${approved} من ${owed.length} تقريرًا`),
+    req("theoretical", "الحد الأدنى من التدريب النظري", t.theoretical.track === "jtc" ? "jtc" : "sba",
+      t.theoretical.progressPct >= 100 ? "done" : t.theoretical.progressPct > 0 ? "in_progress" : "missing",
+      t.theoretical.track === "none" ? "اختر الاعتماد المهني أو برنامج تطوير المحامين" : `${t.theoretical.progressPct}% مكتمل`),
+    req("criminal_record", "شهادة خلو السوابق", "moj", ctx.criminalRecordDone ? "done" : "missing", ctx.criminalRecordDone ? "صادرة" : "تُطلب عند التقديم"),
+  ];
+}

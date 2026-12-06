@@ -56,7 +56,6 @@ export default function SeatsAndPlans() {
               <input type="date" className="field num mt-1" dir="ltr" min={today} value={form.due} onChange={(e) => setForm({ ...form, due: e.target.value })} /></label>
             <div className="flex items-end"><button type="button" className="btn btn-primary w-full md:w-auto" disabled={!valid} onClick={assign}>أسند المهمة</button></div>
           </div>
-          <p className="mt-3 text-[13px] text-ink-3">أنواع القضايا التي لا يتعامل معها مكتبك لا تظهر هنا: تسند الهيئة حضورها لدى مكتب آخر، وتصلك جلساتها في تقرير المتدرب.</p>
         </div>
         <ul className="card mt-3 divide-y divide-line">
           {open.length === 0 && <li className="p-4 text-ink-2">لا مهام مفتوحة.</li>}

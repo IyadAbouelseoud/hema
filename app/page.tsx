@@ -3,7 +3,7 @@ import {
   ArrowLeft, BadgeCheck, Briefcase, Building2, ClipboardCheck, FileText, Gavel, GraduationCap, Landmark,
   MapPinned, Search, ShieldCheck, Shuffle, type LucideIcon,
 } from "lucide-react";
-import { Mark } from "@/components/ui";
+import { Logotype } from "@/components/ui";
 import { LandingHeader } from "@/components/landing-header";
 
 const PORTALS: { who: string; icon: LucideIcon; href: string }[] = [
@@ -101,7 +101,7 @@ export default function Landing() {
 
       <footer className="bg-deep text-white/70">
         <div className="gutter flex flex-wrap items-center justify-between gap-4 py-6 text-[13px]">
-          <span className="flex items-center gap-2"><Mark size={26} light /> مِراس · منصة مقترحة بإشراف الهيئة السعودية للمحامين</span>
+          <span className="flex items-center gap-2"><Logotype height={18} light /> منصة مقترحة بإشراف الهيئة السعودية للمحامين</span>
         </div>
       </footer>
     </div>

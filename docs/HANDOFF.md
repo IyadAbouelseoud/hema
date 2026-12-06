@@ -5,6 +5,13 @@ The pre-pivot log («إنصاف», 4–5 Dec 2026) is in git history at commit `
 
 ---
 
+### [2026-12-06 19:40 Riyadh] Claude for BUNYAN — Square-Kufi logotype and a copy cut
+- Branch/PR: `claude/project-thread-1yb3uq` / PR 24 (same PR)
+- Done: BUNYAN rejected the «مِ» monogram as AI-looking. New identity: «مِراس» drawn in square Kufi on a 21×8 grid (`Logotype` in components/ui; kasra in brick), used as the header wordmark on every surface; `Mark`/favicon = the square meem with its kasra. Cut visible explanatory lines on inspector, escalations, profile, seats, licence, registry, report, match and opportunities (rules stay behind «» explain toggles).
+- Checks: typecheck ✓ · lint ✓ · test ✓ (24) · build ✓
+- Next: BUNYAN reviews PR 24.
+- Open questions for BUNYAN: none
+
 ### [2026-12-06 19:30 Riyadh] Claude for BUNYAN — Rename to «مِراس», new mark, second de-AI pass
 - Branch/PR: `claude/project-thread-1yb3uq` / PR "Rename to مِراس with a new mark; second de-AI pass"
 - Done:

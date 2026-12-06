@@ -95,7 +95,7 @@ export default function RegistrySearch() {
           ))}
         </ul>
       )}
-      <p className="mt-4 text-[13px] text-ink-3">المصدر: سجل المتدربين في مِراس. يظهر الملف بموافقة صاحبه فقط، ويُخفى تلقائيًا عند بدء التدريب.</p>
+      <p className="mt-4 text-[13px] text-ink-3">المصدر: سجل المتدربين · بموافقة صاحب الملف</p>
     </div>
   );
 }

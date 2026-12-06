@@ -53,7 +53,7 @@ export default function OpportunitiesPage() {
               result ? <p className="mt-4 rounded-ui bg-ok-wash p-4 font-semibold text-ok">تمت مطابقتك مع {OFFICES.find((o) => o.id === seats.find((s) => s.id === result)?.officeId)?.name}. سيتواصل معك المكتب لتوقيع العقد في قوى بالشروط المعلنة.</p>
                 : <p className="mt-4 rounded-ui bg-bg p-4">لم تتم مطابقتك في هذه الدورة. يبقى ملفك في السجل للمكاتب، وتُفتح الدورة التالية بعد ثلاثة أشهر.</p>
             ) : ranks.length === 0 ? (
-              <p className="mt-4 text-ink-2">لم تضف مقاعد بعد. أضفها من محفوظاتك أدناه أو من بطاقات المقاعد.</p>
+              <p className="mt-4 text-ink-2">لا مقاعد في ترتيبك بعد.</p>
             ) : (
               <ol className="mt-4 flex flex-col gap-2">
                 {ranks.map((id, i) => {

@@ -4,28 +4,40 @@ import { ArrowRight, Info, type LucideIcon } from "lucide-react";
 import type { EscalationStage, ReportStatus, SessionCheck, SourceKey } from "@/lib/domain/types";
 import { SOURCE_LABEL } from "@/lib/domain/rules";
 
+const WORD = "M0 5h1v1h-1zM0 6h1v1h-1zM0 7h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 5h1v1h-1zM3 6h1v1h-1zM3 7h1v1h-1zM4 5h1v1h-1zM5 3h1v1h-1zM5 4h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM8 5h1v1h-1zM9 3h1v1h-1zM9 4h1v1h-1zM9 5h1v1h-1zM11 0h1v1h-1zM11 1h1v1h-1zM11 2h1v1h-1zM11 3h1v1h-1zM11 4h1v1h-1zM11 5h1v1h-1zM13 7h1v1h-1zM14 7h1v1h-1zM15 5h1v1h-1zM15 6h1v1h-1zM15 7h1v1h-1zM16 5h1v1h-1zM17 5h1v1h-1zM18 3h1v1h-1zM18 4h1v1h-1zM18 5h1v1h-1zM19 3h1v1h-1zM19 5h1v1h-1zM20 3h1v1h-1zM20 4h1v1h-1zM20 5h1v1h-1z";
+const KASRA = "M19 7h1v1h-1zM20 7h1v1h-1z";
+
 /**
- * The mark: the letter «مِ» drawn as a monogram (loop, connector and tail), with the kasra in brick.
- * `light` is for dark surfaces (white tile, deep glyph).
+ * The logotype: «مِراس» drawn in square Kufi on a 21 × 8 grid, the kasra in brick.
+ * `light` is for dark surfaces.
  */
-export function Mark({ size = 28, light = false }: { size?: number; light?: boolean }) {
-  const tile = light ? "#FFFFFF" : "var(--color-deep)";
-  const ink = light ? "var(--color-deep)" : "#FFFFFF";
+export function Logotype({ height = 26, light = false }: { height?: number; light?: boolean }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" className="shrink-0">
-      <rect width="32" height="32" rx="7" fill={tile} />
-      <circle cx="18.5" cy="12.5" r="4.6" fill="none" stroke={ink} strokeWidth="3.4" />
-      <path d="M13.9 12.5H11.2Q8.6 12.5 8.6 15.1V26" fill="none" stroke={ink} strokeWidth="3.4" strokeLinecap="round" />
-      <path d="M15.2 22.6L21.6 20.6" stroke="#C8693A" strokeWidth="2.8" strokeLinecap="round" />
+    <svg height={height} width={(height * 21) / 8} viewBox="0 0 21 8" shapeRendering="crispEdges" aria-hidden="true" className="shrink-0">
+      <path d={WORD} fill={light ? "#FFFFFF" : "var(--color-deep)"} />
+      <path d={KASRA} fill={light ? "#D9875C" : "var(--color-brick)"} />
     </svg>
   );
 }
 
-export function Wordmark({ href = "/", small = false }: { href?: string; small?: boolean }) {
+/** The app mark: the square-Kufi meem of the logotype with its kasra, on a tile. */
+export function Mark({ size = 28, light = false }: { size?: number; light?: boolean }) {
+  const tile = light ? "#FFFFFF" : "var(--color-deep)";
+  const ink = light ? "var(--color-deep)" : "#FFFFFF";
   return (
-    <Link href={href} className="inline-flex items-center gap-2 rounded-ui" aria-label="مِراس: الرئيسية">
-      <Mark size={small ? 24 : 28} />
-      <span className={`${small ? "text-lg" : "text-xl"} font-bold tracking-tight text-ink`}>مِراس</span>
+    <svg width={size} height={size} viewBox="0 0 7 7" shapeRendering="crispEdges" aria-hidden="true" className="shrink-0">
+      <rect width="7" height="7" fill={tile} />
+      <path d="M2 1h3v3h-3zM3 2v1h1v-1z" fillRule="evenodd" fill={ink} />
+      <path d="M1 3h1v1h-1z" fill={ink} />
+      <path d="M3 5h2v1h-2z" fill="#C8693A" />
+    </svg>
+  );
+}
+
+export function Wordmark({ href = "/", small = false, light = false }: { href?: string; small?: boolean; light?: boolean }) {
+  return (
+    <Link href={href} className="inline-flex items-center rounded-ui py-1" aria-label="مِراس: الرئيسية">
+      <Logotype height={small ? 22 : 26} light={light} />
     </Link>
   );
 }

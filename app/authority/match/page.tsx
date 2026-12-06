@@ -75,7 +75,7 @@ export default function MatchRoundPage() {
             </li>
           ))}
         </ol>
-        <p className="mt-2 text-[13px] text-ink-3">الطريقة نفسها تعتمدها الهيئة السعودية للتخصصات الصحية في مطابقة البورد السعودي (Gale–Shapley).</p>
+        <p className="mt-2 text-[13px] text-ink-3">الطريقة المعتمدة في مطابقة البورد السعودي (Gale–Shapley).</p>
       </Section>
     </div>
   );

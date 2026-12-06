@@ -155,7 +155,6 @@ function Specialization({ t, onPick }: { t: Trainee; onPick: (a: PracticeArea) =
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-[18px] font-bold">تخصص السنة الثانية</h2>
-          <p className="text-[14px] text-ink-2">بعد أن تحضر كل أنواع القضايا في السنة الأولى، تختار نوعًا تتعمق فيه في السنة الثانية.</p>
         </div>
         <Explain term="التخصص">بنود السنة الثانية (قضايا التخصص، والمرافعة فيه، ومذكراته) تُحتسب في المجال الذي تختاره. إن كان مكتبك لا يتعامل معه، تنسّق الهيئة تدريبًا تكميليًا.</Explain>
       </div>
@@ -176,7 +175,6 @@ function Specialization({ t, onPick }: { t: Trainee; onPick: (a: PracticeArea) =
             );
           })}
         </div>
-        <p className="mt-3 text-[13px] text-ink-3">«تكميلي» يعني أن مكتبك لا يتعامل مع هذا المجال، فتُسند الهيئة حضوره لدى مكتب آخر.</p>
       </div>
     </section>
   );

@@ -67,7 +67,7 @@ export default function Escalations() {
           </li>
         ))}
       </ol>
-      <p className="mt-2 text-[13px] text-ink-3">التبرير أو التواصل يوقف التصعيد مؤقتًا، ولا يحذف الأشهر الناقصة من السجل.</p>
+      <p className="mt-2 text-[13px] text-ink-3">التبرير يوقف التصعيد ولا يحذف السجل.</p>
 
       {flash && <p role="status" className="mt-5 flex items-center gap-2 rounded-ui bg-ok-wash p-3 font-semibold text-ok"><Check size={18} aria-hidden="true" /> {flash}</p>}
 

@@ -1,157 +1,151 @@
-import Image from "next/image";
 import Link from "next/link";
-import { PublicHeader } from "@/components/outputs/public-header";
-import { ButtonLink, Clause, DocketHeader, DualDate, EvidenceChip, Icon, Money, ordinal, SealStamp } from "@/components/ui";
-import { analyzeCase } from "@/lib/engine";
-import { SARA } from "@/lib/fixtures/sara";
-import docketPhoto from "@/public/brand/p01-docket.webp";
+import { ArrowLeft, Check } from "lucide-react";
+import { BrickBar, Chip, Mark, Wordmark } from "@/components/ui";
 
-const demoMonth = "2026-11";
-const ledger = analyzeCase(SARA, new Date(SARA.createdAt)).months.find((month) => month.month === demoMonth)!;
-const fmt = (n: number) => n.toLocaleString("ar-SA-u-nu-latn");
-
-const survey = [
-  { value: "5/7", label: "من المشاركين بلا خطة تدريب واضحة أو إشراف منتظم." },
-  { value: "0–3,000", label: "ريال: مدى الأجر الذي ذكره المشاركون، ومنه أجر بالمهمة." },
-  { value: "1/7", label: "تركت التدريب بعد انخفاض أجرها بانتهاء دعم «تمهير»." },
+const STAGES = [
+  {
+    n: "1", title: "فرصة", lead: "مقعد تدريب بشروط معلنة قبل المقابلة.",
+    points: ["سجل مهني موحّد تبحث فيه المكاتب دون إعلان وظيفة", "دورة مطابقة كل ربع سنة بقائمة ترتيب سرية", "إكمال التدريب النظري المطلوب للرخصة أثناء البحث"],
+  },
+  {
+    n: "2", title: "تدريب", lead: "خطة معتمدة من الهيئة، ومهام مرتبطة بها.",
+    points: ["تقرير شهري يعتمده المشرف", "مطابقة الجلسات مع سجلات ناجز", "مواد معتمدة تُحتسب في الخطة عند غياب نوع من القضايا"],
+  },
+  {
+    n: "3", title: "رخصة", lead: "كل متطلبات الرخصة في قائمة واحدة.",
+    points: ["حالة كل متطلب ومصدره", "ملف جاهز لطلب الرخصة عبر ناجز", "متابعة الاعتماد والإصدار من المكان نفسه"],
+  },
 ];
 
-const rows = [
-  { label: "الأجر المسجّل في التأمينات", value: ledger.registered, source: "بيان التأمينات في ملف سارة الافتراضي" },
-  { label: "الأجر المودَع", value: ledger.deposited, source: "كشف الحساب" },
-  { label: "المُرجَع بتحويل", value: -ledger.returnedDocumented, source: "إيصال التحويل" },
+const ROLES = [
+  { who: "المتدرب", what: "يعرف خطوته التالية دائمًا: مقعد يناسبه، مهمة في خطته، تقرير هذا الشهر، وما تبقّى للرخصة." },
+  { who: "المكتب والمشرف", what: "يجد متدربًا جاهزًا من السجل دون إعلان، ويسند المهام من الخطة، ويعتمد التقرير في دقيقة." },
+  { who: "الهيئة", what: "ترى التدريب كما يحدث: تقارير متحقق منها، وتصعيد بقاعدة واضحة، وزيارات ميدانية بحسب المخاطر، وبلاغات سرية لا يراها المكتب." },
 ];
 
-const steps = [
-  { title: "سجّل حضورك وعملك", body: "اربط مهامك اليومية بخطة التدريب واعرضها على المشرف للاعتماد." },
-  { title: "أكّد ما وصلك", body: "سجّل ما استلمته من الأجر وأرفق دليل كل واقعة. ما لم تؤكّده يبقى «لم يُؤكَّد»." },
-  { title: "راجع وصدّر الملف", body: "راجع الأرقام ومصادرها، ثم اختر بنفسك الجهة التي تتوجّه إليها. لا يُرسل شيء تلقائيًا." },
+const SOURCES = ["ناجز", "وزارة العدل", "الهيئة السعودية للمحامين", "مركز التدريب العدلي", "قوى", "التأمينات الاجتماعية", "مُدد", "موثّق"];
+
+const PASSPORT = [
+  { t: "تسجيل المتدرب لدى المشرف", s: "ناجز", done: true },
+  { t: "خطة تدريب معتمدة", s: "الهيئة", done: true },
+  { t: "التقارير الشهرية المعتمدة", s: "بُنيان", done: true },
+  { t: "التدريب النظري", s: "الهيئة", done: false },
 ];
 
-export default function Home() {
+export default function Landing() {
   return (
-    <>
-      <PublicHeader />
+    <div className="min-h-screen bg-surface">
+      <div className="h-1 bg-primary" />
+      <header className="border-b border-line">
+        <div className="gutter flex h-16 items-center justify-between gap-4">
+          <Wordmark />
+          <nav aria-label="الصفحة الرئيسية" className="hidden items-center gap-6 text-[15px] font-semibold text-ink-2 md:flex">
+            <a href="#how" className="hover:text-ink">كيف يعمل</a>
+            <a href="#who" className="hover:text-ink">لمن</a>
+            <a href="#sources" className="hover:text-ink">الجهات المرتبطة</a>
+            <a href="#next" className="hover:text-ink">الخطة المستقبلية</a>
+          </nav>
+          <Link href="/login" className="btn btn-primary">الدخول</Link>
+        </div>
+      </header>
+
       <main>
-        <section className="page-gutter relative grid gap-12 pb-12 pt-10 lg:grid-cols-12 lg:gap-16 lg:pb-16 lg:pt-14">
-          <div className="lg:col-span-7">
-            <DocketHeader
-              items={[
-                { label: "الملف", value: "INS-2026-0007", mono: true },
-                { label: "التاريخ", value: <DualDate date="2026-12-05" /> },
-                { label: "المرفقات", value: <bdi dir="ltr">3</bdi> },
-              ]}
-            />
-            <h1 className="display mt-8 text-[clamp(2.1rem,6vw,4.9rem)] leading-[1.08]">
-              <span className="block">سارة مسجّلة بأجر <bdi dir="ltr" className="whitespace-nowrap">{fmt(ledger.registered)}</bdi> ريال.</span>
-              <span className="block text-diwan">كم بقي معها فعلًا؟</span>
-            </h1>
-            <p className="mt-6 max-w-[34em] text-lg text-ink-2 lg:text-xl">
-              سجلٌّ يومي يملكه المتدرب: حضورٌ ومهامٌ وأجرٌ مؤكَّد بمصدره. يتحوّل عند الحاجة إلى ملف وقائع مختوم ببصمة، يختار هو وحده لمن يُقدَّم.
+        <section className="gutter grid items-center gap-10 py-12 md:grid-cols-[1.15fr_1fr] md:py-20">
+          <div>
+            <p className="eyebrow text-primary">بإشراف الهيئة السعودية للمحامين</p>
+            <h1 className="mt-3 text-[34px] font-bold leading-[1.2] sm:text-[44px]">من التخرّج إلى الرخصة،<br />في مكان واحد.</h1>
+            <p className="mt-4 max-w-xl text-[18px] text-ink-2">
+              ابحث عن مقعد تدريب بشروط معلنة، وتدرّب وفق خطة معتمدة، وارفع تقريرك الشهري، وتابع رخصتك مع ناجز ووزارة العدل من حساب واحد.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
-              <ButtonLink href="/login" variant="primary">ابدأ كمتدربة (سارة)<Icon name="arrow" /></ButtonLink>
-              <ButtonLink href="/verify" variant="secondary">تحقّق من ملف مختوم</ButtonLink>
-              <span className="text-sm text-ink-2">لن يُرسل شيء لأي جهة دون قرارك.</span>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/login" className="btn btn-primary">الدخول عبر النفاذ الوطني <ArrowLeft size={18} aria-hidden="true" /></Link>
+              <a href="#how" className="btn btn-secondary">كيف يعمل بُنيان</a>
             </div>
           </div>
 
-          <aside aria-labelledby="demo-file-title" className="relative lg:col-span-5 lg:mt-6">
-            <div aria-hidden="true" className="absolute inset-0 translate-x-2 translate-y-3 rotate-[1.1deg] border border-rule bg-[#F4F2EB]" />
-            <div aria-hidden="true" className="absolute inset-0 -translate-x-1.5 translate-y-2 -rotate-[1.6deg] border border-rule bg-[#F7F5EF]" />
-            <div className="relative border border-rule bg-sheet p-5 sm:p-7">
-              <div className="absolute -top-[27px] end-6 flex gap-1 text-xs" aria-hidden="true">
-                <span className="rounded-t-[2px] bg-diwan px-3 pb-1.5 pt-1 text-white">الأجر</span>
-                <span className="rounded-t-[2px] bg-[#D9D3C2] px-3 pb-1.5 pt-1 text-ink">الساعات</span>
-                <span className="rounded-t-[2px] bg-[#D9D3C2] px-3 pb-1.5 pt-1 text-ink">الوقائع</span>
-              </div>
-              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-ink pb-2.5">
-                <h2 id="demo-file-title" className="display text-[1.9rem]">ملف سارة</h2>
-                <span className="text-sm text-ink-2">نوفمبر <bdi dir="ltr" className="font-mono">{demoMonth.slice(0, 4)}</bdi> · نموذج افتراضي</span>
-              </div>
-              <table className="ledger w-full border-collapse text-[0.95rem]">
-                <caption className="sr-only">أجر سارة لشهر نوفمبر ومصدر كل رقم</caption>
-                <thead>
-                  <tr className="border-b border-ink text-sm text-ink-2">
-                    <th scope="col" className="py-2 font-medium">البيان</th>
-                    <th scope="col" className="py-2 text-end font-medium">ريال</th>
-                    <th scope="col" className="hidden w-[9.5rem] py-2 ps-4 font-medium sm:table-cell">الهامش</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map(({ label, value, source }) => (
-                    <tr key={label} className="border-b border-rule-soft">
-                      <th scope="row" className="py-2.5 font-normal">{label}<small className="block text-xs text-ink-2 sm:hidden">مصدر الرقم — {source}</small></th>
-                      <td className="py-2.5 text-end"><bdi dir="ltr" className="font-mono">{fmt(value).replace("-", "−")}</bdi></td>
-                      <td className="hidden border-s border-rule py-2.5 ps-4 text-xs text-ink-2 sm:table-cell">مصدر الرقم — {source}</td>
-                    </tr>
-                  ))}
-                  <tr className="ledger-total">
-                    <th scope="row" className="py-2.5 font-semibold">المتبقي الموثّق</th>
-                    <td className="py-2.5 text-end"><Money amount={ledger.retainedDocumented} /></td>
-                    <td className="hidden border-s border-rule py-2.5 ps-4 sm:table-cell"><EvidenceChip level="documented" /></td>
-                  </tr>
-                </tbody>
-              </table>
-              <p className="mt-4 max-w-[26em] text-sm text-ink-2">
-                المتبقي الموثّق أقل من المسجّل بـ <bdi dir="ltr" className="font-mono">{fmt(ledger.registered - ledger.retainedDocumented)}</bdi> ريال. وقائع ومصادر، لا أحكام.
-              </p>
-              <ButtonLink href="/case/sara-demo/file?sample=complete" className="mt-2 px-0">افتح ملف سارة<Icon name="arrow" className="size-4" /></ButtonLink>
-              <SealStamp animate={false} label="مختوم" ring="ملف وقائع · نموذج افتراضي · بصمة رقمية · ملف وقائع ·" aria-hidden="true" className="pointer-events-none absolute -bottom-12 -end-6 hidden sm:block lg:-end-10" />
+          <figure className="card bg-bg p-5 sm:p-6" aria-label="مثال على صفحة الرخصة">
+            <div className="flex items-center justify-between">
+              <p className="font-bold">جواز الرخصة</p>
+              <Chip tone="primary">6 من 8</Chip>
             </div>
-          </aside>
+            <div className="mt-4"><BrickBar done={6} total={8} courses={2} label="6 من 8 متطلبات مكتملة" /></div>
+            <ul className="mt-5 divide-y divide-line rounded-ui border border-line bg-surface">
+              {PASSPORT.map((p) => (
+                <li key={p.t} className="flex items-center justify-between gap-3 px-4 py-3">
+                  <span>
+                    <span className="block text-[15px] font-semibold">{p.t}</span>
+                    <span className="text-[13px] text-ink-3">المصدر: {p.s}</span>
+                  </span>
+                  {p.done ? <Chip tone="ok"><Check size={14} aria-hidden="true" /> مكتمل</Chip> : <Chip tone="warn">60%</Chip>}
+                </li>
+              ))}
+            </ul>
+          </figure>
         </section>
 
-        <section aria-labelledby="survey-title" className="page-gutter">
-          <h2 id="survey-title" className="sr-only">من استطلاع فريق بنيان</h2>
-          <dl className="grid border-t border-ink md:grid-cols-3">
-            {survey.map(({ value, label }, i) => (
-              <div key={value} className="border-b border-rule py-5 md:border-b-0 md:border-e md:pe-7 md:[&:not(:first-child)]:ps-7 md:last:border-e-0">
-                <dt className="flex items-baseline justify-between gap-3 text-sm">
-                  <span className="display text-xl text-seal">{ordinal(i + 1)}</span>
-                  <span className="text-ink-3">استطلاع فريق بنيان · <bdi dir="ltr">n=7</bdi> · إشارة أولية</span>
-                </dt>
-                <dd>
-                  <bdi dir="ltr" className="mt-1 block font-mono text-[1.9rem] text-ink">{value}</bdi>
-                  <span className="text-ink-2">{label}</span>
-                </dd>
+        <section id="how" className="border-y border-line bg-bg py-14">
+          <div className="gutter">
+            <h2 className="text-[26px] font-bold">ثلاث مراحل، مسار واحد</h2>
+            <p className="mt-1 max-w-2xl text-ink-2">المتدرب لا يتنازل عن حقه لأن النظام ضعيف، بل لأنه لا يملك بديلًا. بُنيان يوسّع الفرص، ويسرّع التأهيل، ويجعل الإشراف حقيقيًا.</p>
+            <ol className="mt-8 grid gap-px overflow-hidden rounded-ui border border-line bg-line md:grid-cols-3">
+              {STAGES.map((s) => (
+                <li key={s.n} className="bg-surface p-6">
+                  <div className="flex items-center gap-3">
+                    <span className="num grid size-9 place-items-center rounded-[3px] bg-brick text-[15px] font-bold text-white">{s.n}</span>
+                    <h3 className="text-[20px] font-bold">{s.title}</h3>
+                  </div>
+                  <p className="mt-3 font-semibold">{s.lead}</p>
+                  <ul className="mt-3 space-y-2 text-ink-2">
+                    {s.points.map((p) => <li key={p} className="flex gap-2"><Check size={18} className="mt-1 shrink-0 text-primary" aria-hidden="true" />{p}</li>)}
+                  </ul>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section id="who" className="gutter py-14">
+          <h2 className="text-[26px] font-bold">لكل طرف ما يحتاجه</h2>
+          <dl className="mt-6 divide-y divide-line border-y border-line">
+            {ROLES.map((r) => (
+              <div key={r.who} className="grid gap-1 py-5 md:grid-cols-[200px_1fr] md:gap-8">
+                <dt className="text-[18px] font-bold">{r.who}</dt>
+                <dd className="text-[17px] text-ink-2">{r.what}</dd>
               </div>
             ))}
           </dl>
         </section>
 
-        <figure className="page-gutter mt-14">
-          <div className="relative overflow-hidden border border-rule">
-            <Image src={docketPhoto} alt="" priority={false} sizes="(min-width: 1440px) 1344px, 100vw" className="h-[220px] w-full object-cover sm:h-[300px] lg:h-[360px]" placeholder="blur" />
-          </div>
-          <figcaption className="mt-2 text-xs text-ink-3">صورة توضيحية مولّدة · ملف ورقي ومستندات افتراضية</figcaption>
-        </figure>
-
-        <section className="page-gutter grid gap-10 py-14 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-8">
-            <Clause index={1}>من السجل اليومي إلى ملف الوقائع</Clause>
-            <ol className="mt-5 border-t border-ink">
-              {steps.map(({ title, body }, i) => (
-                <li key={title} className="grid gap-1 border-b border-rule py-4 sm:grid-cols-[3rem_13em_1fr] sm:gap-4">
-                  <bdi dir="ltr" className="font-mono text-sm text-ink-3">{String(i + 1).padStart(2, "0")}</bdi>
-                  <strong className="font-semibold">{title}</strong>
-                  <span className="text-ink-2">{body}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <div className="lg:col-span-4">
-            <Clause index={2} as="h2" className="text-[1.5rem]">عن النموذج</Clause>
-            <div className="mt-5 grid border-t border-ink">
-              <Link className="flex min-h-12 items-center justify-between gap-2 border-b border-rule text-diwan hover:underline hover:underline-offset-4" href="/tests">نتائج السيناريوهات التجريبية<Icon name="arrow" className="size-4" /></Link>
-              <Link className="flex min-h-12 items-center justify-between gap-2 border-b border-rule text-diwan hover:underline hover:underline-offset-4" href="/vision">رؤية مستقبلية<Icon name="arrow" className="size-4" /></Link>
-            </div>
+        <section id="sources" className="bg-primary py-12 text-white">
+          <div className="gutter">
+            <h2 className="text-[22px] font-bold">الجهات المرتبطة</h2>
+            <p className="mt-1 text-white/80">كل جهة تمسّ رحلة الرخصة، بأقل قدر من البيانات اللازم.</p>
+            <ul className="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-[17px] font-semibold">
+              {SOURCES.map((s) => <li key={s} className="flex items-center gap-2"><span className="size-2 rounded-[1px] bg-brick-wash" aria-hidden="true" />{s}</li>)}
+            </ul>
           </div>
         </section>
+
+        <section id="next" className="gutter py-14">
+          <h2 className="text-[26px] font-bold">الخطة المستقبلية</h2>
+          <ul className="mt-6 grid gap-4 md:grid-cols-2">
+            <li className="card p-5 md:row-span-2">
+              <p className="eyebrow text-brick">المكافأة التدريبية</p>
+              <p className="mt-2 text-[18px] font-bold">صرف المكافأة من الهيئة مباشرة إلى المتدرب عبر مُدد</p>
+              <p className="mt-2 text-ink-2">حين لا يمرّ أجر المتدرب عبر المكتب، لا يملك أحد ورقة ضغط عليه. نقترح نموذجًا مشابهًا لبرامج الدعم الوطنية للتدريب.</p>
+            </li>
+            <li className="card p-5"><p className="font-bold">برامج التعاون الجامعي ضمن دورة المطابقة</p><p className="mt-1 text-ink-2">مسار واحد من مقاعد الجامعة إلى الرخصة.</p></li>
+            <li className="card p-5"><p className="font-bold">شارة «جهة تدريب معتمدة»</p><p className="mt-1 text-ink-2">مبنية على بيانات متحقق منها، مع أولوية في المطابقة.</p></li>
+          </ul>
+        </section>
       </main>
-      <footer className="border-t border-ink">
-        <p className="page-gutter flex flex-wrap justify-between gap-2 py-4 text-sm text-ink-2"><span>إنصاف · فريق بنيان</span><span>نموذج افتراضي لهاكاثون قانوني · لا يمثّل أي جهة حكومية</span></p>
+
+      <footer className="border-t border-line bg-bg">
+        <div className="gutter flex flex-wrap items-center justify-between gap-4 py-8 text-[14px] text-ink-2">
+          <span className="flex items-center gap-2"><Mark size={20} /> بُنيان — منصة مقترحة بإشراف الهيئة السعودية للمحامين</span>
+          <span>كالبنيان المرصوص يشدّ بعضه بعضًا</span>
+        </div>
       </footer>
-    </>
+    </div>
   );
 }

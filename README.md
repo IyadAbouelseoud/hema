@@ -1,16 +1,15 @@
-# إنصاف (Insaf) — سجلّ يحمي المتدرب ويحمي الرخصة
+# بُنيان (Bunyan) — من التخرّج إلى الرخصة
 
-Hackathon prototype by Team Bunyan. **All data is fictional (نموذج افتراضي).**
+A proposed Saudi Bar Association platform for trainee lawyers: opportunities and matching, approved training plans, verified monthly reports, field inspection, confidential reports, and the licence path in one place. Team Bunyan, law hackathon, Dec 2026. All data is fictional.
 
 ```bash
 npm install
-cp .env.example .env.local   # optional: add GEMINI_API_KEY (works offline without it)
+cp .env.example .env.local   # optional: GEMINI_API_KEY
 npm run dev                  # http://localhost:3000
-npm test                     # engine scenarios S1–S13 + v2 office/triage/chain tests
+npm test
 ```
 
-- Rules for every AI agent: [`AGENTS.md`](AGENTS.md)
-- Product spec: [`docs/blueprint-v2.md`](docs/blueprint-v2.md) (v2, wins) · [`docs/build-blueprint.md`](docs/build-blueprint.md) (v1)
-- Design system: [`docs/design-system.md`](docs/design-system.md) · Tasks: [`docs/TASKS.md`](docs/TASKS.md) · Integrations: [`docs/integrations.md`](docs/integrations.md)
-- Handoff log: [`docs/HANDOFF.md`](docs/HANDOFF.md)
-- Role prompts: [`prompts/`](prompts/)
+- Agent rules: [`AGENTS.md`](AGENTS.md) · Build prompt: [`prompts/BUILD.md`](prompts/BUILD.md)
+- Idea: [`docs/idea.md`](docs/idea.md) · Build plan: [`docs/build-plan.md`](docs/build-plan.md) · UX and design: [`docs/ux-design-plan.md`](docs/ux-design-plan.md)
+- Research: [`docs/research-brief.md`](docs/research-brief.md) · Pitch: [`docs/pitch-playbook.md`](docs/pitch-playbook.md) · Handoff: [`docs/HANDOFF.md`](docs/HANDOFF.md)
+- Production: https://hema-sigma-one.vercel.app (Vercel project `hema`, deploys from `main`)

@@ -1,8 +1,8 @@
-import type { AuditEntry, Role } from "@/lib/types";
+import type { AuditEntry, Role } from "@/lib/domain/types";
 import { canonicalize } from "./canonical";
 import { sha256Hex } from "./hash";
 
-// Tamper-evident append-only log (blueprint-v2 §8). Each entry commits to the previous one,
+// Tamper-evident append-only log of authority actions. Each entry commits to the previous one,
 // so editing, deleting or reordering any past entry breaks every later hash.
 // It proves the log is UNCHANGED since each entry was written — not that its content is true.
 
@@ -36,9 +36,3 @@ export function exportChain(log: AuditEntry[], payloads?: unknown[]): Blob {
   return new Blob([JSON.stringify({ entries: log, payloads, head: log.at(-1)?.hash }, null, 2)], { type: "application/json" });
 }
 
-/** Change only the selected timestamp and leave the original log intact. */
-export function tamperDemo(log: AuditEntry[], seq: number): AuditEntry[] {
-  return log.map((entry) => entry.seq === seq
-    ? { ...entry, at: new Date(new Date(entry.at).getTime() + 1000).toISOString() }
-    : entry);
-}

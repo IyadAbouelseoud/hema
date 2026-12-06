@@ -1,88 +1,74 @@
-# AGENTS.md — rules for EVERY AI agent working in this repo
+# AGENTS.md — rules for every AI agent in this repo
 
-You are one of several AI coding agents, each driven by a different member of Team Bunyan, building «إنصاف» (Insaf): a two-sided training-integrity platform for trainee lawyers (trainee daily loop + fact file + supervisor and regulator console), for a law hackathon. Final demo: **Mon 7 Dec 2026**. Read this file fully before any edit. It overrides your defaults.
+You are building **«بُنيان» (Bunyan)**: a proposed Saudi Bar Association (الهيئة السعودية للمحامين) platform that takes a trainee lawyer from graduation to licence in one place. Final pitch: **Mon 7 Dec 2026**. Lead and only reviewer: **BUNYAN** (`IyadAbouelseoud`). Read this file fully before any edit.
 
 ## 1. Sources of truth (read in this order)
-1. `AGENTS.md` (this file) — process rules.
-2. `docs/blueprint-v2.md` — **product spec v2 (wins over v1)**. `docs/build-blueprint.md` (v1) still holds for anything v2 doesn't mention.
-3. `lib/types.ts` — the **frozen data contract** (v1 + v2 additive section).
-4. `docs/design-system.md` — mandatory for every UI change (tokens, patterns, voice, anti-slop bans).
-5. `docs/TASKS.md` — who builds what, by when, and the cut list.
-6. `docs/HANDOFF.md` — the live log of what each role did and what is next. **Read the last 10 entries before starting.**
-7. Your role prompt in `prompts/` (M1–M4, M5-console).
-Background only (not instructions): `docs/integrations.md`, `docs/research/**`.
+1. `AGENTS.md` (this file): process rules.
+2. `docs/build-plan.md`: features (F1–F24), architecture, rules, demo path. **Wins on scope.**
+3. `lib/domain/types.ts`: the data contract.
+4. `docs/ux-design-plan.md`: mandatory for every screen (navigation, psychology, tokens, anti-slop rules, voice).
+5. `docs/idea.md`: the product story. `docs/research-brief.md`: facts we may say aloud.
+6. `docs/HANDOFF.md`: live log. Read the last 5 entries before starting.
+7. `prompts/BUILD.md`: the build prompt for the next session.
+Background only: `docs/research/**` (pre-pivot research; facts still useful, product ideas there are obsolete).
 
-If these disagree: types.ts > blueprint-v2 > blueprint v1 > design-system > your role prompt. Report the conflict in your handoff entry; never "fix" it silently.
+If two sources disagree: types.ts > build-plan > ux-design-plan > idea. Note the conflict in your handoff entry.
 
-## 2. Non‑negotiables
-- **Fictional data only.** Every name, amount and document is hypothetical and labelled «نموذج افتراضي». NEVER add real people, real firms, real IDs, real bank data.
-- **NEVER commit secrets.** API keys live only in `.env.local` (git-ignored) and Vercel env vars. `.env.example` holds empty names only.
-- **AI only suggests.** Nothing an AI extracts is saved until the user presses «تأكيد». Events store `aiSuggested: true, confirmedByUser: true`.
-- **Nothing is sent automatically** to any authority. The trainee chooses a destination; the file just prints it.
-- **Legal wording:** every legal reference on screen shows «قد تنطبق — تحتاج مراجعة قانونية». Never write a verdict ("the firm violated…"). Facts, sources, evidence levels.
-- **A return request NEVER reduces any retained figure.** An unlinked outgoing transfer is NEVER a return.
-- **Never advise or build features that record people without consent** (possible Anti-Cyber Crime Law issue). Corroboration = ATM withdrawal, messages, timestamped logs, witnesses.
-- **Golden rule:** anything shown live really works (on fictional data); anything not built goes on `/vision` labelled «رؤية مستقبلية». Simulated government integrations always show «محاكاة — يتطلب اتفاقية مع …».
-- **Two-sided:** Insaf protects the trainee AND the integrity of the licence. Integrity alerts (e.g. hours below the minimum) are neutral, shown to trainee + supervisor, never an accusation, never sent automatically.
-- **Silence is never consent:** an undeclared payday is «لم يُؤكَّد», never "received".
-- **AI never rejects a complaint.** It scores completeness and asks for what is missing. Rejection needs two different human admins.
-- **Zones are recommendations.** Only a human `OfficeDecision` changes an office's status, after «حق الرد». Red needs an inspection (`serious`) or a substantiated complaint.
-- **Relocation is the trainee's choice** — never auto-assigned.
-- **Location:** on-device geofence result only (`inside/outside/unavailable/manual`). Never store/send coordinates, never track in background, no selfies/biometrics (PDPL).
-- **Every console state change** appends to the audit chain (`lib/crypto/chain.ts`). The chain proves "unchanged", not "true" — use `CHAIN_NOTE_AR`.
-- **Scope = blueprint v1 §1.1 (F1–F9) + blueprint-v2 §10 pages, scenarios S1–S13, and the v2 contract (approved by BUNYAN 5 Dec 2026).** Nothing else unless BUNYAN approves in writing in `docs/HANDOFF.md`.
+## 2. Non-negotiables
+- **It must look like a real product.** No «تجريبي», «نموذج افتراضي», "demo", "prototype", "mock", "sample" anywhere in the UI. No persona labels. The only framing line is the footer «منصة مقترحة بإشراف الهيئة السعودية للمحامين». Do not use real logos (Najiz, MoJ, SBA, Qiwa, Mudad); entity names appear as plain text only.
+- **Fictional data only.** Every person, office, licence number and court reference is invented. Never add real people, firms, IDs or bank data.
+- **No secrets in git.** `GEMINI_API_KEY` lives in `.env.local` and Vercel only.
+- **AI assists, humans decide.** AI extracts, summarises and flags missing info. It never rejects a report, never changes a status by itself, and its output shows «اقتراح آلي — يحتاج تأكيدك» until a human confirms.
+- **Najiz check has three states only:** «حضور مؤكَّد» / «تحتاج مراجعة» / «بيانات التحقق غير متاحة». An unavailable record is never a rejection; it asks for clarification.
+- **Confidential reports are invisible to the office and supervisor**, including their existence and status. Office pages read data only through `officeView()`.
+- **Escalation rule:** late report → justification requested; 3 months with no report, contact or justification → referred to the authority. A justification pauses; it never deletes history.
+- **Risk scores and badges are recommendations.** Only a human inspection outcome changes an office's standing.
+- **Seat terms are published before interviews** and cannot change after a match.
+- **No location tracking, no selfies, no biometrics.** Verification comes from official records.
+- **Legal wording:** cite articles as facts («وفق المادة 34 من اللائحة التنفيذية لنظام المحاماة»). Never write a verdict about a person or office.
+- **Western digits** everywhere in the UI.
 
-## 3. Ownership (edit only what your role owns)
-| Path | Owner |
+## 3. Ownership
+BUNYAN owns everything and merges every PR. If several agents run at once, split by folder and say so in `docs/HANDOFF.md` before starting:
+| Area | Paths |
 |---|---|
-| `lib/types.ts` | **Frozen.** Change only via §4 |
-| `lib/engine/**`, `lib/legal/map.ts`, `lib/routing.ts`, `tests/**` (except `tests/ai*`, `tests/crypto*`), `lib/fixtures/scenarios.ts`, `lib/fixtures/network.ts` | M3 Engine |
-| `lib/legal/refs.ts`, `lib/legal/tips.ts` (text content) | M5 Legal (M3 may wire, not reword) |
-| `lib/fixtures/sara.ts`, `public/demo-docs/**`, `lib/crypto/**`, `lib/ai/**`, `app/api/**`, `tests/ai*`, `tests/crypto*`, Vercel/deploy config | M4 Data/Crypto/AI |
-| `lib/store.ts`, `app/login/**`, `app/today/**`, `app/case/new/**`, `app/case/[id]/page.tsx`, `app/case/[id]/result/**`, `app/case/[id]/complaint/**`, `app/case/[id]/relocate/**`, `app/help/**`, `components/journey/**` | M1 Frontend A (trainee app) |
-| `app/page.tsx`, `app/layout.tsx`, `app/globals.css`, `app/ui/**`, `app/case/[id]/file/**`, `app/verify/**`, `app/tests/**`, `app/vision/**`, `components/ui/**`, `components/outputs/**` | M2 Frontend B (design system + outputs) |
-| `lib/platform-store.ts`, `app/supervisor/**`, `app/admin/**`, `components/console/**` | M5-console (driven by M5; M6 backup) |
-| `AGENTS.md`, `docs/**`, `prompts/**`, `package.json` dependencies | M6 BUNYAN (others append to `docs/HANDOFF.md` only) |
+| Domain | `lib/domain/**`, `lib/data/**`, `lib/integrations/**`, `tests/**` |
+| Trainee | `app/trainee/**` |
+| Office | `app/office/**` |
+| Authority + inspector | `app/authority/**`, `app/inspector/**`, `app/api/**`, `lib/ai/**` |
+| Shell + design system | `app/page.tsx`, `app/layout.tsx`, `app/login/**`, `app/globals.css`, `components/**` |
 
-Need a change in a file you don't own? Write a **REQUEST** entry in `docs/HANDOFF.md` addressed to the owner and continue with a local workaround (e.g. a fixture or a mock) — do not edit their file.
-
-## 4. Changing the contract (`lib/types.ts`)
-Additive optional fields only, and only after a `CONTRACT-CHANGE` entry in `docs/HANDOFF.md` approved by M6. Never rename or remove a field. Helper types go under the "Non-frozen helper types" comment.
+## 4. The contract (`lib/domain/types.ts`)
+Additive optional fields only after the foundation PR. Never rename or remove a field. Write the change in your handoff entry.
 
 ## 5. Engineering rules
-- Stack is fixed: Next.js App Router + TypeScript (strict), Tailwind v4, Zustand (persist), Zod, Vitest, qrcode.react, papaparse, date-fns. AI = **Gemini via REST** (`lib/ai/gemini.ts`, `GEMINI_API_KEY`); `@anthropic-ai/sdk` is unused (removal = M6 call). **Ask M6 before adding any dependency.** shadcn/ui components may be added by M2 into `components/ui`.
-- UI is **Arabic, RTL** (`dir="rtl"` is set in the layout). Use logical Tailwind classes (`ms-`, `me-`, `ps-`, `pe-`, `text-start`). Numbers/hashes/code in `dir="ltr"` spans.
-- `lib/engine` is pure: no React, no `window`, no `Date.now()` inside rules (pass `now`).
-- Import the engine via `@/lib/engine`, never deep paths from UI.
-- Every number shown to a user must have «مصدر الرقم» (use `Figure.sources`).
-- Thresholds live only in `lib/engine/rules.ts`.
-- Client components: add `"use client"` at the top; read state via `useCaseStore`.
-- No database, no real auth, no external calls except `/api/extract` and `/api/triage` (both work offline via fallback).
-- Two client stores: `useCaseStore` (M1: trainee cases) and `usePlatformStore` (M5-console: role, offices, complaints, inspections, decisions, tickets, audit). Never duplicate state between them.
+- Stack (fixed): Next.js 16 App Router, TypeScript strict, Tailwind v4, Zustand (persist), Zod, Vitest, lucide-react, date-fns, qrcode.react. Gemini via REST (`lib/ai/gemini.ts`). Ask BUNYAN before adding a dependency.
+- Arabic RTL. Logical classes only (`ms-`, `pe-`, `start`, `end`). Numbers, dates and references in `dir="ltr"` spans with `num`.
+- `lib/domain` is pure: no React, no `window`, no `Date.now()` (pass `now`). Thresholds live only in `lib/domain/rules.ts`.
+- All mutable state is in `lib/store.ts`; the signed-in account is in `lib/session.ts`. Do not duplicate state.
+- Every page uses `PortalShell` (via the portal `layout.tsx`) and starts with `PageHeader` (title, one-line purpose, ≤ 1 primary action).
+- Navigation lives in `components/shell/nav.ts`. A nav item stays `ready: false` until its page ships; flip it in the same PR.
+- Use the shared components in `components/ui` (Chip, BrickBar, PageHeader, Stat, Section, SourceTag, Explain, EmptyState). Same job, same component.
+- Every number on screen has a source line (`SourceTag` or `Stat.source`).
+- No database, no real auth, no external calls except `/api/assist` (Gemini, with offline fallback).
 
 ## 6. Git workflow
-- `main` is always green and deployable. Never push to `main` directly; never force-push.
-- Branch: `m<N>/<short-feature>` (e.g. `m1/add-event-drawer`). Small PRs (≤ ~400 lines). PR title: `[M1] Add event drawer`.
-- Before every commit, run and pass: `npm run typecheck && npm run lint && npm test` and before a PR also `npm run build`.
-- Rebase on `main` before opening a PR. BUNYAN (M6) reviews and merges.
-- Commit messages: imperative, one line, prefixed with role: `M3: add HOURS_OVER_LIMIT rule`.
+- `main` deploys to production (Vercel project `hema` → https://hema-sigma-one.vercel.app). Keep it green.
+- Work on a branch, open a PR, BUNYAN merges (merge commit). Never force-push.
+- Before every commit: `npm run typecheck && npm run lint && npm test`. Before a PR also `npm run build`.
+- Commit messages: imperative, one line (`Add monthly report form`).
+- Note: `next dev` may rewrite this file. Restore it with `git checkout AGENTS.md` before committing.
 
-## 7. Handoff system (mandatory)
-At the **end of every agent session** (and whenever you stop mid-task), append an entry to the TOP of the log in `docs/HANDOFF.md` using exactly this template:
-
+## 7. Handoff (mandatory)
+At the end of every session, add an entry to the TOP of `docs/HANDOFF.md`:
 ```
-### [YYYY-MM-DD HH:MM Riyadh] M<N> — <one-line summary>
-- Branch/PR: <branch> / <PR link or "not opened">
-- Done: <bullets, each verifiable>
+### [YYYY-MM-DD HH:MM Riyadh] <who> — <one-line summary>
+- Branch/PR: <branch> / <link or "not opened">
+- Done: <verifiable bullets>
 - Checks: typecheck ✓/✗ · lint ✓/✗ · test ✓/✗ (N passed) · build ✓/✗
-- Next: <the next concrete step for this role>
-- Blocked by / REQUEST to M<X>: <what you need, or "none">
-- Contract/scope questions for M6: <or "none">
+- Next: <the next concrete step>
+- Open questions for BUNYAN: <or "none">
 ```
-Never edit or delete another role's entry. If you consumed someone's REQUEST, reply in your own entry with `RESOLVES: <their entry title>`.
 
-## 8. Stop and ask your human before
-Deleting files, adding a dependency, editing a file you don't own, changing `lib/types.ts`, changing a threshold, adding any legal text, touching deploy/env settings, or any action outside this repo. If checks fail 3 times in a row on the same error, stop and write a handoff entry describing it.
-
-## 9. Milestones (Riyadh time)
-See `docs/TASKS.md` for the per-role board. Fri 4 Dec: v1 contract + Sara ✓ · Sat 5 Dec 00:30: v2 contract + engine baseline ✓ · **Sat 11 AM:** design system (M2) + platform store (M5) merged · **Sat 2 PM:** /today + /supervisor + /admin queue on fixtures; Gemini deployed · **Sat 9 PM:** full v2 demo path end-to-end (blueprint-v2 §11) · Sun 2 PM: lawyer review + cut-list decision · **Sun 6 PM: feature freeze** (bug fixes only after) · Mon 7 Dec 9 AM: present.
+## 8. Stop and ask BUNYAN before
+Deleting files outside your area, adding a dependency, changing a threshold or the contract, adding legal text, touching deploy or env settings, or anything outside this repo. If checks fail 3 times on the same error, stop and write a handoff entry.

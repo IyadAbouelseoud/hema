@@ -16,6 +16,7 @@ export function PortalShell({ role, children }: { role: Role; children: ReactNod
   const account = useAccount();
   const router = useRouter();
   const path = usePathname();
+  const trainees = useStore((s) => s.trainees);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -27,7 +28,8 @@ export function PortalShell({ role, children }: { role: Role; children: ReactNod
     return <div className="grid min-h-screen place-items-center text-ink-2" aria-busy="true">جارٍ التحميل…</div>;
   }
 
-  const items = NAV[role].filter((i) => i.ready);
+  const stage = role === "trainee" ? trainees.find((t) => t.id === account.refId)?.stage : undefined;
+  const items = NAV[role].filter((i) => i.ready && (!i.stages || !stage || i.stages.includes(stage)));
   const active = (href: string) => (href === PORTAL_HOME[role] ? path === href : path.startsWith(href));
 
   return (

@@ -3,8 +3,8 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type {
-  AuditEntry, ConfidentialReport, Contact, Inspection, Invitation, Justification, MatchRound, MonthlyReport,
-  Role, Seat, Task, Trainee,
+  AuditEntry, Contact, Inspection, Invitation, Justification, MatchRound, MonthlyReport,
+  Role, Seat, SessionClaim, Task, Trainee,
 } from "@/lib/domain/types";
 import * as seed from "@/lib/data/seed";
 import { appendEntry } from "@/lib/crypto/chain";
@@ -16,17 +16,18 @@ export interface DataState {
   reports: MonthlyReport[];
   justifications: Justification[];
   contacts: Contact[];
-  confidential: ConfidentialReport[];
   inspections: Inspection[];
   invitations: Invitation[];
   matchRounds: MatchRound[];
+  savedSeats: Record<string, string[]>;   // traineeId → saved seatIds
   audit: AuditEntry[];
 }
 
 const initial = (): DataState => structuredClone({
   trainees: seed.TRAINEES, seats: seed.SEATS, tasks: seed.TASKS, reports: seed.REPORTS,
-  justifications: seed.JUSTIFICATIONS, contacts: seed.CONTACTS, confidential: seed.CONFIDENTIAL,
-  inspections: seed.INSPECTIONS, invitations: seed.INVITATIONS, matchRounds: seed.MATCH_ROUNDS, audit: [],
+  justifications: seed.JUSTIFICATIONS, contacts: seed.CONTACTS,
+  inspections: seed.INSPECTIONS, invitations: seed.INVITATIONS, matchRounds: seed.MATCH_ROUNDS,
+  savedSeats: {}, audit: [],
 });
 
 interface Actions {
@@ -34,6 +35,18 @@ interface Actions {
   upsertReport: (r: MonthlyReport) => void;
   setReportStatus: (id: string, status: MonthlyReport["status"], note?: string, at?: string) => void;
   invite: (inv: Invitation) => void;
+  setInvitationStatus: (id: string, status: Invitation["status"]) => void;
+  updateTrainee: (id: string, patch: Partial<Trainee>) => void;
+  addTask: (t: Task) => void;
+  updateSession: (reportId: string, sessionId: string, patch: Partial<SessionClaim>) => void;
+  addJustification: (j: Justification) => void;
+  addContact: (c: Contact) => void;
+  addInspection: (i: Inspection) => void;
+  updateInspection: (id: string, patch: Partial<Inspection>) => void;
+  toggleSavedSeat: (traineeId: string, seatId: string) => void;
+  setTraineeRanks: (roundId: string, traineeId: string, seatIds: string[]) => void;
+  setSeatRanks: (roundId: string, seatId: string, traineeIds: string[]) => void;
+  setMatchResult: (roundId: string, result: Record<string, string | null>) => void;
   log: (x: { actor: string; role: Role; action: string; refId: string; payload: unknown }) => Promise<void>;
 }
 
@@ -41,24 +54,42 @@ export const useStore = create<DataState & Actions>()(persist((set, get) => ({
   ...initial(),
   reset: () => set(initial()),
   upsertReport: (r) => set((s) => ({ reports: [...s.reports.filter((x) => x.id !== r.id), r] })),
-  setReportStatus: (id, status, note, at) => set((s) => ({
-    reports: s.reports.map((r) => r.id === id ? { ...r, status, reviewNote: note ?? r.reviewNote, reviewedAt: at ?? r.reviewedAt } : r),
-  })),
+  setReportStatus: (id, status, note, at) => set((s) => {
+    const report = s.reports.find((r) => r.id === id);
+    return {
+      reports: s.reports.map((r) => r.id === id ? { ...r, status, reviewNote: note ?? r.reviewNote, reviewedAt: at ?? r.reviewedAt } : r),
+      // An approved report approves the plan tasks it lists.
+      tasks: status === "approved" && report ? s.tasks.map((k) => report.taskIds.includes(k.id) ? { ...k, status: "approved" } : k) : s.tasks,
+    };
+  }),
   invite: (inv) => set((s) => ({ invitations: [...s.invitations, inv] })),
+  setInvitationStatus: (id, status) => set((s) => ({ invitations: s.invitations.map((i) => i.id === id ? { ...i, status } : i) })),
+  updateTrainee: (id, patch) => set((s) => ({ trainees: s.trainees.map((t) => t.id === id ? { ...t, ...patch } : t) })),
+  addTask: (t) => set((s) => ({ tasks: [...s.tasks, t] })),
+  updateSession: (reportId, sessionId, patch) => set((s) => ({
+    reports: s.reports.map((r) => r.id !== reportId ? r : { ...r, sessions: r.sessions.map((x) => x.id === sessionId ? { ...x, ...patch } : x) }),
+  })),
+  addJustification: (j) => set((s) => ({ justifications: [...s.justifications, j] })),
+  addContact: (c) => set((s) => ({ contacts: [...s.contacts, c] })),
+  addInspection: (i) => set((s) => ({ inspections: [...s.inspections, i] })),
+  updateInspection: (id, patch) => set((s) => ({ inspections: s.inspections.map((i) => i.id === id ? { ...i, ...patch } : i) })),
+  toggleSavedSeat: (traineeId, seatId) => set((s) => {
+    const cur = s.savedSeats[traineeId] ?? [];
+    return { savedSeats: { ...s.savedSeats, [traineeId]: cur.includes(seatId) ? cur.filter((x) => x !== seatId) : [...cur, seatId] } };
+  }),
+  setTraineeRanks: (roundId, traineeId, seatIds) => set((s) => ({
+    matchRounds: s.matchRounds.map((m) => m.id !== roundId ? m : { ...m, traineeRanks: { ...m.traineeRanks, [traineeId]: seatIds } }),
+  })),
+  setSeatRanks: (roundId, seatId, traineeIds) => set((s) => ({
+    matchRounds: s.matchRounds.map((m) => m.id !== roundId ? m : { ...m, seatRanks: { ...m.seatRanks, [seatId]: traineeIds } }),
+  })),
+  setMatchResult: (roundId, result) => set((s) => ({
+    matchRounds: s.matchRounds.map((m) => m.id !== roundId ? m : { ...m, result, status: "matched" }),
+  })),
   log: async (x) => {
     const audit = await appendEntry(get().audit, { ...x, at: new Date().toISOString() });
     set({ audit });
   },
-}), { name: "bunyan-data-v1" }));
-
-/**
- * The office/supervisor view of the data. Confidential reports are removed here, at the source,
- * so no office page can ever read them (tested in tests/store.test.ts).
- */
-export function officeView<T extends DataState>(s: T): Omit<T, "confidential"> {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { confidential: _hidden, ...rest } = s;
-  return rest;
-}
+}), { name: "bunyan-data-v3" }));
 
 export const initialData = initial;

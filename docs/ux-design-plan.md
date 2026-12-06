@@ -40,8 +40,8 @@ Design target: every screen answers three questions in under five seconds: **Whe
    | الرئيسية | الرئيسية | نظرة عامة | زيارات اليوم |
    | الفرص | المتدربون | التقارير والتحقق | الزيارات السابقة |
    | التقرير الشهري | البحث في السجل | التصعيد والتفتيش | |
-   | الرخصة | المقاعد والخطط | البلاغات السرية | |
-   | ملفي | | المطابقة | |
+   | الرخصة | المقاعد والخطط | المطابقة | |
+   | ملفي | | | |
 
 4. **Every page starts with the same header:** title as a task or a place («تقرير نوفمبر»), one sentence on what it is for, and at most one primary button. Nested pages show a back link with the parent's name («→ التقرير الشهري»).
 5. **Home = next action.** Each portal home opens with one large "next step" card, then status, then everything else. No feature tour.
@@ -62,7 +62,6 @@ Design target: every screen answers three questions in under five seconds: **Whe
 | **Recognition over recall** | Plan items are picked from a list; Najiz references are suggested, not typed from memory. |
 | **Loss framing, gently** | «تبقّى ٣ أيام لرفع تقرير نوفمبر» rather than alarming red banners. |
 | **Social proof, real only** | Seat cards show verified facts («٩٢٪ من تقارير هذا المكتب في وقتها»), never fake reviews. |
-| **Safety for reporters** | The confidential report screen states, before the form, who can see it and who cannot. |
 | **Peak-end rule** | Submitting a report or completing a passport item ends on a calm, specific confirmation with the brick laid. |
 
 Never: dark patterns, fake urgency, streaks that shame, confetti.
@@ -116,7 +115,7 @@ Arabic, short, direct, respectful. Verbs first on buttons («ارفع التقر
 4. **Monthly report:** 3-step stepper; sessions show the Najiz check badge inline after entry; gaps step shows recommended modules with «يُحتسب في: بند ٤ — القضايا العمالية».
 5. **Licence passport:** list of requirements, each row: title, source tag, status chip, action. Sticky bottom bar «قدّم طلب الرخصة» disabled with reason until complete.
 6. **Office registry search:** filters as chips at top; result cards: name, city, readiness bricks, courses, availability, «ادعُ للمقابلة».
-7. **Authority overview:** 4 stat tiles (with source line), escalation list, verification mix bar, confidential reports count. Dense tables on desktop, stacked cards on mobile.
+7. **Authority overview:** 4 stat tiles (with source line), escalation list, verification mix bar, scheduled inspections. Dense tables on desktop, stacked cards on mobile.
 8. **Inspector visit:** full-width mobile; office card, reason for visit, checklist with yes/no/note, «أرسل النتيجة».
 
 ## Part G. Review checklist (run before each PR)

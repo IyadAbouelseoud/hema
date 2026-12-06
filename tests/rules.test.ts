@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkSession, escalation, lastDueMonth, licencePassport, planGaps, riskScore, REFERRAL_MONTHS } from "@/lib/domain/rules";
-import { CONFIDENTIAL, INSPECTIONS, NAJIZ_SESSIONS, OFFICES, PLANS, REPORTS, TRAINEES } from "@/lib/data/seed";
-import { initialData, officeView } from "@/lib/store";
+import { INSPECTIONS, NAJIZ_SESSIONS, OFFICES, PLANS, REPORTS, TRAINEES } from "@/lib/data/seed";
 
 const now = new Date("2026-12-07T09:00:00Z");
 const t = (id: string) => TRAINEES.find((x) => x.id === id)!;
@@ -67,16 +66,8 @@ describe("licence passport", () => {
 });
 
 describe("risk score", () => {
-  it("ranks the office with a referred trainee and an open confidential report highest", () => {
-    const scores = OFFICES.map((office) => riskScore({ office, trainees: TRAINEES, reports: REPORTS, justifications: [], contacts: [], confidential: CONFIDENTIAL, inspections: INSPECTIONS, now }).score);
+  it("ranks the office with a referred trainee highest", () => {
+    const scores = OFFICES.map((office) => riskScore({ office, trainees: TRAINEES, reports: REPORTS, justifications: [], contacts: [], inspections: INSPECTIONS, now }).score);
     expect(Math.max(...scores)).toBe(scores[1]);
-  });
-});
-
-describe("confidentiality", () => {
-  it("the office view never contains confidential reports", () => {
-    const view = officeView(initialData());
-    expect("confidential" in view).toBe(false);
-    expect(JSON.stringify(view)).not.toContain(CONFIDENTIAL[0].text);
   });
 });

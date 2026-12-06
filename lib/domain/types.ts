@@ -171,23 +171,6 @@ export interface LearningModule {
   countsToward: PlanCategory;
 }
 
-export type ConfidentialCategory = "unrelated_tasks" | "hours" | "pay" | "supervision" | "conduct" | "other";
-export type ConfidentialStatus = "received" | "needs_info" | "in_review" | "inspection" | "closed";
-
-/** Never selectable from the office or supervisor side (see lib/store.ts selectors + tests). */
-export interface ConfidentialReport {
-  id: string;
-  traineeId: string;
-  officeId: string;
-  category: ConfidentialCategory;
-  text: string;
-  createdAt: string;
-  status: ConfidentialStatus;
-  ai?: { summary: string; missing: string[]; mode: "gemini" | "rules" };
-  assignee?: string;
-  history: { at: string; by: string; action: string }[];
-}
-
 export type InspectionOutcome = "compliant" | "notes" | "follow_up";
 export type InspectionStatus = "scheduled" | "done";
 

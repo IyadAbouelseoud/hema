@@ -1,8 +1,8 @@
 // Pure rules. No React, no window, no Date.now(): pass `now`. Thresholds live ONLY here.
 import type {
+  InspectionOutcome, ReportStatus, SessionRole, TaskStatus,
   Contact, Justification, LearningModule, LicenceRequirement, MonthlyReport, Office, Plan, PlanItem,
   PracticeArea, SessionCheck, SessionClaim, SourceKey, Task, Trainee, EscalationStage, Inspection,
-  ConfidentialReport,
 } from "./types";
 
 // ── Thresholds ──────────────────────────────────────────────────────────────
@@ -30,10 +30,24 @@ export const ESCALATION_LABEL: Record<EscalationStage, string> = {
   on_track: "منتظم", late: "تقرير متأخر", justification_requested: "طُلب تبرير", paused: "تبرير مقدَّم", referred: "مُحال للهيئة",
 };
 
+export const REPORT_STATUS_LABEL: Record<ReportStatus, string> = {
+  draft: "مسودة", submitted: "بانتظار اعتماد المشرف", approved: "معتمد", returned: "أُعيد بملاحظة",
+};
+
+export const TASK_STATUS_LABEL: Record<TaskStatus, string> = { assigned: "مسندة", done: "منجزة", approved: "معتمدة" };
+
+export const SESSION_ROLE_LABEL: Record<SessionRole, string> = { listener: "مستمع", assisting: "مساعد", pleading: "مترافع" };
+
+export const OUTCOME_LABEL: Record<InspectionOutcome, string> = { compliant: "ملتزم", notes: "ملاحظات", follow_up: "يحتاج متابعة" };
+
 // ── Months ──────────────────────────────────────────────────────────────────
 const AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
 export const monthKey = (d: Date) => `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
 export const monthLabel = (m: string) => { const [y, mm] = m.split("-").map(Number); return `${AR_MONTHS[mm - 1]} ${y}`; };
+export const monthName = (m: string) => AR_MONTHS[Number(m.split("-")[1]) - 1];
+/** "2026-11-09" or a full ISO time → «9 نوفمبر 2026» (Western digits). */
+export const dateLabel = (iso: string) => { const [y, mm, d] = iso.slice(0, 10).split("-").map(Number); return `${d} ${AR_MONTHS[mm - 1]} ${y}`; };
+export const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 export function addMonths(m: string, n: number): string {
   const [y, mm] = m.split("-").map(Number);
   const d = new Date(Date.UTC(y, mm - 1 + n, 1));
@@ -129,7 +143,7 @@ export function recommendModules(gaps: PlanItem[], catalogue: LearningModule[]) 
 // ── Office risk score (recommendation only; a human inspection decides) ─────
 export function riskScore(ctx: {
   office: Office; trainees: Trainee[]; reports: MonthlyReport[]; justifications: Justification[]; contacts: Contact[];
-  confidential: ConfidentialReport[]; inspections: Inspection[]; now: Date;
+  inspections: Inspection[]; now: Date;
 }): { score: number; factors: { label: string; points: number }[] } {
   const mine = ctx.trainees.filter((t) => t.officeId === ctx.office.id);
   const factors: { label: string; points: number }[] = [];
@@ -141,8 +155,6 @@ export function riskScore(ctx: {
   const sessions = ctx.reports.filter((r) => mine.some((t) => t.id === r.traineeId)).flatMap((r) => r.sessions);
   const unverified = sessions.filter((s) => s.check && s.check !== "confirmed").length;
   if (sessions.length && unverified / sessions.length > 0.4) factors.push({ label: "أكثر من 40% من الجلسات غير مؤكدة", points: 15 });
-  const open = ctx.confidential.filter((c) => c.officeId === ctx.office.id && c.status !== "closed").length;
-  if (open) factors.push({ label: `${open} بلاغ سري مفتوح`, points: 20 * open });
   const last = ctx.inspections.filter((i) => i.officeId === ctx.office.id && i.status === "done").sort((a, b) => b.date.localeCompare(a.date))[0];
   if (last?.outcome === "follow_up") factors.push({ label: "آخر زيارة تطلّبت متابعة", points: 20 });
   if (last?.outcome === "compliant") factors.push({ label: "آخر زيارة: ملتزم", points: -10 });
@@ -158,12 +170,13 @@ export function licencePassport(t: Trainee, ctx: { reports: MonthlyReport[]; now
   const req = (key: string, title: string, source: SourceKey, status: LicenceRequirement["status"], detail: string): LicenceRequirement => ({ key, title, source, status, detail });
   return [
     req("najiz_registration", "تسجيل المتدرب لدى المشرف", "najiz", t.najizRegisteredAt ? "done" : "missing",
-      t.najizRegisteredAt ? `مسجّل منذ ${t.najizRegisteredAt}` : "يسجّلك المشرف خلال 5 أيام من التعاقد"),
+      t.najizRegisteredAt ? `مسجّل منذ ${dateLabel(t.najizRegisteredAt)}` : "يسجّلك المشرف خلال 5 أيام من التعاقد"),
     req("contract", "عقد العمل موثّق", "qiwa", ctx.contractInQiwa ? "done" : "missing", ctx.contractInQiwa ? "عقد ساري" : "لم يظهر عقد ساري"),
     req("gosi", "التسجيل في التأمينات الاجتماعية", "gosi", ctx.gosiActive ? "done" : "missing", ctx.gosiActive ? "اشتراك نشط" : "لا يوجد اشتراك"),
     req("plan", "خطة تدريب معتمدة من الهيئة", "sba", t.planId ? "done" : "missing", t.planId ? "معتمدة" : "بانتظار الخطة"),
     req("experience", "مدة الخبرة العملية (24 شهرًا)", "bunyan", monthsTrained >= 24 ? "done" : monthsTrained > 0 ? "in_progress" : "missing", `${monthsTrained} من 24 شهرًا`),
-    req("reports", "التقارير الشهرية المعتمدة", "bunyan", owed.length && approved >= owed.length ? "done" : approved > 0 ? "in_progress" : "missing", `${approved} من ${owed.length} تقريرًا`),
+    req("reports", "التقارير الشهرية المعتمدة", "bunyan", owed.length && approved >= owed.length ? "done" : approved > 0 ? "in_progress" : "missing",
+      owed.length ? `${Math.min(approved, owed.length)} من ${owed.length} تقريرًا` : "تبدأ مع أول شهر تدريب"),
     req("theoretical", "الحد الأدنى من التدريب النظري", t.theoretical.track === "jtc" ? "jtc" : "sba",
       t.theoretical.progressPct >= 100 ? "done" : t.theoretical.progressPct > 0 ? "in_progress" : "missing",
       t.theoretical.track === "none" ? "اختر الاعتماد المهني أو برنامج تطوير المحامين" : `${t.theoretical.progressPct}% مكتمل`),

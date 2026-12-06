@@ -58,9 +58,8 @@ Driver opens https://hema-sigma-one.vercel.app on a laptop, browser zoom 110%, d
 | 4:55 | Office: registry search (Jeddah, commercial, available) → «ادعُ للمقابلة» | «ومكتب يحتاج متدربًا؟ يبحث في سجل المتدربين مباشرة، بدون إعلان وظيفة.» |
 | 5:20 | Switch → authority overview | «هذه لوحة الهيئة: كل متدرب، كل مكتب، كل تقرير.» |
 | 5:40 | Escalations: trainee silent 3 months → assign inspector | «ثلاثة أشهر بلا تقرير ولا تبرير؟ تُحال الحالة للهيئة تلقائيًا، والقرار لإنسان.» |
-| 6:00 | Confidential report: AI summary + missing info → request info | «البلاغ السري لا يراه المكتب ولا المشرف. الذكاء الاصطناعي يرتب ويطلب الناقص، ولا يرفض أي بلاغ.» |
 | 6:25 | Inspector on phone width: visit + checklist → submit | «مفتش الهيئة، مثل مفتش البلدية: الزيارة بحسب درجة المخاطر، وقائمة تحقق على الجوال.» |
-| 6:45 | (if built) Match round → results | «وكل ربع سنة، دورة مطابقة.» |
+| 6:45 | Match round → results | «وكل ربع سنة، دورة مطابقة.» |
 
 ## 5. Why it works (7:00–8:00), legal member
 
@@ -90,7 +89,7 @@ Driver opens https://hema-sigma-one.vercel.app on a laptop, browser zoom 110%, d
 | Doesn't matching force trainees into offices? | No. Trainees rank only offices they want; unmatched trainees keep searching in the registry. | Lead |
 | What about trainees who fake attendance? | The same Najiz check and supervisor sign-off protect the licence; the platform watches both sides. | Legal |
 | The AI could be wrong. | It never decides. It extracts and flags; a human verifies, and every action is logged. | Tech |
-| Privacy? | Minimum data, no location tracking, confidential reports hidden from the office by design. | Legal |
+| Privacy? | Minimum data, no location tracking, rank lists hidden from offices by design. | Legal |
 | Isn't the 3-month rule too slow? | Lateness triggers a justification request immediately; 3 months is the point of referral, set by the هيئة and adjustable. | Legal |
 | Who pays for the stipend via Mudad? | That is a policy proposal for the future, modelled on HRDF support programs; the platform is ready to record it. | Lead |
 | What exists today vs. vision? | Everything you saw works end to end on test data; real integrations need agreements. | Lead |

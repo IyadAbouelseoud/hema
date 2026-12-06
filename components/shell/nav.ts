@@ -1,11 +1,11 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  Briefcase, ClipboardCheck, FileText, Home, Landmark, LayoutDashboard, ListChecks, Lock, MapPinned, Search,
+  Briefcase, ClipboardCheck, FileText, Home, Landmark, LayoutDashboard, ListChecks, MapPinned, Search,
   Shuffle, UserRound, Users, History,
 } from "lucide-react";
-import type { Role } from "@/lib/domain/types";
+import type { Role, TraineeStage } from "@/lib/domain/types";
 
-export interface NavItem { href: string; label: string; icon: LucideIcon; ready: boolean }
+export interface NavItem { href: string; label: string; icon: LucideIcon; ready: boolean; stages?: TraineeStage[] }
 
 export const PORTAL_NAME: Record<Role, string> = {
   trainee: "بوابة المتدرب", office: "بوابة المكتب", authority: "بوابة الهيئة", inspector: "بوابة المفتش",
@@ -24,7 +24,7 @@ export const NAV: Record<Role, NavItem[]> = {
   trainee: [
     { href: "/trainee", label: "الرئيسية", icon: Home, ready: true },
     { href: "/trainee/opportunities", label: "الفرص", icon: Briefcase, ready: false },
-    { href: "/trainee/report", label: "التقرير الشهري", icon: FileText, ready: false },
+    { href: "/trainee/report", label: "التقرير الشهري", icon: FileText, ready: false, stages: ["training", "licensing"] },
     { href: "/trainee/licence", label: "الرخصة", icon: Landmark, ready: false },
     { href: "/trainee/profile", label: "ملفي", icon: UserRound, ready: false },
   ],
@@ -38,7 +38,6 @@ export const NAV: Record<Role, NavItem[]> = {
     { href: "/authority", label: "نظرة عامة", icon: LayoutDashboard, ready: true },
     { href: "/authority/reports", label: "التقارير والتحقق", icon: ClipboardCheck, ready: false },
     { href: "/authority/escalations", label: "التصعيد والتفتيش", icon: MapPinned, ready: false },
-    { href: "/authority/confidential", label: "البلاغات السرية", icon: Lock, ready: false },
     { href: "/authority/match", label: "المطابقة", icon: Shuffle, ready: false },
   ],
   inspector: [

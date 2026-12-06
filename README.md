@@ -1,6 +1,6 @@
 # بُنيان (Bunyan) — من التخرّج إلى الرخصة
 
-A proposed Saudi Bar Association platform for trainee lawyers: opportunities and matching, approved training plans, verified monthly reports, field inspection, confidential reports, and the licence path in one place. Team Bunyan, law hackathon, Dec 2026. All data is fictional.
+A proposed Saudi Bar Association platform for trainee lawyers: opportunities and matching, approved training plans, verified monthly reports, field inspection, and the licence path in one place. Team Bunyan, law hackathon, Dec 2026. All data is fictional.
 
 ```bash
 npm install

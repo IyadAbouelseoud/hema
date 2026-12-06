@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { officeView, useStore } from "@/lib/store";
+import { useStore } from "@/lib/store";
 import { appNow, useAccount } from "@/lib/session";
 import { OFFICES, SUPERVISORS } from "@/lib/data/seed";
 import { ESCALATION_LABEL, escalation, monthLabel, AREA_LABEL } from "@/lib/domain/rules";
@@ -13,7 +13,7 @@ const STAGE_TONE: Record<EscalationStage, Tone> = { on_track: "ok", late: "warn"
 
 export default function OfficeHome() {
   const account = useAccount()!;
-  const data = officeView(useStore());              // confidential reports are not part of this view
+  const data = useStore();
   const now = appNow();
   const supervisor = SUPERVISORS.find((s) => s.id === account.refId)!;
   const office = OFFICES.find((o) => o.id === supervisor.officeId)!;

@@ -16,13 +16,13 @@ You are building «بُنيان» (Bunyan), a Saudi Bar Association trainee-lawy
 2. **Licence passport** `/trainee/licence` (F7): `licencePassport` rows with source and status, brick bar, sticky «قدّم طلب الرخصة» disabled with the reason until complete.
 3. **Opportunities** `/trainee/opportunities` (F4, F18 trainee side): seat cards with published terms; save; rank seats for the open match round (drag or up/down buttons); explain that the rank list is confidential.
 4. **Profile / registry** `/trainee/profile` (F3): edit the registry card, visibility toggle, theoretical-training progress (F21).
-5. **Confidential report** (F8): entry from the trainee home and profile, a page that says who can and cannot see it before the form, then submit to `confidential`.
+5. ~~Confidential report (F8)~~: dropped by BUNYAN on 6 Dec 2026. Do not build.
 6. **Office** `/office/trainees` (F12 approve or return with a note), `/office/registry` (F10 filters + «ادعُ للمقابلة» → `invite`), `/office/seats` (F11 assign a task to a trainee from a plan item). Office pages must use `officeView()`.
-7. **Authority** `/authority/reports` (verification queue), `/authority/escalations` (F14 ladder + assign inspector → creates a scheduled `Inspection`), `/authority/confidential` (F17: call `/api/assist` for summary + missing info with rules fallback; actions: request info, open review, send inspector, close with two-person rule), `/authority/match` (F18: run `deferredAcceptance`, show results and the steps in plain Arabic). Every authority action calls `log()`.
+7. **Authority** `/authority/reports` (verification queue), `/authority/escalations` (F14 ladder + assign inspector → creates a scheduled `Inspection`), `/authority/match` (F18: run `deferredAcceptance`, show results and the steps in plain Arabic). Every authority action calls `log()`.
 8. **Inspector** `/inspector/visit/[id]` (F15): `INSPECTION_CHECKLIST` with yes/no/na + note, outcome, findings, submit → office record and risk score update.
 9. **`/api/assist`** route: reuse `lib/ai/gemini.ts`; Zod schemas; offline rules fallback; never returns a decision.
 10. Polish with the checklist in `docs/ux-design-plan.md` Part G at 375 px and 1280 px. Walk the demo path in `docs/build-plan.md` §8 in Chromium (Playwright is pre-installed) and fix anything that breaks.
 
-**Rules that fail review:** any «تجريبي/demo/prototype/mock» text or persona label in the UI; AI deciding anything; a confidential report reachable from the office side; a status without a word; more than one primary button on a page; Eastern Arabic digits; a number without a source line; gradients, glass, emoji, or a generic three-card hero.
+**Rules that fail review:** any «تجريبي/demo/prototype/mock» text or persona label in the UI; AI deciding anything; a status without a word; more than one primary button on a page; Eastern Arabic digits; a number without a source line; gradients, glass, emoji, or a generic three-card hero.
 
 **When done:** open a PR to `main` titled `Build the Bunyan demo path`, add a handoff entry at the top of `docs/HANDOFF.md`, and report the PR link plus what is not built.

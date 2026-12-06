@@ -1,6 +1,6 @@
 // Initial data. Names, offices and references are fictional. Do not add real people, firms or IDs.
 import type {
-  Account, ConfidentialReport, Contact, Inspection, Invitation, Justification, LearningModule, MatchRound,
+  Account, Contact, Inspection, Invitation, Justification, LearningModule, MatchRound,
   MonthlyReport, Office, Plan, Seat, Supervisor, Task, Trainee,
 } from "@/lib/domain/types";
 import type { NajizSessionRecord } from "@/lib/domain/rules";
@@ -8,6 +8,7 @@ import { addMonths } from "@/lib/domain/rules";
 
 export const ACCOUNTS: Account[] = [
   { id: "acc-trainee", role: "trainee", name: "نورة القحطاني", title: "محامية متدربة", orgName: "مكتب أركان العدل للمحاماة", refId: "t1" },
+  { id: "acc-graduate", role: "trainee", name: "عبدالرحمن الحارثي", title: "خريج قانون", orgName: "يبحث عن مقعد تدريب", refId: "t4" },
   { id: "acc-office", role: "office", name: "خالد المالكي", title: "محامٍ مشرف", orgName: "مكتب أركان العدل للمحاماة", refId: "s1" },
   { id: "acc-authority", role: "authority", name: "ريم السبيعي", title: "مختصة متابعة التدريب", orgName: "الإدارة العامة لشؤون المتدربين", refId: "staff-1" },
   { id: "acc-inspector", role: "inspector", name: "ياسر البقمي", title: "مفتش ميداني", orgName: "إدارة الرقابة الميدانية — جدة", refId: "insp-1" },
@@ -151,13 +152,6 @@ export const NAJIZ_SESSIONS: NajizSessionRecord[] = [
 
 export const JUSTIFICATIONS: Justification[] = [];
 export const CONTACTS: Contact[] = [];
-
-export const CONFIDENTIAL: ConfidentialReport[] = [{
-  id: "c1", traineeId: "t6", officeId: "o2", category: "unrelated_tasks",
-  text: "منذ ثلاثة أشهر لا أحضر أي جلسات. أغلب عملي استقبال المراجعين وتنسيق المواعيد، ولم أُكلَّف بأي لائحة. طلبت من المشرفة تعديل المهام ولم يتغير شيء.",
-  createdAt: "2026-11-29T10:14:00Z", status: "received",
-  history: [{ at: "2026-11-29T10:14:00Z", by: "النظام", action: "استُلم البلاغ" }],
-}];
 
 export const INSPECTIONS: Inspection[] = [
   { id: "v1", officeId: "o4", inspectorId: "insp-1", reason: "زيارة دورية: لم يُزر المكتب منذ أكثر من سنة", riskAtAssign: 20, date: "2026-12-07", status: "scheduled", checklist: [] },

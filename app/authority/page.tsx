@@ -16,8 +16,8 @@ export default function AuthorityHome() {
   const attention = esc.filter(({ e }) => e.stage !== "on_track").sort((a, b) => b.e.silentMonths - a.e.silentMonths);
   const sessions = s.reports.flatMap((r) => r.sessions).filter((x) => x.check);
   const mix = (["confirmed", "review", "unavailable"] as SessionCheck[]).map((c) => ({ c, n: sessions.filter((x) => x.check === c).length }));
-  const openConfidential = s.confidential.filter((c) => c.status !== "closed").length;
-  const risk = OFFICES.map((office) => ({ office, ...riskScore({ office, trainees: s.trainees, reports: s.reports, justifications: s.justifications, contacts: s.contacts, confidential: s.confidential, inspections: s.inspections, now }) }))
+  const scheduled = s.inspections.filter((i) => i.status === "scheduled").length;
+  const risk = OFFICES.map((office) => ({ office, ...riskScore({ office, trainees: s.trainees, reports: s.reports, justifications: s.justifications, contacts: s.contacts, inspections: s.inspections, now }) }))
     .sort((a, b) => b.score - a.score);
 
   return (
@@ -30,7 +30,7 @@ export default function AuthorityHome() {
         <Stat label="متدربون في التدريب" value={training.length} source="المصدر: ناجز (التسجيل) و بُنيان" />
         <Stat label="مكاتب تدريب" value={OFFICES.length} source="المصدر: وزارة العدل" />
         <Stat label="حالات تحتاج متابعة" value={attention.length} tone={attention.length ? "warn" : undefined} source={`قاعدة التصعيد: ${REFERRAL_MONTHS} أشهر`} />
-        <Stat label="بلاغات سرية مفتوحة" value={openConfidential} tone={openConfidential ? "risk" : undefined} source="لا يطّلع عليها المكتب أو المشرف" />
+        <Stat label="زيارات ميدانية مجدولة" value={scheduled} source="المصدر: إدارة الرقابة الميدانية" />
       </div>
 
       <Section title="تحتاج متابعة" hint={`عند تأخر التقرير يُطلب تبرير. بعد ${REFERRAL_MONTHS} أشهر دون تقرير أو تواصل أو تبرير تُحال الحالة للهيئة.`}>

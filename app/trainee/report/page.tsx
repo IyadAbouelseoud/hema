@@ -369,7 +369,6 @@ function StudyStep({ draft, setDraft, plan, office, tasks, t, placements, report
           <li><span className="num">{draft.sessions.length}</span> جلسات، منها <span className="num">{confirmed}</span> {SESSION_CHECK_LABEL.confirmed}{inPlacement > 0 && <> و<span className="num">{inPlacement}</span> ضمن التدريب التكميلي</>}</li>
           <li><span className="num">{draft.study.reduce((a, s) => a + s.hours, 0)}</span> ساعة دراسة تُحتسب في: {studyItem.title}</li>
         </ul>
-        <p className="mt-2 text-[13px] text-ink-3">يصل التقرير إلى المشرف للاعتماد، وتطّلع الهيئة على نتيجة التحقق من الجلسات والتغطية.</p>
       </div>
     </section>
   );

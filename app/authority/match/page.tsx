@@ -35,8 +35,8 @@ export default function MatchRoundPage() {
       <PageHeader title={round.title} purpose="قوائم ترتيب سرية · خوارزمية القبول المؤجل"
         action={!matched ? <button type="button" className="btn btn-primary" onClick={execute}>شغّل المطابقة واعتمد النتائج</button> : undefined} />
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Stat label="خريجون رتّبوا المقاعد" value={applicants} source="قوائم سرية · المصدر: بُنيان" />
+      <div className="kpis" style={{ "--n": 3 } as React.CSSProperties}>
+        <Stat label="خريجون رتّبوا المقاعد" value={applicants} source="قوائم سرية · المصدر: مِراس" />
         <Stat label="مقاعد منشورة" value={capacity} source={`في ${seats.length} مكاتب · شروط منشورة`} />
         <Stat label="يُغلق الترتيب" value={<span className="text-[22px]">{dateLabel(round.closesAt)}</span>} source={`فُتحت الدورة ${dateLabel(round.opensAt)}`} />
       </div>
@@ -75,7 +75,7 @@ export default function MatchRoundPage() {
             </li>
           ))}
         </ol>
-        <p className="mt-2 text-[13px] text-ink-3">الطريقة نفسها تعتمدها الهيئة السعودية للتخصصات الصحية في مطابقة البورد السعودي (Gale–Shapley).</p>
+        <p className="mt-2 text-[13px] text-ink-3">الطريقة المعتمدة في مطابقة البورد السعودي (Gale–Shapley).</p>
       </Section>
     </div>
   );

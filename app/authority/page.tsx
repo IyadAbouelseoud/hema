@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { AlertTriangle, ArrowLeft, Building2, ClipboardCheck, MapPinned, Shuffle, Users } from "lucide-react";
+import { ArrowLeft, ClipboardCheck, Shuffle } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { appNow } from "@/lib/session";
 import { OFFICES, PLANS } from "@/lib/data/seed";
@@ -32,17 +32,17 @@ export default function AuthorityHome() {
           <Link href="/authority/reports" className="btn btn-primary"><ClipboardCheck size={16} aria-hidden="true" /> قائمة التحقق</Link>
         </>} />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat icon={Users} label="متدربون في التدريب" value={training.length} source="المصدر: ناجز (التسجيل) و بُنيان" />
-        <Stat icon={Building2} label="مكاتب تدريب" value={OFFICES.length} source="المصدر: وزارة العدل" />
-        <Stat icon={AlertTriangle} label="تحتاج متابعة" value={attention.length} tone={attention.length ? "warn" : undefined} source={`قاعدة التصعيد: ${REFERRAL_MONTHS} أشهر`} href="/authority/escalations" />
-        <Stat icon={MapPinned} label="زيارات مجدولة" value={scheduled} source="المصدر: إدارة الرقابة الميدانية" href="/authority/escalations" />
+      <div className="kpis">
+        <Stat label="متدربون في التدريب" value={training.length} source="المصدر: ناجز (التسجيل) و مِراس" />
+        <Stat label="مكاتب تدريب" value={OFFICES.length} source="المصدر: وزارة العدل" />
+        <Stat label="تحتاج متابعة" value={attention.length} tone={attention.length ? "warn" : undefined} source={`قاعدة التصعيد: ${REFERRAL_MONTHS} أشهر`} href="/authority/escalations" />
+        <Stat label="زيارات مجدولة" value={scheduled} source="المصدر: إدارة الرقابة الميدانية" href="/authority/escalations" />
       </div>
 
       {uncovered.length > 0 && (
         <NextStep status="التأسيس الشامل" figure={{ value: uncovered.length, label: "دون تغطية" }}
           title="أنواع قضايا دون تغطية لمتدربي السنة الأولى"
-          action={<Link href="/authority/coverage" className="btn btn-light">معالجة التغطية <ArrowLeft size={16} aria-hidden="true" /></Link>} />
+          action={<Link href="/authority/coverage" className="btn btn-primary">معالجة التغطية <ArrowLeft size={16} aria-hidden="true" /></Link>} />
       )}
 
       <div className="grid gap-x-6 xl:grid-cols-2">

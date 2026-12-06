@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Armchair, ArrowLeft, ClipboardCheck, Search, Users } from "lucide-react";
+import { ArrowLeft, ClipboardCheck, Search } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { appNow, useAccount } from "@/lib/session";
 import { OFFICES, PLANS, SUPERVISORS } from "@/lib/data/seed";
@@ -29,11 +29,11 @@ export default function OfficeHome() {
           {isReady("/office/trainees") && <Link href="/office/trainees" className="btn btn-primary"><ClipboardCheck size={16} aria-hidden="true" /> مراجعة التقارير</Link>}
         </>} />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat icon={ClipboardCheck} tone={waiting.length ? "warn" : undefined} label="بانتظار اعتمادك" value={waiting.length} source="تقارير شهرية مرسلة" href="/office/trainees" />
-        <Stat icon={Users} label="المتدربون لديك" value={<>{trainees.length}<span className="text-[15px] text-ink-3">/{supervisor.traineeCap}</span></>} source="الحد وفق المادة 30 من اللائحة التنفيذية" />
-        <Stat icon={Armchair} label="مقاعد منشورة" value={seats.reduce((a, s) => a + s.openings, 0)} source="المصدر: بُنيان" href="/office/seats" />
-        <Stat icon={Search} label="متاحون في السجل" value={registryCount} source="خريجون أتاحوا ملفاتهم" href="/office/registry" />
+      <div className="kpis">
+        <Stat tone={waiting.length ? "warn" : undefined} label="بانتظار اعتمادك" value={waiting.length} source="تقارير شهرية مرسلة" href="/office/trainees" />
+        <Stat label="المتدربون لديك" value={<>{trainees.length}<span className="text-[15px] text-ink-3">/{supervisor.traineeCap}</span></>} source="الحد وفق المادة 30 من اللائحة التنفيذية" />
+        <Stat label="مقاعد منشورة" value={seats.reduce((a, s) => a + s.openings, 0)} source="المصدر: مِراس" href="/office/seats" />
+        <Stat label="متاحون في السجل" value={registryCount} source="خريجون أتاحوا ملفاتهم" href="/office/registry" />
       </div>
 
       {waiting.length > 0 && <NextStep
@@ -42,8 +42,8 @@ export default function OfficeHome() {
         figure={{ value: waiting.length, label: "تقارير" }}
         body={waiting.length ? "المهام · جلسات ناجز · اعتماد أو إعادة بملاحظة" : undefined}
         action={waiting.length === 0
-          ? (isReady("/office/registry") ? <Link href="/office/registry" className="btn btn-light">ابحث في السجل <ArrowLeft size={18} aria-hidden="true" /></Link> : undefined)
-          : (isReady("/office/trainees") ? <Link href="/office/trainees" className="btn btn-light">راجع التقارير <ArrowLeft size={16} aria-hidden="true" /></Link> : undefined)}
+          ? (isReady("/office/registry") ? <Link href="/office/registry" className="btn btn-primary">ابحث في السجل <ArrowLeft size={18} aria-hidden="true" /></Link> : undefined)
+          : (isReady("/office/trainees") ? <Link href="/office/trainees" className="btn btn-primary">راجع التقارير <ArrowLeft size={16} aria-hidden="true" /></Link> : undefined)}
       />}
 
       {(() => {

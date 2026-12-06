@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ArrowLeft, BookOpen, Briefcase, Shuffle, CalendarClock, FileText, Gavel, Landmark, ListTodo, Mail, Target } from "lucide-react";
+import { ArrowLeft, Briefcase, FileText, Landmark, Mail } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { appNow, useAccount } from "@/lib/session";
 import { OFFICES, PLANS, SUPERVISORS } from "@/lib/data/seed";
@@ -8,7 +8,7 @@ import { REPORT_DUE_DAY, REPORT_STATUS_LABEL, SPECIALIZATION_PICK_MONTH, TASK_ST
 import { passportFor } from "@/lib/passport";
 import { CoverageList } from "@/components/coverage";
 import type { Trainee } from "@/lib/domain/types";
-import { BrickBar, Chip, Meter, NextStep, PageHeader, Ring, Section, SourceTag, Stat } from "@/components/ui";
+import { BrickBar, Chip, Meter, NextStep, PageHeader, Section, SourceTag, Stat } from "@/components/ui";
 import { isReady } from "@/components/shell/nav";
 
 export default function TraineeHome() {
@@ -62,17 +62,16 @@ function TrainingHome({ t }: { t: Trainee }) {
           : returned ? `عدّل تقرير ${monthLabel(openMonth)} وأعد إرساله` : `تقرير ${monthLabel(openMonth)}`}
         body={reportSent ? (openReport!.status === "approved" ? undefined : `بانتظار اعتماد ${supervisor?.name}`)
           : returned ? `ملاحظة المشرف: «${openReport!.reviewNote}»` : "المهام ← الجلسات ← الإرسال"}
-        action={!reportSent && isReady("/trainee/report") ? <Link href="/trainee/report" className="btn btn-light">{returned ? "عدّل التقرير" : openReport ? "أكمل التقرير" : "ابدأ التقرير"} <ArrowLeft size={16} aria-hidden="true" /></Link> : undefined}
+        action={!reportSent && isReady("/trainee/report") ? <Link href="/trainee/report" className="btn btn-primary">{returned ? "عدّل التقرير" : openReport ? "أكمل التقرير" : "ابدأ التقرير"} <ArrowLeft size={16} aria-hidden="true" /></Link> : undefined}
       />
 
-      <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Link href="/trainee/licence" className="card flex flex-col items-start gap-2 p-4 sm:flex-row sm:items-center sm:gap-4">
-          <Ring done={done} total={passport.length} />
-          <span><span className="block text-[13px] font-semibold text-ink-2">متطلبات الرخصة</span><span className="block text-[11.5px] text-ink-3">المصدر: الهيئة وناجز ووزارة العدل</span></span>
-        </Link>
-        <Stat icon={CalendarClock} label="مدة التدريب" value={<>{month}<span className="text-[15px] text-ink-3">/24</span></>} source="المصدر: ناجز (تاريخ التسجيل)" />
-        <Stat icon={Gavel} tone="ok" label="جلسات مؤكدة" value={confirmed} source={`من ${sessions.length} جلسة · ناجز`} />
-        <Stat icon={ListTodo} tone={openTasks ? "info" : undefined} label="مهام مفتوحة" value={openTasks} source="المصدر: خطة التدريب" />
+      <div className="kpis mt-4">
+        <Stat label="متطلبات الرخصة" value={<>{done}<span className="text-[15px] text-ink-3"> من {passport.length}</span></>} source="الهيئة · ناجز · وزارة العدل" href="/trainee/licence">
+          <div className="mt-2"><BrickBar done={done} total={passport.length} /></div>
+        </Stat>
+        <Stat label="مدة التدريب" value={<>{month}<span className="text-[15px] text-ink-3">/24</span></>} source="المصدر: ناجز (تاريخ التسجيل)" />
+        <Stat tone="ok" label="جلسات مؤكدة" value={confirmed} source={`من ${sessions.length} جلسة · ناجز`} />
+        <Stat tone={openTasks ? "info" : undefined} label="مهام مفتوحة" value={openTasks} source="المصدر: خطة التدريب" />
       </div>
 
       <div className="mt-2 grid gap-x-6 xl:grid-cols-[1.25fr_1fr]">
@@ -112,7 +111,7 @@ function TrainingHome({ t }: { t: Trainee }) {
 
         <div>
           {year === 1 && plan && office && (
-            <Section title="التأسيس الشامل" hint="تشترط الهيئة في السنة الأولى حضور كل أنواع القضايا في الخطة. ما لا يغطيه مكتبك يُغطّى بتدريب تكميلي. المصدر: بُنيان وناجز.">
+            <Section title="التأسيس الشامل" hint="تشترط الهيئة في السنة الأولى حضور كل أنواع القضايا في الخطة. ما لا يغطيه مكتبك يُغطّى بتدريب تكميلي. المصدر: مِراس وناجز.">
               <div id="coverage" className="scroll-mt-24"><CoverageList t={t} plan={plan} office={office} placements={placements} tasks={tasks} reports={reports} /></div>
             </Section>
           )}
@@ -120,7 +119,6 @@ function TrainingHome({ t }: { t: Trainee }) {
           <Section title={year === 1 ? "تخصص السنة الثانية" : "التخصص"} hint={`يُتاح الاختيار من الشهر ${SPECIALIZATION_PICK_MONTH}، وتبدأ السنة الثانية بعد الشهر ${YEAR_ONE_MONTHS}.`}>
             <div className="card flex flex-wrap items-center justify-between gap-3 p-4">
               <span className="flex items-center gap-3">
-                <span className="grid size-10 place-items-center rounded-ui bg-brick-wash text-brick"><Target size={18} aria-hidden="true" /></span>
                 <span>
                   <span className="block font-bold">{t.specialization ? AREA_LABEL[t.specialization] : "لم يُختر"}</span>
                   <span className="block text-[12px] text-ink-3">{t.specialization ? (year === 1 ? "يبدأ مع السنة الثانية" : "مسارك الحالي") : month >= SPECIALIZATION_PICK_MONTH ? "الاختيار متاح الآن" : `من الشهر ${SPECIALIZATION_PICK_MONTH}`}</span>
@@ -151,11 +149,11 @@ function GraduateHome({ t }: { t: Trainee }) {
         meta={<><Chip tone="brick">خريج</Chip><Chip dot={false}>{t.city}</Chip><Chip tone={t.registryVisible ? "ok" : "neutral"}>{t.registryVisible ? "ظاهر في السجل" : "مخفي من السجل"}</Chip></>}
         action={isReady("/trainee/opportunities") ? <Link href="/trainee/opportunities" className="btn btn-primary"><Briefcase size={16} aria-hidden="true" /> تصفّح المقاعد</Link> : undefined} />
 
-      <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat icon={Shuffle} label="مقاعد في ترتيبك" value={ranks.length} source={round ? `يُغلق ${dateLabel(round.closesAt)}` : "لا دورة مفتوحة"} />
-        <Stat icon={Mail} tone={mine.some((i) => i.status === "sent") ? "info" : undefined} label="دعوات مقابلة" value={mine.length} source="من المكاتب عبر السجل" />
-        <Stat icon={BookOpen} label="التدريب النظري" value={`${t.theoretical.progressPct}%`} source="المصدر: الهيئة" />
-        <Stat icon={Landmark} label="متطلبات الرخصة" value={<>{done}<span className="text-[15px] text-ink-3">/{passport.length}</span></>} source="جواز الرخصة" />
+      <div className="kpis mt-4">
+        <Stat label="مقاعد في ترتيبك" value={ranks.length} source={round ? `يُغلق ${dateLabel(round.closesAt)}` : "لا دورة مفتوحة"} />
+        <Stat tone={mine.some((i) => i.status === "sent") ? "info" : undefined} label="دعوات مقابلة" value={mine.length} source="من المكاتب عبر السجل" />
+        <Stat label="التدريب النظري" value={`${t.theoretical.progressPct}%`} source="المصدر: الهيئة" />
+        <Stat label="متطلبات الرخصة" value={<>{done}<span className="text-[15px] text-ink-3">/{passport.length}</span></>} source="جواز الرخصة" />
       </div>
 
       <NextStep
@@ -165,7 +163,7 @@ function GraduateHome({ t }: { t: Trainee }) {
         body={result !== undefined ? (matchedOffice ? "سيتواصل معك المكتب لتوقيع العقد في قوى بالشروط المعلنة نفسها." : "يبقى ملفك ظاهرًا في السجل، وتُفتح الدورة التالية بعد ثلاثة أشهر.")
           : ranks.length ? `تُعلن نتائج ${round.title} بعد ${dateLabel(round.closesAt)}. يمكنك تعديل الترتيب حتى ذلك الحين.`
           : `${round ? `يُغلق الترتيب في ${dateLabel(round.closesAt)}. ` : ""}اختر المقاعد التي تناسبك ورتّبها بحسب رغبتك.`}
-        action={isReady("/trainee/opportunities") ? <Link href="/trainee/opportunities" className="btn btn-light">{result !== undefined ? "التفاصيل" : ranks.length ? "راجع ترتيبك" : "تصفّح المقاعد"} <ArrowLeft size={18} aria-hidden="true" /></Link> : undefined}
+        action={isReady("/trainee/opportunities") ? <Link href="/trainee/opportunities" className="btn btn-primary">{result !== undefined ? "التفاصيل" : ranks.length ? "راجع ترتيبك" : "تصفّح المقاعد"} <ArrowLeft size={18} aria-hidden="true" /></Link> : undefined}
       />
 
       {mine.length > 0 && (

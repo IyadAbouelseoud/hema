@@ -42,7 +42,7 @@ export default function AuthorityReports() {
     <div>
       <PageHeader title="التقارير والتحقق" purpose="جلسات تنتظر قرار مختص" />
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="kpis" style={{ "--n": 3 } as React.CSSProperties}>
         {mix.map((m) => <Stat key={m.c} label={SESSION_CHECK_LABEL[m.c]} value={m.n} tone={m.c === "review" ? "warn" : undefined} source="جلسات في التقارير المرسلة · المصدر: ناجز" />)}
       </div>
 
@@ -95,7 +95,7 @@ export default function AuthorityReports() {
             </tbody>
           </table>
         </div>
-        <p className="mt-2 text-[13px] text-ink-3">المصدر: بُنيان (التقارير) وناجز (الجلسات).</p>
+        <p className="mt-2 text-[13px] text-ink-3">المصدر: مِراس (التقارير) وناجز (الجلسات).</p>
       </Section>
     </div>
   );

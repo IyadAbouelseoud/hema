@@ -67,7 +67,7 @@ export default function Escalations() {
           </li>
         ))}
       </ol>
-      <p className="mt-2 text-[13px] text-ink-3">التبرير أو التواصل يوقف التصعيد مؤقتًا، ولا يحذف الأشهر الناقصة من السجل.</p>
+      <p className="mt-2 text-[13px] text-ink-3">التبرير يوقف التصعيد ولا يحذف السجل.</p>
 
       {flash && <p role="status" className="mt-5 flex items-center gap-2 rounded-ui bg-ok-wash p-3 font-semibold text-ok"><Check size={18} aria-hidden="true" /> {flash}</p>}
 
@@ -86,7 +86,7 @@ export default function Escalations() {
                     <div>
                       <p className="font-bold">{t.name} <span className="font-normal text-ink-2">· {office.name}</span></p>
                       <p className="text-[14px] text-ink-2">تقارير لم تصل: {e.missing.map(monthLabel).join("، ")}</p>
-                      <p className="text-[13px] text-ink-3">{e.silentMonths === 1 ? "شهر واحد" : e.silentMonths === 2 ? "شهران" : <><span className="num">{e.silentMonths}</span> أشهر</>} دون تقرير أو تواصل أو تبرير · المصدر: بُنيان</p>
+                      <p className="text-[13px] text-ink-3">{e.silentMonths === 1 ? "شهر واحد" : e.silentMonths === 2 ? "شهران" : <><span className="num">{e.silentMonths}</span> أشهر</>} دون تقرير أو تواصل أو تبرير · المصدر: مِراس</p>
                     </div>
                     <Chip tone={STAGE_TONE[e.stage]}>{ESCALATION_LABEL[e.stage]}</Chip>
                   </div>

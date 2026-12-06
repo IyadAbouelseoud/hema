@@ -54,7 +54,6 @@ export default function VisitPage() {
           <div className="p-5">
             <Chip tone={v.outcome === "compliant" ? "ok" : v.outcome === "notes" ? "warn" : "risk"}>{OUTCOME_LABEL[v.outcome!]}</Chip>
             <p className="mt-3 text-[18px] font-bold">وصلت النتيجة إلى سجل المكتب لدى الهيئة</p>
-            <p className="mt-1 text-ink-2">تُحدَّث درجة المتابعة للمكتب بناءً على نتيجتك، ويقرر مختص الهيئة أي إجراء لاحق.</p>
             <p className="mt-3"><span className="text-ink-3">الملاحظات: </span>{v.findings}</p>
           </div>
         </div>

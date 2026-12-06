@@ -1,6 +1,6 @@
 # AGENTS.md — rules for every AI agent in this repo
 
-You are building **«بُنيان» (Bunyan)**: a proposed Saudi Bar Association (الهيئة السعودية للمحامين) platform that takes a trainee lawyer from graduation to licence in one place. Final pitch: **Mon 7 Dec 2026**. Lead and only reviewer: **BUNYAN** (`IyadAbouelseoud`). Read this file fully before any edit.
+You are building **«مِراس» (Miras; formerly «بُنيان»)**: a proposed Saudi Bar Association (الهيئة السعودية للمحامين) platform that takes a trainee lawyer from graduation to licence in one place. Final pitch: **Mon 7 Dec 2026**. Lead and only reviewer: **BUNYAN** (`IyadAbouelseoud`). Read this file fully before any edit.
 
 ## 1. Sources of truth (read in this order)
 1. `AGENTS.md` (this file): process rules.

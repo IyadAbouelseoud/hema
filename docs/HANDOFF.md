@@ -16,6 +16,13 @@ The pre-pivot log («إنصاف», 4–5 Dec 2026) is in git history at commit `
 - Next: rehearse the new step 3b of the demo path.
 - Open questions for BUNYAN: confirm with the lawyers the five case types and the clinic fallback.
 
+### [2026-12-06 18:55 Riyadh] Claude — Turn saved seats into the match rank list
+- Branch/PR: claude/project-thread-rhm7f4 / see PR
+- Done: opportunities page rank card now lists saved-but-unranked seats with «أضف رقم N» and «أضف كل المحفوظات»; deadline chip (days left / مقفل); lock note on submission; «المحفوظة» filter chip. No contract change.
+- Checks: typecheck ✓ · lint ✓ · test ✓ (24 passed) · build ✓
+- Next: none for this flow.
+- Open questions for BUNYAN: none
+
 ### [2026-12-06 18:10 Riyadh] Claude for BUNYAN — Design and motion pass; future plan removed from the landing
 - Branch/PR: `claude/project-thread-vaaxx3` / [PR 20](https://github.com/IyadAbouelseoud/hema/pull/20) (same PR)
 - Done:

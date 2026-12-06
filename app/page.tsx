@@ -24,11 +24,6 @@ const SERVICES: { name: string; who: string; icon: LucideIcon; href: string }[] 
   { name: "الزيارات الميدانية", who: "المفتش", icon: MapPinned, href: "/login?next=/inspector" },
 ];
 
-const STAGES = [
-  { n: 1, title: "فرصة", line: "مقعد بشروط معلنة قبل المقابلة" },
-  { n: 2, title: "تدريب", line: "سنة شاملة ثم سنة تخصص" },
-  { n: 3, title: "رخصة", line: "كل المتطلبات في قائمة واحدة" },
-];
 
 const SOURCES = ["ناجز", "وزارة العدل", "الهيئة السعودية للمحامين", "مركز التدريب العدلي", "قوى", "التأمينات الاجتماعية", "مُدد", "موثّق"];
 
@@ -43,15 +38,7 @@ export default function Landing() {
             <div>
               <p className="text-[13px] font-semibold text-white/70">بإشراف الهيئة السعودية للمحامين</p>
               <h1 className="mt-2 text-[32px] font-bold leading-tight sm:text-[42px]">من التخرّج إلى الرخصة، في مكان واحد.</h1>
-              <ol className="mt-6 grid max-w-lg grid-cols-3 gap-2" aria-label="مراحل الرحلة">
-                {STAGES.map((s) => (
-                  <li key={s.n} className="rounded-ui border border-white/15 bg-white/5 p-3">
-                    <span className="num text-[12px] text-white/60">0{s.n}</span>
-                    <span className="block text-[16px] font-bold">{s.title}</span>
-                    <span className="block text-[12px] leading-snug text-white/70">{s.line}</span>
-                  </li>
-                ))}
-              </ol>
+              <p className="mt-3 max-w-md text-[15px] text-white/70">مقعد التدريب، والخطة، والتقرير الشهري، والرخصة. حساب واحد عبر النفاذ الوطني.</p>
             </div>
 
             <div className="rounded-card bg-surface p-5 text-ink shadow-[var(--shadow-pop)]">

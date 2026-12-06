@@ -4,32 +4,37 @@ import { ArrowRight, Info, type LucideIcon } from "lucide-react";
 import type { EscalationStage, ReportStatus, SessionCheck, SourceKey } from "@/lib/domain/types";
 import { SOURCE_LABEL } from "@/lib/domain/rules";
 
-const WORD = "M0 5h1v1h-1zM0 6h1v1h-1zM0 7h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 5h1v1h-1zM3 6h1v1h-1zM3 7h1v1h-1zM4 5h1v1h-1zM5 3h1v1h-1zM5 4h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM8 5h1v1h-1zM9 3h1v1h-1zM9 4h1v1h-1zM9 5h1v1h-1zM11 0h1v1h-1zM11 1h1v1h-1zM11 2h1v1h-1zM11 3h1v1h-1zM11 4h1v1h-1zM11 5h1v1h-1zM13 7h1v1h-1zM14 7h1v1h-1zM15 5h1v1h-1zM15 6h1v1h-1zM15 7h1v1h-1zM16 5h1v1h-1zM17 5h1v1h-1zM18 3h1v1h-1zM18 4h1v1h-1zM18 5h1v1h-1zM19 3h1v1h-1zM19 5h1v1h-1zM20 3h1v1h-1zM20 4h1v1h-1zM20 5h1v1h-1z";
-const KASRA = "M19 7h1v1h-1zM20 7h1v1h-1z";
-
-/**
- * The logotype: «مِراس» drawn in square Kufi on a 21 × 8 grid, the kasra in brick.
- * `light` is for dark surfaces.
- */
-export function Logotype({ height = 26, light = false }: { height?: number; light?: boolean }) {
+/** The mark: an eight-point star (two squares) with a brick centre. */
+export function Star({ size = 28, light = false }: { size?: number; light?: boolean }) {
+  const ink = light ? "#FFFFFF" : "var(--color-deep)";
   return (
-    <svg height={height} width={(height * 21) / 8} viewBox="0 0 21 8" shapeRendering="crispEdges" aria-hidden="true" className="shrink-0">
-      <path d={WORD} fill={light ? "#FFFFFF" : "var(--color-deep)"} />
-      <path d={KASRA} fill={light ? "#D9875C" : "var(--color-brick)"} />
+    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" className="shrink-0">
+      <g fill="none" stroke={ink} strokeWidth="3.2" strokeLinejoin="miter">
+        <rect x="8" y="8" width="24" height="24" />
+        <rect x="8" y="8" width="24" height="24" transform="rotate(45 20 20)" />
+      </g>
+      <rect x="16.5" y="16.5" width="7" height="7" fill={light ? "#D9875C" : "var(--color-brick)"} transform="rotate(45 20 20)" />
     </svg>
   );
 }
 
-/** The app mark: the square-Kufi meem of the logotype with its kasra, on a tile. */
-export function Mark({ size = 28, light = false }: { size?: number; light?: boolean }) {
-  const tile = light ? "#FFFFFF" : "var(--color-deep)";
-  const ink = light ? "var(--color-deep)" : "#FFFFFF";
+/** The logotype: star and «مِراس» in Noto Kufi. */
+export function Logotype({ height = 26, light = false }: { height?: number; light?: boolean }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 7 7" shapeRendering="crispEdges" aria-hidden="true" className="shrink-0">
-      <rect width="7" height="7" fill={tile} />
-      <path d="M2 1h3v3h-3zM3 2v1h1v-1z" fillRule="evenodd" fill={ink} />
-      <path d="M1 3h1v1h-1z" fill={ink} />
-      <path d="M3 5h2v1h-2z" fill="#C8693A" />
+    <span className={`inline-flex items-center gap-2 ${light ? "text-white" : "text-deep"}`} style={{ height }}>
+      <Star size={height} light={light} />
+      <span className="font-[family-name:var(--font-kufi)] font-extrabold leading-none" style={{ fontSize: height * 0.82 }}>مِراس</span>
+    </span>
+  );
+}
+
+/** The app icon: the star on a tile. */
+export function Mark({ size = 28 }: { size?: number; light?: boolean }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" className="shrink-0">
+      <rect width="40" height="40" rx="8" fill="var(--color-deep)" />
+      <g fill="none" stroke="#fff" strokeWidth="3.4"><rect x="10" y="10" width="20" height="20" /><rect x="10" y="10" width="20" height="20" transform="rotate(45 20 20)" /></g>
+      <rect x="17.5" y="17.5" width="5" height="5" fill="#D9875C" transform="rotate(45 20 20)" />
     </svg>
   );
 }

@@ -5,6 +5,13 @@ The pre-pivot log («إنصاف», 4–5 Dec 2026) is in git history at commit `
 
 ---
 
+### [2026-12-06 19:25 Riyadh] Claude for BUNYAN — Eight-point star identity; third de-AI pass
+- Branch/PR: `claude/project-thread-1yb3uq` / PR 24 (same PR)
+- Done: BUNYAN picked direction A from four options (star, Najdi crenellations, seal, wordmark). `Star`, `Logotype` (star + «مِراس» in Noto Kufi Arabic 800 via next/font, `--font-kufi`) and `Mark` (app icon) in components/ui; `app/icon.svg` updated. Landing hero numbered step boxes replaced by one line; decorative icons removed from the coverage list. Contact sheets of every screen: project files `miras/all-screens-*.jpg`.
+- Checks: typecheck ✓ · lint ✓ · test ✓ (24) · build ✓
+- Next: merge PR 24, then PR 22 (rename leftovers there to «مِراس»).
+- Open questions for BUNYAN: none
+
 ### [2026-12-06 19:40 Riyadh] Claude for BUNYAN — Square-Kufi logotype and a copy cut
 - Branch/PR: `claude/project-thread-1yb3uq` / PR 24 (same PR)
 - Done: BUNYAN rejected the «مِ» monogram as AI-looking. New identity: «مِراس» drawn in square Kufi on a 21×8 grid (`Logotype` in components/ui; kasra in brick), used as the header wordmark on every surface; `Mark`/favicon = the square meem with its kasra. Cut visible explanatory lines on inspector, escalations, profile, seats, licence, registry, report, match and opportunities (rules stay behind «» explain toggles).

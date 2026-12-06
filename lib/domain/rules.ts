@@ -183,3 +183,13 @@ export function licencePassport(t: Trainee, ctx: { reports: MonthlyReport[]; now
     req("criminal_record", "شهادة خلو السوابق", "moj", ctx.criminalRecordDone ? "done" : "missing", ctx.criminalRecordDone ? "صادرة" : "تُطلب عند التقديم"),
   ];
 }
+
+// ── Office facts shown to trainees ──────────────────────────────────────────
+/** Share of an office's monthly reports sent by the due day: a verified fact, never a review. */
+export function onTimeShare(officeId: string, trainees: Trainee[], reports: MonthlyReport[]) {
+  const ids = new Set(trainees.filter((t) => t.officeId === officeId).map((t) => t.id));
+  const sent = reports.filter((r) => ids.has(r.traineeId) && r.submittedAt);
+  if (!sent.length) return null;
+  const onTime = sent.filter((r) => r.submittedAt!.slice(0, 7) === addMonths(r.month, 1) && Number(r.submittedAt!.slice(8, 10)) <= REPORT_DUE_DAY).length;
+  return Math.round((onTime / sent.length) * 100);
+}

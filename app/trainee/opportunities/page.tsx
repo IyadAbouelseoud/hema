@@ -1,0 +1,133 @@
+"use client";
+import { useState } from "react";
+import { ArrowDown, ArrowUp, Bookmark, BookmarkCheck, Lock, Plus, X } from "lucide-react";
+import { useStore } from "@/lib/store";
+import { useAccount } from "@/lib/session";
+import { OFFICES, PLANS, SUPERVISORS } from "@/lib/data/seed";
+import { AREA_LABEL, dateLabel, onTimeShare } from "@/lib/domain/rules";
+import type { Seat } from "@/lib/domain/types";
+import { Chip, EmptyState, Explain, PageHeader, Section } from "@/components/ui";
+
+export default function OpportunitiesPage() {
+  const account = useAccount()!;
+  const { trainees, seats, reports, matchRounds, savedSeats, toggleSavedSeat, setTraineeRanks } = useStore();
+  const t = trainees.find((x) => x.id === account.refId)!;
+  const round = matchRounds[0];
+  const ranks = round?.traineeRanks[t.id] ?? [];
+  const saved = savedSeats[t.id] ?? [];
+  const [city, setCity] = useState<string>("all");
+  const cities = [...new Set(seats.map((s) => s.city))];
+  const shown = seats.filter((s) => city === "all" || s.city === city);
+  const canRank = t.stage === "graduate" && round?.status === "ranking";
+  const result = round?.status === "matched" ? round.result?.[t.id] : undefined;
+
+  const move = (i: number, d: -1 | 1) => { const next = [...ranks]; [next[i], next[i + d]] = [next[i + d], next[i]]; setTraineeRanks(round.id, t.id, next); };
+  const toggleRank = (seatId: string) => setTraineeRanks(round.id, t.id, ranks.includes(seatId) ? ranks.filter((x) => x !== seatId) : [...ranks, seatId]);
+
+  return (
+    <div>
+      <PageHeader title="فرص التدريب" purpose="مقاعد تدريب بشروط معلنة قبل المقابلة: الخطة، والساعات، والمكافأة، والمشرف. الشروط لا تتغير بعد المطابقة." />
+
+      {t.stage !== "graduate" && (
+        <p className="card mb-6 bg-primary-wash p-4">أنت في التدريب الآن لدى {OFFICES.find((o) => o.id === t.officeId)?.name}. يمكنك تصفّح المقاعد، ويُتاح الترتيب في دورة المطابقة للخريجين الباحثين عن مقعد.</p>
+      )}
+
+      {round && t.stage === "graduate" && (
+        <section className="card mb-6 overflow-hidden" aria-labelledby="rank-h">
+          <div className="h-1 bg-brick" aria-hidden="true" />
+          <div className="p-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 id="rank-h" className="text-[18px] font-bold">قائمة ترتيبك في {round.title}</h2>
+                <p className="text-ink-2">{round.status === "matched" ? "أُعلنت النتائج." : <>رتّب المقاعد بحسب رغبتك الحقيقية. يُغلق الترتيب في {dateLabel(round.closesAt)}.</>}</p>
+              </div>
+              <Explain term="المطابقة">ترتّب أنت المقاعد، وترتّب المكاتب المرشحين، ثم تُوزّع المقاعد بخوارزمية القبول المؤجل: لا تخسر شيئًا بترتيب رغبتك الحقيقية أولًا. تعتمدها الهيئة السعودية للتخصصات الصحية لمطابقة الأطباء.</Explain>
+            </div>
+            {result !== undefined ? (
+              result ? <p className="mt-4 rounded-ui bg-ok-wash p-4 font-semibold text-ok">تمت مطابقتك مع {OFFICES.find((o) => o.id === seats.find((s) => s.id === result)?.officeId)?.name}. سيتواصل معك المكتب لتوقيع العقد في قوى بالشروط المعلنة.</p>
+                : <p className="mt-4 rounded-ui bg-bg p-4">لم تتم مطابقتك في هذه الدورة. يبقى ملفك في السجل للمكاتب، وتُفتح الدورة التالية بعد ثلاثة أشهر.</p>
+            ) : ranks.length === 0 ? (
+              <p className="mt-4 text-ink-2">لم تضف مقاعد بعد. اختر «أضف إلى ترتيبي» من بطاقات المقاعد أدناه.</p>
+            ) : (
+              <ol className="mt-4 flex flex-col gap-2">
+                {ranks.map((id, i) => {
+                  const s = seats.find((x) => x.id === id)!;
+                  const o = OFFICES.find((x) => x.id === s.officeId)!;
+                  return (
+                    <li key={id} className="flex items-center gap-3 rounded-ui border border-line p-2 ps-3">
+                      <span className="num grid size-8 shrink-0 place-items-center rounded-[3px] bg-primary text-white font-bold">{i + 1}</span>
+                      <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{o.name}</span><span className="text-[13px] text-ink-2">{s.city} · {s.practiceAreas.map((a) => AREA_LABEL[a]).join(" و")}</span></span>
+                      {canRank && <>
+                        <button type="button" className="btn btn-quiet px-2" disabled={i === 0} aria-label={`ارفع ${o.name}`} onClick={() => move(i, -1)}><ArrowUp size={18} aria-hidden="true" /></button>
+                        <button type="button" className="btn btn-quiet px-2" disabled={i === ranks.length - 1} aria-label={`أنزل ${o.name}`} onClick={() => move(i, 1)}><ArrowDown size={18} aria-hidden="true" /></button>
+                        <button type="button" className="btn btn-quiet px-2 text-ink-3" aria-label={`احذف ${o.name} من الترتيب`} onClick={() => toggleRank(id)}><X size={18} aria-hidden="true" /></button>
+                      </>}
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+            <p className="mt-3 flex items-center gap-2 text-[13px] text-ink-3"><Lock size={14} aria-hidden="true" /> قائمتك سرية: لا يرى أي مكتب ترتيبك. تُحفظ تلقائيًا.</p>
+          </div>
+        </section>
+      )}
+
+      <div className="flex flex-wrap gap-2" role="group" aria-label="المدينة">
+        {["all", ...cities].map((c) => (
+          <button key={c} type="button" aria-pressed={city === c} onClick={() => setCity(c)}
+            className={`min-h-11 rounded-full border px-4 text-[14px] font-semibold ${city === c ? "border-primary bg-primary-wash text-primary" : "border-line bg-surface text-ink-2"}`}>
+            {c === "all" ? "كل المدن" : c}
+          </button>
+        ))}
+      </div>
+
+      <Section title={`${shown.length} مقاعد منشورة`} hint="شروط كل مقعد منشورة كما اعتمدها المكتب، ومصدر الحقائق ظاهر.">
+        {shown.length === 0 ? <EmptyState title="لا مقاعد في هذه المدينة الآن" body="تُنشر المقاعد قبل كل دورة مطابقة. فعّل ظهور ملفك في السجل لتصلك دعوات المكاتب." /> : (
+          <ul className="grid gap-3 md:grid-cols-2">
+            {shown.map((s) => <SeatCard key={s.id} seat={s} saved={saved.includes(s.id)} ranked={ranks.includes(s.id)} canRank={canRank}
+              onSave={() => toggleSavedSeat(t.id, s.id)} onRank={() => toggleRank(s.id)} share={onTimeShare(s.officeId, trainees, reports)} />)}
+          </ul>
+        )}
+      </Section>
+    </div>
+  );
+}
+
+function SeatCard({ seat, saved, ranked, canRank, onSave, onRank, share }: { seat: Seat; saved: boolean; ranked: boolean; canRank: boolean; onSave: () => void; onRank: () => void; share: number | null }) {
+  const office = OFFICES.find((o) => o.id === seat.officeId)!;
+  const sup = SUPERVISORS.find((s) => s.id === seat.supervisorId)!;
+  const plan = PLANS.find((p) => p.id === seat.planId)!;
+  return (
+    <li className="card flex flex-col p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-[17px] font-bold">{office.name}</p>
+          <p className="text-[14px] text-ink-2">{seat.city} · {seat.practiceAreas.map((a) => AREA_LABEL[a]).join(" و")}</p>
+        </div>
+        {office.badge && <Chip tone="primary">جهة تدريب معتمدة</Chip>}
+      </div>
+      <dl className="mt-4 grid grid-cols-3 gap-2 rounded-ui bg-bg p-3 text-[14px]">
+        <div><dt className="text-ink-3">المكافأة الشهرية</dt><dd className="num font-bold">{seat.stipend ? `${seat.stipend.toLocaleString("en")} ر.س` : "بدون مكافأة"}</dd></div>
+        <div><dt className="text-ink-3">الساعات أسبوعيًا</dt><dd className="num font-bold">{seat.hoursPerWeek}</dd></div>
+        <div><dt className="text-ink-3">المقاعد</dt><dd className="num font-bold">{seat.openings}</dd></div>
+      </dl>
+      <ul className="mt-3 space-y-1 text-[14px]">
+        <li><span className="text-ink-3">المشرف: </span>{sup.name} · <span className="num">{sup.yearsPractice}</span> سنة ممارسة</li>
+        <li><span className="text-ink-3">الخطة: </span>{plan.title}</li>
+        <li><span className="text-ink-3">المتطلبات: </span>{seat.requirements.join("، ")}</li>
+        {share !== null && <li><span className="text-ink-3">التزام المكتب: </span><span className="num">{share}%</span> من تقارير متدربيه أُرسلت في موعدها <span className="text-[13px] text-ink-3">(المصدر: بُنيان)</span></li>}
+      </ul>
+      <p className="mt-2 text-[13px] text-ink-3">نُشرت الشروط في {dateLabel(seat.publishedAt)} · لا تتغير بعد المطابقة</p>
+      <div className="mt-auto flex flex-wrap gap-2 pt-4">
+        {canRank && (
+          <button type="button" className={`btn ${ranked ? "btn-secondary" : "btn-secondary border-primary text-primary"}`} aria-pressed={ranked} onClick={onRank}>
+            {ranked ? <>في ترتيبك <X size={16} aria-hidden="true" /></> : <><Plus size={18} aria-hidden="true" /> أضف إلى ترتيبي</>}
+          </button>
+        )}
+        <button type="button" className="btn btn-quiet" aria-pressed={saved} onClick={onSave}>
+          {saved ? <><BookmarkCheck size={18} aria-hidden="true" /> محفوظ</> : <><Bookmark size={18} aria-hidden="true" /> احفظ</>}
+        </button>
+      </div>
+    </li>
+  );
+}

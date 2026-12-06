@@ -23,10 +23,10 @@ export const PORTAL_RULE: Record<Role, string> = {
 export const NAV: Record<Role, NavItem[]> = {
   trainee: [
     { href: "/trainee", label: "الرئيسية", icon: Home, ready: true },
-    { href: "/trainee/opportunities", label: "الفرص", icon: Briefcase, ready: false },
-    { href: "/trainee/report", label: "التقرير الشهري", icon: FileText, ready: false, stages: ["training", "licensing"] },
-    { href: "/trainee/licence", label: "الرخصة", icon: Landmark, ready: false },
-    { href: "/trainee/profile", label: "ملفي", icon: UserRound, ready: false },
+    { href: "/trainee/opportunities", label: "الفرص", icon: Briefcase, ready: true },
+    { href: "/trainee/report", label: "التقرير الشهري", icon: FileText, ready: true, stages: ["training", "licensing"] },
+    { href: "/trainee/licence", label: "الرخصة", icon: Landmark, ready: true },
+    { href: "/trainee/profile", label: "ملفي", icon: UserRound, ready: true },
   ],
   office: [
     { href: "/office", label: "الرئيسية", icon: Home, ready: true },

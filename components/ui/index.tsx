@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowRight, Info } from "lucide-react";
-import type { SourceKey } from "@/lib/domain/types";
+import type { EscalationStage, ReportStatus, SessionCheck, SourceKey } from "@/lib/domain/types";
 import { SOURCE_LABEL } from "@/lib/domain/rules";
 
 /** The mark: two courses of bricks in running bond; the last brick laid is brick-coloured. */
@@ -36,6 +36,11 @@ const TONE: Record<Tone, string> = {
   info: "bg-info-wash text-info border-info/20",
   brick: "bg-brick-wash text-brick border-brick/25",
 };
+
+/** One tone per status, used by every portal so a status never changes colour or word between portals. */
+export const CHECK_TONE: Record<SessionCheck, Tone> = { confirmed: "ok", review: "warn", unavailable: "neutral" };
+export const REPORT_TONE: Record<ReportStatus, Tone> = { draft: "neutral", submitted: "info", approved: "ok", returned: "warn" };
+export const STAGE_TONE: Record<EscalationStage, Tone> = { on_track: "ok", late: "warn", justification_requested: "warn", paused: "info", referred: "risk" };
 
 /** One status chip for the whole product. Always carries a word, never colour alone. */
 export function Chip({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) {

@@ -5,6 +5,18 @@ The pre-pivot log («إنصاف», 4–5 Dec 2026) is in git history at commit `
 
 ---
 
+### [2026-12-06 18:10 Riyadh] Claude for BUNYAN — Design and motion pass; future plan removed from the landing
+- Branch/PR: `claude/project-thread-vaaxx3` / [PR 20](https://github.com/IyadAbouelseoud/hema/pull/20) (same PR)
+- Done:
+  - Tokens: radius 8/12, soft layered shadows, deep surface `--deep`, easing tokens. ux-design-plan Part E updated (shape, elevation, motion).
+  - Motion system in `app/globals.css` + `components/motion.tsx` (`RevealRoot`, `CountUp`, `useScrolled`): press feedback on every button, card and tab; page rise-in; scroll reveals; bricks laid in sequence; bars grow; stats count up; animated menus, status messages and «ما معنى» panels. All off under reduced motion.
+  - Shell: gliding active indicator on the rail and tab bar, header shadow on scroll, skeleton loader, skip link, Escape closes the account menu, safe-area padding on phones.
+  - Components: Chip (dot + word), Stat, Section, PageHeader refined; new `NextStep` (deep card, one primary action) on trainee, graduate, office and authority homes.
+  - Landing rebuilt: product composition with a Najiz check floater, sources marquee, four portals, closing call to action. BUNYAN: «الخطة المستقبلية» removed from the site; P2 is pitch-only (build-plan updated).
+- Checks: typecheck ✓ · lint ✓ · test ✓ (24 passed) · build ✓ · demo walk and audit at 375 and 1280 px ✓ (no errors, no overflow)
+- Next: BUNYAN reviews PR 20 on the preview and merges.
+- Open questions for BUNYAN: none
+
 ### [2026-12-06 19:30 Riyadh] Claude for BUNYAN — Two-year curriculum: full coverage in year one, specialization in year two
 - Branch/PR: `claude/project-thread-vaaxx3` / [PR 20](https://github.com/IyadAbouelseoud/hema/pull/20) (same PR)
 - Done:

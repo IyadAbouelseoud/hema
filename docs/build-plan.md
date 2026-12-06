@@ -20,7 +20,7 @@ One web app, four portals, one shared design system. Everything shown works on f
 
 ## 2. Feature list and priority
 
-P0 must be live for the demo. P1 if time allows. P2 goes on the «الخطة المستقبلية» section of the landing page only.
+P0 must be live for the demo. P1 if time allows. P2 is pitch material only: it does not appear in the product (BUNYAN, 6 Dec 2026).
 
 | ID | Feature | Portal | P |
 |---|---|---|---|
@@ -47,7 +47,7 @@ P0 must be live for the demo. P1 if time allows. P2 goes on the «الخطة ا�
 | F21 | Readiness track: theoretical minimum (SBA accreditation or JTC 100 h) for graduates without a seat | Trainee | P1 |
 | F22 | Audit log for every authority action (hash chain reused from v2) | Authority | P1 |
 | F23 | Certificate verify page (QR on the training certificate) | Public | P1 |
-| F24 | Stipend paid by the authority through Mudad; university co-op in the match; office badge | Landing «الخطة المستقبلية» | P2 |
+| F24 | Stipend paid by the authority through Mudad; university co-op in the match; office badge | Pitch only (not in the product) | P2 |
 
 ## 3. Architecture
 

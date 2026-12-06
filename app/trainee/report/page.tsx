@@ -109,8 +109,7 @@ export default function MonthlyReportPage() {
     return (
       <div>
         <PageHeader title={`تقرير ${monthLabel(report.month)}`} purpose="ما أرسلته هذا الشهر وحالته." />
-        <div className="card overflow-hidden">
-          <div className="h-1 bg-brick" aria-hidden="true" />
+        <div className="card relative overflow-hidden before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:bg-brick">
           <div className="p-5">
             <Chip tone={approved ? "ok" : "info"}>{REPORT_STATUS_LABEL[report.status]}</Chip>
             <p className="mt-3 text-[20px] font-bold">{approved ? "اعتُمد التقرير ووُضع حجر جديد في خطتك" : `أُرسل التقرير إلى ${supervisor}`}</p>

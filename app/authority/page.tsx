@@ -6,7 +6,7 @@ import { appNow } from "@/lib/session";
 import { OFFICES, PLANS } from "@/lib/data/seed";
 import { trainingYear, yearOneCoverage, ESCALATION_LABEL, REFERRAL_MONTHS, RISK_INSPECT_AT, SESSION_CHECK_LABEL, escalation, riskScore } from "@/lib/domain/rules";
 import type { SessionCheck } from "@/lib/domain/types";
-import { Chip, Explain, Section, Stat } from "@/components/ui";
+import { Chip, Explain, Section, Stat, NextStep } from "@/components/ui";
 
 const CHECK_COLOR: Record<SessionCheck, string> = { confirmed: "bg-ok", review: "bg-warn", unavailable: "bg-ink-3" };
 
@@ -27,7 +27,7 @@ export default function AuthorityHome() {
   return (
     <div>
       <p className="text-ink-2">الإدارة العامة لشؤون المتدربين</p>
-      <h1 className="text-[24px] font-bold sm:text-[28px]">نظرة عامة على التدريب</h1>
+      <h1 className="text-[26px] font-bold tracking-tight sm:text-[30px]">نظرة عامة على التدريب</h1>
       <p className="mt-1 max-w-2xl text-ink-2">ما يحتاج قرارًا منك اليوم أولًا، ثم صورة التدريب كاملة.</p>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -38,10 +38,10 @@ export default function AuthorityHome() {
       </div>
 
       {uncovered.length > 0 && (
-        <div className="card mt-6 flex flex-wrap items-center justify-between gap-3 overflow-hidden p-4">
-          <p><span className="block font-bold"><span className="num">{uncovered.length}</span> أنواع قضايا دون تغطية لمتدربي السنة الأولى</span><span className="text-[14px] text-ink-2">مكاتب لا تتعامل معها. أسند تدريبًا تكميليًا لدى مكتب في المدينة نفسها.</span></p>
-          <Link href="/authority/coverage" className="btn btn-primary">التأسيس الشامل <ArrowLeft size={18} aria-hidden="true" /></Link>
-        </div>
+        <div className="mt-6"><NextStep status="التأسيس الشامل"
+          title={<><span className="num">{uncovered.length}</span> أنواع قضايا دون تغطية لمتدربي السنة الأولى</>}
+          body="مكاتب لا تتعامل معها. أسند تدريبًا تكميليًا لدى مكتب في المدينة نفسها."
+          action={<Link href="/authority/coverage" className="btn btn-light">أسند التدريب التكميلي <ArrowLeft size={18} aria-hidden="true" /></Link>} /></div>
       )}
 
       <Section title="تحتاج متابعة" action={<Link href="/authority/escalations" className="btn btn-quiet">افتح التصعيد <ArrowLeft size={16} aria-hidden="true" /></Link>} hint={`عند تأخر التقرير يُطلب تبرير. بعد ${REFERRAL_MONTHS} أشهر دون تقرير أو تواصل أو تبرير تُحال الحالة للهيئة.`}>
@@ -64,7 +64,7 @@ export default function AuthorityHome() {
       <Section title="التحقق من الجلسات" action={<Link href="/authority/reports" className="btn btn-quiet">قائمة التحقق <ArrowLeft size={16} aria-hidden="true" /></Link>} hint="مطابقة الجلسات المذكورة في التقارير مع سجلات ناجز المتاحة.">
         <div className="card p-5">
           <div className="flex h-3 overflow-hidden rounded-full" role="img" aria-label={mix.map((m) => `${SESSION_CHECK_LABEL[m.c]} ${m.n}`).join("، ")}>
-            {mix.map((m) => <span key={m.c} className={CHECK_COLOR[m.c]} style={{ width: `${(m.n / Math.max(1, sessions.length)) * 100}%` }} />)}
+            {mix.map((m) => <span key={m.c} className={`bar-grow ${CHECK_COLOR[m.c]}`} style={{ width: `${(m.n / Math.max(1, sessions.length)) * 100}%` }} />)}
           </div>
           <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[14px]">
             {mix.map((m) => (

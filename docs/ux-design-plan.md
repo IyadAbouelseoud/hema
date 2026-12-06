@@ -87,11 +87,11 @@ Never: dark patterns, fake urgency, streaks that shame, confetti.
 | `--ok` `#1C7C4A` · `--warn` `#8F5B00` · `--risk` `#B42318` · `--info` `#1D4E89` | | Status only, always with a word |
 
 - **Type:** IBM Plex Sans Arabic only (DGA family), weights 400/500/600/700. Scale: 13 caption · 15 body (mobile 16) · 18 lead · 22 section · 28 page title · 40 landing display. Line height 1.7 body, 1.3 headings. Western digits, tabular in tables.
-- **Shape:** radius 6 px for controls and cards, 999 px for chips. Bricks are 2 px radius.
+- **Shape:** radius 8 px for controls, 12 px for cards, 999 px for chips. Bricks are 3 px radius.
 - **Space:** 4 px grid. Card padding 16 (mobile) / 20 (desktop). Section gap 24 / 32.
-- **Elevation:** borders, not shadows. One shadow level for menus and sheets only.
+- **Elevation:** hairline border plus a soft shadow (`--shadow-1`) on cards; `--shadow-2` on hover for clickable cards; `--shadow-pop` for menus. The deep surface (`--deep` #0B2A21, `.hero-card` / `NextStep`) is used once per page for the next step and carries the one primary action (white `btn-light`). No glows, no glass.
 - **Icons:** one set (lucide), 20 px, 1.75 stroke, always with a text label in navigation.
-- **Motion:** 150 ms ease-out for state changes; the brick "lays" with a 240 ms drop. Respect `prefers-reduced-motion`.
+- **Motion:** easing `--ease-out` cubic-bezier(0.22,1,0.36,1). Press: buttons scale 0.97, clickable cards 0.99, tabs 0.9 on the icon. Pages rise in (520 ms, children staggered 50 ms). Sections reveal on scroll (`data-reveal`, armed by `RevealRoot`, never hidden without JS). Bricks lay one by one (45 ms apart), progress bars grow from the start edge, stats count up. Nav has one indicator that glides to the active item. Skeletons, not spinners. Everything is off under `prefers-reduced-motion`.
 - **Touch targets:** ≥ 44 px. Focus ring 2 px `--primary`, offset 2.
 
 ### Anti-slop rules (any one of these fails review)
@@ -109,7 +109,7 @@ Arabic, short, direct, respectful. Verbs first on buttons («ارفع التقر
 
 ## Part F. Key screens (wire descriptions)
 
-1. **Landing:** header (wordmark, «الدخول»). Hero: one sentence «من التخرّج إلى الرخصة، في مكان واحد», sub-line naming the هيئة, the brick motif as the visual. Then three numbered stages (فرصة → تدريب → رخصة) as a horizontal course, each with what Bunyan does there. Then «مصادر مرتبطة» as a plain text row of entity names (no logos). Then «الخطة المستقبلية». Footer.
+1. **Landing:** header (wordmark, «الدخول»). Hero: one sentence «من التخرّج إلى الرخصة، في مكان واحد», sub-line naming the هيئة, the brick motif as the visual. Then three numbered stages (فرصة → تدريب → رخصة) as a horizontal course, each with what Bunyan does there. Then «مصادر مرتبطة» as a plain text row of entity names (no logos). Then the four portals, then one closing call to action. No future-plan section: future ideas are pitch-only. Footer.
 2. **Sign-in:** a single card «الدخول عبر النفاذ الوطني الموحد», then an account chooser listing the user's accounts by role with portal plates.
 3. **Trainee home:** next-step card → brick bar (licence progress, 8 courses) → this month (report status, sessions verified) → opportunities strip (if graduate) or plan progress (if training).
 4. **Monthly report:** 3-step stepper; sessions show the Najiz check badge inline after entry; gaps step shows recommended modules with «يُحتسب في: بند ٤ — القضايا العمالية».

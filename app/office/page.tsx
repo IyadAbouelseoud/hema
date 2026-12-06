@@ -5,7 +5,7 @@ import { useStore } from "@/lib/store";
 import { appNow, useAccount } from "@/lib/session";
 import { OFFICES, PLANS, SUPERVISORS } from "@/lib/data/seed";
 import { ESCALATION_LABEL, escalation, monthLabel, trainingYear, yearOneCoverage, AREA_LABEL } from "@/lib/domain/rules";
-import { Chip, Section, STAGE_TONE, Stat } from "@/components/ui";
+import { Chip, NextStep, Section, STAGE_TONE, Stat } from "@/components/ui";
 import { isReady } from "@/components/shell/nav";
 
 
@@ -23,26 +23,16 @@ export default function OfficeHome() {
   return (
     <div>
       <p className="text-ink-2">{office.name} · {office.city}</p>
-      <h1 className="text-[24px] font-bold sm:text-[28px]">متابعة المتدربين</h1>
+      <h1 className="text-[26px] font-bold tracking-tight sm:text-[30px]">متابعة المتدربين</h1>
 
-      <div className="card mt-4 overflow-hidden">
-        <div className="h-1 bg-brick" aria-hidden="true" />
-        <div className="flex flex-wrap items-center justify-between gap-4 p-5">
-          {waiting.length ? (
-            <div>
-              <p className="text-[20px] font-bold">{waiting.length === 1 ? "تقرير واحد بانتظار اعتمادك" : `${waiting.length} تقارير بانتظار اعتمادك`}</p>
-              <p className="text-ink-2">راجع ما أنجزه المتدرب وتحقق ناجز من الجلسات، ثم اعتمد أو أعد التقرير بملاحظة.</p>
-            </div>
-          ) : (
-            <div>
-              <p className="text-[20px] font-bold">لا توجد تقارير بانتظارك</p>
-              <p className="text-ink-2">ستظهر هنا تقارير المتدربين فور إرسالها. في الأثناء، ابحث في سجل المتدربين عن مرشح لمقعدك.</p>
-            </div>
-          )}
-          {waiting.length === 0 && isReady("/office/registry") && <Link href="/office/registry" className="btn btn-primary">ابحث في السجل <ArrowLeft size={18} aria-hidden="true" /></Link>}
-          {waiting.length > 0 && isReady("/office/trainees") && <Link href="/office/trainees" className="btn btn-primary">راجع التقارير <ArrowLeft size={18} aria-hidden="true" /></Link>}
-        </div>
-      </div>
+      <NextStep
+        status="التقارير الشهرية"
+        title={waiting.length ? (waiting.length === 1 ? "تقرير واحد بانتظار اعتمادك" : `${waiting.length} تقارير بانتظار اعتمادك`) : "لا توجد تقارير بانتظارك"}
+        body={waiting.length ? "راجع ما أنجزه المتدرب وتحقق ناجز من الجلسات، ثم اعتمد أو أعد التقرير بملاحظة." : "ستظهر هنا تقارير المتدربين فور إرسالها. في الأثناء، ابحث في سجل المتدربين عن مرشح لمقعدك."}
+        action={waiting.length === 0
+          ? (isReady("/office/registry") ? <Link href="/office/registry" className="btn btn-light">ابحث في السجل <ArrowLeft size={18} aria-hidden="true" /></Link> : undefined)
+          : (isReady("/office/trainees") ? <Link href="/office/trainees" className="btn btn-light">راجع التقارير <ArrowLeft size={18} aria-hidden="true" /></Link> : undefined)}
+      />
 
       {(() => {
         const rows = trainees.filter((t) => t.planId && trainingYear(t, now) === 1).flatMap((t) =>

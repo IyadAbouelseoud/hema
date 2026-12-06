@@ -16,7 +16,7 @@ export default function InspectorHome() {
   return (
     <div>
       <p className="text-ink-2">{account.orgName}</p>
-      <h1 className="text-[24px] font-bold sm:text-[28px]">زيارات اليوم</h1>
+      <h1 className="text-[26px] font-bold tracking-tight sm:text-[30px]">زيارات اليوم</h1>
       <p className="mt-1 text-ink-2">مرتبة بحسب درجة المخاطر. افتح الزيارة لتعبئة قائمة التحقق في المكتب.</p>
 
       <ul className="mt-6 flex flex-col gap-3">
@@ -26,8 +26,7 @@ export default function InspectorHome() {
           const sups = SUPERVISORS.filter((s) => s.officeId === office.id);
           const count = trainees.filter((t) => t.officeId === office.id && t.stage === "training").length;
           return (
-            <li key={v.id} className="card overflow-hidden">
-              <div className="h-1 bg-info" aria-hidden="true" />
+            <li key={v.id} className="card relative overflow-hidden before:absolute before:inset-y-0 before:start-0 before:w-[3px] before:bg-info" data-reveal style={{ "--d": i } as React.CSSProperties}>
               <div className="p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>

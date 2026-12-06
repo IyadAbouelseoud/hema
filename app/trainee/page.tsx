@@ -8,7 +8,7 @@ import { REPORT_DUE_DAY, REPORT_STATUS_LABEL, SPECIALIZATION_PICK_MONTH, TASK_ST
 import { passportFor } from "@/lib/passport";
 import { CoverageList } from "@/components/coverage";
 import type { Trainee } from "@/lib/domain/types";
-import { BrickBar, Chip, REPORT_TONE, Section, SourceTag, Explain } from "@/components/ui";
+import { BrickBar, Chip, NextStep, Section, SourceTag, Explain } from "@/components/ui";
 import { isReady } from "@/components/shell/nav";
 
 export default function TraineeHome() {
@@ -43,36 +43,19 @@ function TrainingHome({ t }: { t: Trainee }) {
   return (
     <div>
       <p className="flex flex-wrap items-center gap-2 text-ink-2">مرحبًا {t.name.split(" ")[0]} <Chip tone="primary">{YEAR_LABEL[year]} · الشهر <span className="num">{month}</span></Chip></p>
-      <h1 className="text-[24px] font-bold sm:text-[28px]">خطوتك التالية</h1>
+      <h1 className="text-[26px] font-bold tracking-tight sm:text-[30px]">خطوتك التالية</h1>
 
-      <div className="card mt-4 overflow-hidden">
-        <div className="h-1 bg-brick" aria-hidden="true" />
-        <div className="flex flex-wrap items-center justify-between gap-4 p-5">
-          <div>
-            {reportSent ? (
-              <>
-                <Chip tone={REPORT_TONE[openReport!.status]}>{REPORT_STATUS_LABEL[openReport!.status]}</Chip>
-                <p className="mt-2 text-[20px] font-bold">{openReport!.status === "approved" ? `اعتمد ${supervisor?.name} تقرير ${monthLabel(openMonth)}` : `أُرسل تقرير ${monthLabel(openMonth)}`}</p>
-                <p className="text-ink-2">{openReport!.status === "approved" ? "احتُسبت المهام والجلسات المؤكدة في خطتك. خطوتك التالية: مهام هذا الشهر أدناه." : `بانتظار اعتماد المشرف ${supervisor?.name}. ستصلك النتيجة هنا.`}</p>
-              </>
-            ) : returned ? (
-              <>
-                <Chip tone="warn">{REPORT_STATUS_LABEL.returned}</Chip>
-                <p className="mt-2 text-[20px] font-bold">عدّل تقرير {monthLabel(openMonth)} وأعد إرساله</p>
-                <p className="text-ink-2">ملاحظة المشرف: «{openReport!.reviewNote}»</p>
-              </>
-            ) : (
-              <>
-                <p className="text-[20px] font-bold">ارفع تقرير {monthLabel(openMonth)}</p>
-                <p className="text-ink-2">{daysLeft === 0 ? "موعده اليوم. " : daysLeft === 1 ? "تبقّى يوم واحد. " : daysLeft === 2 ? "تبقّى يومان. " : `تبقّى ${daysLeft} أيام. `}ثلاث خطوات قصيرة: المهام، والجلسات، ثم الإرسال.</p>
-              </>
-            )}
-          </div>
-          {!reportSent && isReady("/trainee/report") && (
-            <Link href="/trainee/report" className="btn btn-primary">{returned ? "عدّل التقرير" : openReport ? "أكمل التقرير" : "ابدأ التقرير"} <ArrowLeft size={18} aria-hidden="true" /></Link>
-          )}
-        </div>
-      </div>
+      <NextStep
+        status={reportSent ? REPORT_STATUS_LABEL[openReport!.status] : returned ? REPORT_STATUS_LABEL.returned : `تقرير ${monthLabel(openMonth)}`}
+        title={reportSent
+          ? (openReport!.status === "approved" ? `اعتمد ${supervisor?.name} تقرير ${monthLabel(openMonth)}` : `أُرسل تقرير ${monthLabel(openMonth)}`)
+          : returned ? `عدّل تقرير ${monthLabel(openMonth)} وأعد إرساله` : `ارفع تقرير ${monthLabel(openMonth)}`}
+        body={reportSent
+          ? (openReport!.status === "approved" ? "احتُسبت المهام والجلسات المؤكدة في خطتك. خطوتك التالية: مهام هذا الشهر أدناه." : `بانتظار اعتماد المشرف ${supervisor?.name}. ستصلك النتيجة هنا.`)
+          : returned ? `ملاحظة المشرف: «${openReport!.reviewNote}»`
+          : `${daysLeft === 0 ? "موعده اليوم. " : daysLeft === 1 ? "تبقّى يوم واحد. " : daysLeft === 2 ? "تبقّى يومان. " : `تبقّى ${daysLeft} أيام. `}ثلاث خطوات قصيرة: المهام، والجلسات، ثم الإرسال.`}
+        action={!reportSent && isReady("/trainee/report") ? <Link href="/trainee/report" className="btn btn-light">{returned ? "عدّل التقرير" : openReport ? "أكمل التقرير" : "ابدأ التقرير"} <ArrowLeft size={18} aria-hidden="true" /></Link> : undefined}
+      />
 
       <Section title="رحلتك إلى الرخصة" hint="كل متطلب مكتمل حجر في البناء."
         action={isReady("/trainee/licence") ? <Link href="/trainee/licence" className="btn btn-quiet">التفاصيل</Link> : undefined}>
@@ -136,7 +119,7 @@ function TrainingHome({ t }: { t: Trainee }) {
             <li key={item.id} className="grid grid-cols-[1fr_auto] items-center gap-3 p-4">
               <span className="font-semibold">{item.title}{item.specialization && t.specialization ? ` (${AREA_LABEL[t.specialization]})` : ""}</span>
               <span className="num text-[14px] text-ink-2">{d} / {item.requiredCount} {item.unit}</span>
-              <span className="col-span-2 h-1.5 overflow-hidden rounded-full bg-line-soft"><span className="block h-full bg-primary" style={{ width: `${pct}%` }} /></span>
+              <span className="col-span-2 h-1.5 overflow-hidden rounded-full bg-line-soft"><span className="block h-full rounded-full bg-primary bar-grow" style={{ width: `${pct}%` }} /></span>
             </li>
           ))}
         </ul>
@@ -159,32 +142,17 @@ function GraduateHome({ t }: { t: Trainee }) {
   return (
     <div>
       <p className="text-ink-2">مرحبًا {t.name.split(" ")[0]}</p>
-      <h1 className="text-[24px] font-bold sm:text-[28px]">خطوتك التالية</h1>
+      <h1 className="text-[26px] font-bold tracking-tight sm:text-[30px]">خطوتك التالية</h1>
 
-      <div className="card mt-4 overflow-hidden">
-        <div className="h-1 bg-brick" aria-hidden="true" />
-        <div className="flex flex-wrap items-center justify-between gap-4 p-5">
-          <div>
-            {result !== undefined ? (
-              <>
-                <p className="text-[20px] font-bold">{matchedOffice ? `تمت مطابقتك مع ${matchedOffice.name}` : "لم تتم مطابقتك في هذه الدورة"}</p>
-                <p className="text-ink-2">{matchedOffice ? "سيتواصل معك المكتب لتوقيع العقد في قوى بالشروط المعلنة نفسها." : "يبقى ملفك ظاهرًا في السجل، وتُفتح الدورة التالية بعد ثلاثة أشهر."}</p>
-              </>
-            ) : ranks.length ? (
-              <>
-                <p className="text-[20px] font-bold">قائمة ترتيبك محفوظة: <span className="num">{ranks.length}</span> مقاعد</p>
-                <p className="text-ink-2">تُعلن نتائج {round.title} بعد {dateLabel(round.closesAt)}. يمكنك تعديل الترتيب حتى ذلك الحين.</p>
-              </>
-            ) : (
-              <>
-                <p className="text-[20px] font-bold">رتّب المقاعد في دورة المطابقة</p>
-                <p className="text-ink-2">{round ? `يُغلق الترتيب في ${dateLabel(round.closesAt)}.` : ""} اختر المقاعد التي تناسبك ورتّبها بحسب رغبتك.</p>
-              </>
-            )}
-          </div>
-          {isReady("/trainee/opportunities") && <Link href="/trainee/opportunities" className="btn btn-primary">{result !== undefined ? "التفاصيل" : ranks.length ? "راجع ترتيبك" : "تصفّح المقاعد"} <ArrowLeft size={18} aria-hidden="true" /></Link>}
-        </div>
-      </div>
+      <NextStep
+        status="دورة المطابقة"
+        title={result !== undefined ? (matchedOffice ? `تمت مطابقتك مع ${matchedOffice.name}` : "لم تتم مطابقتك في هذه الدورة")
+          : ranks.length ? <>قائمة ترتيبك محفوظة: <span className="num">{ranks.length}</span> مقاعد</> : "رتّب المقاعد في دورة المطابقة"}
+        body={result !== undefined ? (matchedOffice ? "سيتواصل معك المكتب لتوقيع العقد في قوى بالشروط المعلنة نفسها." : "يبقى ملفك ظاهرًا في السجل، وتُفتح الدورة التالية بعد ثلاثة أشهر.")
+          : ranks.length ? `تُعلن نتائج ${round.title} بعد ${dateLabel(round.closesAt)}. يمكنك تعديل الترتيب حتى ذلك الحين.`
+          : `${round ? `يُغلق الترتيب في ${dateLabel(round.closesAt)}. ` : ""}اختر المقاعد التي تناسبك ورتّبها بحسب رغبتك.`}
+        action={isReady("/trainee/opportunities") ? <Link href="/trainee/opportunities" className="btn btn-light">{result !== undefined ? "التفاصيل" : ranks.length ? "راجع ترتيبك" : "تصفّح المقاعد"} <ArrowLeft size={18} aria-hidden="true" /></Link> : undefined}
+      />
 
       {mine.length > 0 && (
         <Section title="دعوات المكاتب" hint="وصلتك لأن ملفك ظاهر في سجل المتدربين.">

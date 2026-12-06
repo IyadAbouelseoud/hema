@@ -33,8 +33,7 @@ export default function OpportunitiesPage() {
       )}
 
       {round && t.stage === "graduate" && (
-        <section className="card mb-6 overflow-hidden" aria-labelledby="rank-h">
-          <div className="h-1 bg-brick" aria-hidden="true" />
+        <section className="card relative mb-6 overflow-hidden before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:bg-brick" aria-labelledby="rank-h">
           <div className="p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>

@@ -47,8 +47,8 @@ export default function OfficeTrainees() {
             const pct = prog.length ? Math.round(prog.reduce((a, p) => a + p.pct, 0) / prog.length) : 0;
             const last = data.reports.filter((r) => r.traineeId === t.id && r.status !== "draft").sort((a, b) => b.month.localeCompare(a.month))[0];
             return (
-              <li key={t.id} className="card p-4">
-                <div className="flex items-start justify-between gap-3">
+              <li key={t.id} className="card min-w-0 p-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="font-bold">{t.name}</p>
                     <p className="mt-1"><Chip tone="primary">{YEAR_LABEL[trainingYear(t, now)]} · الشهر <span className="num">{trainingMonth(t, now)}</span></Chip>{t.specialization && <span className="ms-2 text-[13px] text-ink-2">التخصص: {AREA_LABEL[t.specialization]}</span>}</p>
@@ -57,7 +57,7 @@ export default function OfficeTrainees() {
                   <Chip tone={STAGE_TONE[e.stage]}>{ESCALATION_LABEL[e.stage]}</Chip>
                 </div>
                 <div className="mt-3 flex items-center gap-3">
-                  <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-line-soft"><span className="block h-full bg-primary" style={{ width: `${pct}%` }} /></span>
+                  <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-line-soft"><span className="block h-full rounded-full bg-primary bar-grow" style={{ width: `${pct}%` }} /></span>
                   <span className="num text-[13px] text-ink-2">{pct}% من الخطة</span>
                 </div>
                 {e.missing.length > 0 && <p className="mt-2 text-[13px] text-warn">تقارير لم تصل: {e.missing.map(monthLabel).join("، ")}</p>}

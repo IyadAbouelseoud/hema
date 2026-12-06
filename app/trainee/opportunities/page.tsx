@@ -104,7 +104,7 @@ export default function OpportunitiesPage() {
       <div className="flex flex-wrap gap-2" role="group" aria-label="تصفية المقاعد">
         {["all", ...(saved.length ? ["saved"] : []), ...cities].map((c) => (
           <button key={c} type="button" aria-pressed={city === c} onClick={() => setCity(c)}
-            className={`min-h-11 rounded-full border px-4 text-[14px] font-semibold ${city === c ? "border-primary bg-primary-wash text-primary" : "border-line bg-surface text-ink-2"}`}>
+            className={`min-h-9 rounded-ui border px-3 text-[13.5px] font-semibold ${city === c ? "border-primary bg-primary-wash text-primary" : "border-line bg-surface text-ink-2"}`}>
             {c === "all" ? "كل المدن" : c === "saved" ? <>المحفوظة (<span className="num" dir="ltr">{saved.length}</span>)</> : c}
           </button>
         ))}
@@ -151,7 +151,7 @@ function SeatCard({ seat, saved, ranked, canRank, onSave, onRank, share }: { sea
         })()}
         <li><span className="text-ink-3">تخصص السنة الثانية لديه: </span>{office.practiceAreas.filter((a) => a !== "general").map((a) => AREA_LABEL[a]).join("، ")}</li>
         <li><span className="text-ink-3">المتطلبات: </span>{seat.requirements.join("، ")}</li>
-        {share !== null && <li><span className="text-ink-3">التزام المكتب: </span><span className="num">{share}%</span> من تقارير متدربيه أُرسلت في موعدها <span className="text-[13px] text-ink-3">(المصدر: بُنيان)</span></li>}
+        {share !== null && <li><span className="text-ink-3">التزام المكتب: </span><span className="num">{share}%</span> من تقارير متدربيه أُرسلت في موعدها <span className="text-[13px] text-ink-3">(المصدر: مِراس)</span></li>}
       </ul>
       <p className="mt-2 text-[13px] text-ink-3">نُشرت الشروط في {dateLabel(seat.publishedAt)} · لا تتغير بعد المطابقة</p>
       <div className="mt-auto flex flex-wrap gap-2 pt-4">

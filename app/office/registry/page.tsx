@@ -14,7 +14,7 @@ type Filters = { city: string; area: PracticeArea | "all"; ready: boolean; avail
 function FilterChip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <button type="button" aria-pressed={on} onClick={onClick}
-      className={`min-h-11 rounded-full border px-4 text-[14px] font-semibold ${on ? "border-primary bg-primary-wash text-primary" : "border-line bg-surface text-ink-2"}`}>{children}</button>
+      className={`min-h-9 rounded-ui border px-3 text-[13.5px] font-semibold ${on ? "border-primary bg-primary-wash text-primary" : "border-line bg-surface text-ink-2"}`}>{children}</button>
   );
 }
 
@@ -95,7 +95,7 @@ export default function RegistrySearch() {
           ))}
         </ul>
       )}
-      <p className="mt-4 text-[13px] text-ink-3">المصدر: سجل المتدربين في بُنيان. يظهر الملف بموافقة صاحبه فقط، ويُخفى تلقائيًا عند بدء التدريب.</p>
+      <p className="mt-4 text-[13px] text-ink-3">المصدر: سجل المتدربين في مِراس. يظهر الملف بموافقة صاحبه فقط، ويُخفى تلقائيًا عند بدء التدريب.</p>
     </div>
   );
 }

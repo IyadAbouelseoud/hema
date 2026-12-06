@@ -44,10 +44,10 @@ export default function CoveragePage() {
     <div>
       <PageHeader title="التأسيس الشامل" purpose="تغطية أنواع القضايا لمتدربي السنة الأولى" />
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="kpis" style={{ "--n": 3 } as React.CSSProperties}>
         <Stat label={`متدربون في ${YEAR_LABEL[1].split(":")[0]}`} value={yearOne.length} source={`أول ${YEAR_ONE_MONTHS} شهرًا من التدريب · المصدر: ناجز (التسجيل)`} />
         <Stat label="أنواع قضايا دون تغطية" value={uncovered.length} tone={uncovered.length ? "risk" : undefined} source="ترفع درجة متابعة المكتب حتى تُسند" />
-        <Stat label="تدريب تكميلي جارٍ أو مجدول" value={placementsActive} source="المصدر: بُنيان" />
+        <Stat label="تدريب تكميلي جارٍ أو مجدول" value={placementsActive} source="المصدر: مِراس" />
       </div>
 
       {flash && <p role="status" className="mt-5 flex items-center gap-2 rounded-ui bg-ok-wash p-3 font-semibold text-ok"><Check size={18} aria-hidden="true" /> {flash}</p>}

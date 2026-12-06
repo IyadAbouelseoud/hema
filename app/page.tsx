@@ -41,7 +41,7 @@ export default function Landing() {
         <section className="bg-deep text-white">
           <div className="gutter grid items-center gap-8 py-10 md:grid-cols-[1.2fr_1fr] md:py-14">
             <div>
-              <p className="text-[13px] font-semibold text-brick-wash">بإشراف الهيئة السعودية للمحامين</p>
+              <p className="text-[13px] font-semibold text-white/70">بإشراف الهيئة السعودية للمحامين</p>
               <h1 className="mt-2 text-[32px] font-bold leading-tight sm:text-[42px]">من التخرّج إلى الرخصة، في مكان واحد.</h1>
               <ol className="mt-6 grid max-w-lg grid-cols-3 gap-2" aria-label="مراحل الرحلة">
                 {STAGES.map((s) => (
@@ -76,16 +76,13 @@ export default function Landing() {
             <h2 className="text-[20px] font-bold">الخدمات الإلكترونية</h2>
             <span className="num text-[13px] text-ink-3">{SERVICES.length} خدمات</span>
           </div>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="grid overflow-hidden rounded-card border border-line bg-line sm:grid-cols-2" style={{ gap: 1 }}>
             {SERVICES.map((s) => (
               <li key={s.name}>
-                <Link href={s.href} className="card group flex h-full flex-col gap-3 p-4">
-                  <span className="grid size-10 place-items-center rounded-ui bg-primary-wash text-primary"><s.icon size={20} aria-hidden="true" /></span>
-                  <span className="text-[15px] font-bold leading-snug">{s.name}</span>
-                  <span className="mt-auto flex items-center justify-between text-[12px] text-ink-3">
-                    <span className="rounded-full bg-line-soft px-2 py-0.5 font-semibold text-ink-2">{s.who}</span>
-                    <span className="inline-flex items-center gap-1 font-semibold text-primary">ابدأ الخدمة <ArrowLeft size={14} aria-hidden="true" /></span>
-                  </span>
+                <Link href={s.href} className="group flex h-full items-center gap-3 bg-surface px-4 py-3.5 hover:bg-bg">
+                  <s.icon size={20} strokeWidth={1.6} className="shrink-0 text-primary" aria-hidden="true" />
+                  <span className="min-w-0 flex-1 text-[15px] font-semibold text-primary group-hover:underline">{s.name}</span>
+                  <span className="shrink-0 text-[12px] text-ink-3">{s.who}</span>
                 </Link>
               </li>
             ))}
@@ -104,8 +101,7 @@ export default function Landing() {
 
       <footer className="bg-deep text-white/70">
         <div className="gutter flex flex-wrap items-center justify-between gap-4 py-6 text-[13px]">
-          <span className="flex items-center gap-2"><span className="grid size-7 place-items-center rounded-ui bg-white"><Mark size={18} /></span> بُنيان · منصة مقترحة بإشراف الهيئة السعودية للمحامين</span>
-          <span>كالبنيان المرصوص يشدّ بعضه بعضًا</span>
+          <span className="flex items-center gap-2"><Mark size={26} light /> مِراس · منصة مقترحة بإشراف الهيئة السعودية للمحامين</span>
         </div>
       </footer>
     </div>

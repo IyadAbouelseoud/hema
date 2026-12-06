@@ -57,9 +57,9 @@ function Shell({ role, children }: { role: Role; children: ReactNode }) {
       <header className="sticky top-0 z-30 bg-deep text-white">
         <div className="wide flex h-14 items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            <Link href={PORTAL_HOME[role]} className="flex items-center gap-2 rounded-ui" aria-label="بُنيان: الرئيسية">
-              <span className="grid size-8 place-items-center rounded-ui bg-white"><Mark size={22} /></span>
-              <span className="text-[17px] font-bold">بُنيان</span>
+            <Link href={PORTAL_HOME[role]} className="flex items-center gap-2 rounded-ui" aria-label="مِراس: الرئيسية">
+              <Mark size={32} light />
+              <span className="text-[17px] font-bold">مِراس</span>
             </Link>
             <span className="hidden h-5 w-px bg-white/20 sm:block" aria-hidden="true" />
             <span className="truncate text-[13px] font-semibold text-white/80">{PORTAL_NAME[role]}</span>

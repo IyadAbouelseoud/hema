@@ -86,7 +86,7 @@ export default function Escalations() {
                     <div>
                       <p className="font-bold">{t.name} <span className="font-normal text-ink-2">· {office.name}</span></p>
                       <p className="text-[14px] text-ink-2">تقارير لم تصل: {e.missing.map(monthLabel).join("، ")}</p>
-                      <p className="text-[13px] text-ink-3">{e.silentMonths === 1 ? "شهر واحد" : e.silentMonths === 2 ? "شهران" : <><span className="num">{e.silentMonths}</span> أشهر</>} دون تقرير أو تواصل أو تبرير · المصدر: بُنيان</p>
+                      <p className="text-[13px] text-ink-3">{e.silentMonths === 1 ? "شهر واحد" : e.silentMonths === 2 ? "شهران" : <><span className="num">{e.silentMonths}</span> أشهر</>} دون تقرير أو تواصل أو تبرير · المصدر: مِراس</p>
                     </div>
                     <Chip tone={STAGE_TONE[e.stage]}>{ESCALATION_LABEL[e.stage]}</Chip>
                   </div>

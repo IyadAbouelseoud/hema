@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import { ArrowDown, ArrowUp, Bookmark, BookmarkCheck, Lock, Plus, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Bookmark, BookmarkCheck, Clock, Lock, Plus, X } from "lucide-react";
+import { differenceInCalendarDays } from "date-fns";
 import { useStore } from "@/lib/store";
 import { useAccount } from "@/lib/session";
 import { OFFICES, PLANS, SUPERVISORS } from "@/lib/data/seed";
@@ -17,7 +18,9 @@ export default function OpportunitiesPage() {
   const saved = savedSeats[t.id] ?? [];
   const [city, setCity] = useState<string>("all");
   const cities = [...new Set(seats.map((s) => s.city))];
-  const shown = seats.filter((s) => city === "all" || s.city === city);
+  const shown = seats.filter((s) => city === "all" || s.city === city || (city === "saved" && saved.includes(s.id)));
+  const savedUnranked = saved.filter((id) => !ranks.includes(id) && seats.some((s) => s.id === id));
+  const daysLeft = round ? differenceInCalendarDays(new Date(round.closesAt), new Date()) : 0;
   const canRank = t.stage === "graduate" && round?.status === "ranking";
   const result = round?.status === "matched" ? round.result?.[t.id] : undefined;
 
@@ -40,13 +43,17 @@ export default function OpportunitiesPage() {
                 <h2 id="rank-h" className="text-[18px] font-bold">قائمة ترتيبك في {round.title}</h2>
                 <p className="text-ink-2">{round.status === "matched" ? "أُعلنت النتائج." : <>رتّب المقاعد بحسب رغبتك الحقيقية. يُغلق الترتيب في {dateLabel(round.closesAt)}.</>}</p>
               </div>
+              <div className="flex items-center gap-2">
+                {round.status === "ranking" ? <Chip tone="primary" dot={false}><Clock size={14} aria-hidden="true" /> {daysLeft > 0 ? <>يُغلق خلال <span className="num" dir="ltr">{daysLeft}</span> {daysLeft > 10 ? "يومًا" : "أيام"}</> : "يُغلق اليوم"}</Chip>
+                  : <Chip dot={false}><Lock size={14} aria-hidden="true" /> الترتيب مقفل</Chip>}
               <Explain term="المطابقة">ترتّب أنت المقاعد، وترتّب المكاتب المرشحين، ثم تُوزّع المقاعد بخوارزمية القبول المؤجل: لا تخسر شيئًا بترتيب رغبتك الحقيقية أولًا. تعتمدها الهيئة السعودية للتخصصات الصحية لمطابقة الأطباء.</Explain>
+              </div>
             </div>
             {result !== undefined ? (
               result ? <p className="mt-4 rounded-ui bg-ok-wash p-4 font-semibold text-ok">تمت مطابقتك مع {OFFICES.find((o) => o.id === seats.find((s) => s.id === result)?.officeId)?.name}. سيتواصل معك المكتب لتوقيع العقد في قوى بالشروط المعلنة.</p>
                 : <p className="mt-4 rounded-ui bg-bg p-4">لم تتم مطابقتك في هذه الدورة. يبقى ملفك في السجل للمكاتب، وتُفتح الدورة التالية بعد ثلاثة أشهر.</p>
             ) : ranks.length === 0 ? (
-              <p className="mt-4 text-ink-2">لم تضف مقاعد بعد. اختر «أضف إلى ترتيبي» من بطاقات المقاعد أدناه.</p>
+              <p className="mt-4 text-ink-2">لم تضف مقاعد بعد. أضفها من محفوظاتك أدناه أو من بطاقات المقاعد.</p>
             ) : (
               <ol className="mt-4 flex flex-col gap-2">
                 {ranks.map((id, i) => {
@@ -66,16 +73,39 @@ export default function OpportunitiesPage() {
                 })}
               </ol>
             )}
-            <p className="mt-3 flex items-center gap-2 text-[13px] text-ink-3"><Lock size={14} aria-hidden="true" /> قائمتك سرية: لا يرى أي مكتب ترتيبك. تُحفظ تلقائيًا.</p>
+            {canRank && result === undefined && (
+              <div className="mt-5 border-t border-line pt-4">
+                <h3 className="font-bold">من محفوظاتك</h3>
+                {savedUnranked.length === 0 ? (
+                  <p className="mt-1 text-[14px] text-ink-2">{saved.length === 0 ? "احفظ المقاعد التي تهمّك من القائمة أدناه، ثم رتّبها هنا." : "كل مقاعدك المحفوظة في ترتيبك."}</p>
+                ) : (
+                  <ul className="mt-2 flex flex-col gap-2">
+                    {savedUnranked.map((id) => {
+                      const s = seats.find((x) => x.id === id)!;
+                      const o = OFFICES.find((x) => x.id === s.officeId)!;
+                      return (
+                        <li key={id} className="flex items-center gap-3 rounded-ui border border-dashed border-line p-2 ps-3">
+                          <BookmarkCheck size={18} className="shrink-0 text-primary" aria-hidden="true" />
+                          <span className="min-w-0 flex-1"><span className="block font-semibold">{o.name}</span><span className="text-[13px] text-ink-2">{s.city} · <span className="num" dir="ltr">{s.stipend ? s.stipend.toLocaleString("en") : 0}</span> ر.س · <span className="num" dir="ltr">{s.hoursPerWeek}</span> ساعة</span></span>
+                          <button type="button" className="btn btn-secondary border-primary px-3 text-primary" onClick={() => toggleRank(id)}><Plus size={18} aria-hidden="true" /> أضف رقم <span className="num" dir="ltr">{ranks.length + 1}</span></button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+                {savedUnranked.length > 1 && <button type="button" className="btn btn-quiet mt-2" onClick={() => setTraineeRanks(round.id, t.id, [...ranks, ...savedUnranked])}>أضف كل المحفوظات بهذا الترتيب</button>}
+              </div>
+            )}
+            <p className="mt-3 flex items-center gap-2 text-[13px] text-ink-3"><Lock size={14} aria-hidden="true" /> قائمتك سرية: لا يرى أي مكتب ترتيبك. {round.status === "ranking" ? <>تُحفظ تلقائيًا، وتُعتمد كما هي عند إغلاق الترتيب في {dateLabel(round.closesAt)}.</> : "اعتُمدت قائمتك ولا تتغير."}</p>
           </div>
         </section>
       )}
 
-      <div className="flex flex-wrap gap-2" role="group" aria-label="المدينة">
-        {["all", ...cities].map((c) => (
+      <div className="flex flex-wrap gap-2" role="group" aria-label="تصفية المقاعد">
+        {["all", ...(saved.length ? ["saved"] : []), ...cities].map((c) => (
           <button key={c} type="button" aria-pressed={city === c} onClick={() => setCity(c)}
             className={`min-h-11 rounded-full border px-4 text-[14px] font-semibold ${city === c ? "border-primary bg-primary-wash text-primary" : "border-line bg-surface text-ink-2"}`}>
-            {c === "all" ? "كل المدن" : c}
+            {c === "all" ? "كل المدن" : c === "saved" ? <>المحفوظة (<span className="num" dir="ltr">{saved.length}</span>)</> : c}
           </button>
         ))}
       </div>

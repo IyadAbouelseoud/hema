@@ -15,6 +15,11 @@ The pre-pivot log («إنصاف», 4–5 Dec 2026) is in git history at commit `
   - Screenshots: `docs/design/platform-pass/` (before/after).
 - Checks: typecheck ✓ · lint ✓ · test ✓ (24 passed) · build ✓ · 1280 and 390 px screenshots, no console errors
 - Next: BUNYAN reviews and merges; PR 21 and PR 22 will conflict on `app/trainee/page.tsx`, `app/office/page.tsx`, `app/authority/page.tsx` and `app/authority/coverage/page.tsx`: rebase them onto this.
+### [2026-12-06 18:55 Riyadh] Claude — Turn saved seats into the match rank list
+- Branch/PR: claude/project-thread-rhm7f4 / see PR
+- Done: opportunities page rank card now lists saved-but-unranked seats with «أضف رقم N» and «أضف كل المحفوظات»; deadline chip (days left / مقفل); lock note on submission; «المحفوظة» filter chip. No contract change.
+- Checks: typecheck ✓ · lint ✓ · test ✓ (24 passed) · build ✓
+- Next: none for this flow.
 - Open questions for BUNYAN: none
 
 ### [2026-12-06 18:10 Riyadh] Claude for BUNYAN — Design and motion pass; future plan removed from the landing

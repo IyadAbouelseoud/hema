@@ -49,13 +49,15 @@
   - **تحتاج مراجعة:** اختلاف في التاريخ أو المرجع.
   - **بيانات التحقق غير متاحة:** مثل حضور المتدرب بصفة مستمع دون تسجيل باسمه. هنا يُطلب توضيح أو إثبات إضافي.
 - يُتبادل **الحد الأدنى من البيانات** فقط: مرجع الجلسة، وتاريخها، وحالة تسجيل المتدرب.
-- **سد الفجوات:** إذا لم يتعامل المكتب مع نوع من القضايا (مثل العمالي أو التجاري)، يظهر ذلك في التقرير، ويُقترح على المتدرب مصادر ودورات معتمدة **تُحتسب ضمن الخطة**. يوثّق المتدرب دراسته ويراجعها المشرف.
+- **منهج السنتين (تُلزم به الهيئة):**
+  - **السنة الأولى: التأسيس الشامل.** يحضر المتدرب **كل أنواع القضايا في الخطة عمليًا** (التجاري، العمالي، الأحوال الشخصية، الجزائي، الإداري). ما لا يتعامل معه مكتبه تسنده الهيئة إلى **تدريب تكميلي** لدى مكتب آخر في مدينته لفترة محددة، دون أن ينتقل من مكتبه، وتُحتسب جلساته في الخطة.
+  - **السنة الثانية: التخصص.** يختار المتدرب من الشهر التاسع نوعًا يتعمق فيه، فلا يُفاجأ بعد الرخصة بقضية لم يرها من قبل.
+  - الدورات **تدعم ولا تُغني** عن الحضور العملي. النوع غير المغطّى يرفع درجة متابعة المكتب، ويظهر في جواز الرخصة وفي قائمة تحقق المفتش.
 
 ### ٥) الإشراف والرقابة
 - **قاعدة التصعيد:** عند تأخر التقرير يُطلب تبرير. إذا مرّت **ثلاثة أشهر** دون تقرير أو تواصل أو تبرير، تُحال الحالة للهيئة لتقييمها وتكليف مفتش عند الحاجة.
 - **مفتشو الهيئة الميدانيون** (على نموذج البلدية): زيارات بحسب **درجة المخاطر** لا عشوائيًا، بقائمة تحقق على الجوال، ونتيجة تعود إلى تقييم المكتب.
-- **البلاغات السرية:** يرسل المتدرب بلاغه لمختصي الهيئة. يبقى البلاغ وحالته **محجوبين عن المكتب والمشرف**.
-- **الذكاء الاصطناعي يساعد ولا يقرر:** يقرأ التقارير والبلاغات، يستخرج بيانات الجلسات، ينبه للنواقص والاختلافات، ويرتب الأولويات. **مختصو الهيئة يتحققون ويتخذون القرار.**
+- **الذكاء الاصطناعي يساعد ولا يقرر:** يقرأ التقارير، يستخرج بيانات الجلسات، ينبه للنواقص والاختلافات، ويرتب الأولويات. **مختصو الهيئة يتحققون ويتخذون القرار.**
 - **الرقابة في الاتجاهين:** نفس الأدوات تكشف المتدرب الذي لا يحضر أو يبالغ في تقريره، فبنيان يحمي المتدرب ويحمي نزاهة الرخصة.
 
 ### ٦) الرخصة في مكان واحد: جواز الرخصة
@@ -106,4 +108,4 @@
 ---
 
 ## ملخص بالإنجليزية (للمراجعين)
-Bunyan is a proposed Saudi Bar Association platform that takes a trainee lawyer from graduation to licence in one place. Lawyers told us the law already protects trainees; trainees give up rights because seats are scarce and they are under-qualified. Bunyan attacks that cause: a trainee registry that offices search without posting vacancies, a quarterly deferred-acceptance match (as SCFHS does for doctors) with seat terms published in advance, a readiness track that lets graduates finish the mandatory theoretical training early, هيئة-approved plans with plan-linked tasks, monthly reports verified against Najiz (three states), gap modules that count toward the plan, a 3-month escalation rule, risk-based field inspectors, confidential reports hidden from the office, and a licence passport that ties every requirement to its source system (Najiz, MoJ, SBA, JTC, Qiwa, GOSI, Mudad, Muwathiq). Future: the stipend paid by the هيئة through Mudad.
+Bunyan is a proposed Saudi Bar Association platform that takes a trainee lawyer from graduation to licence in one place. Lawyers told us the law already protects trainees; trainees give up rights because seats are scarce and they are under-qualified. Bunyan attacks that cause: a trainee registry that offices search without posting vacancies, a quarterly deferred-acceptance match (as SCFHS does for doctors) with seat terms published in advance, a readiness track that lets graduates finish the mandatory theoretical training early, هيئة-approved plans with plan-linked tasks, monthly reports verified against Najiz (three states), gap modules that count toward the plan, a 3-month escalation rule, risk-based field inspectors, and a licence passport that ties every requirement to its source system (Najiz, MoJ, SBA, JTC, Qiwa, GOSI, Mudad, Muwathiq). Future: the stipend paid by the هيئة through Mudad.

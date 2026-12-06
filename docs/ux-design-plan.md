@@ -39,8 +39,8 @@ Design target: every screen answers three questions in under five seconds: **Whe
    |---|---|---|---|
    | الرئيسية | الرئيسية | نظرة عامة | زيارات اليوم |
    | الفرص | المتدربون | التقارير والتحقق | الزيارات السابقة |
-   | التقرير الشهري | البحث في السجل | التصعيد والتفتيش | |
-   | الرخصة | المقاعد والخطط | البلاغات السرية | |
+   | التقرير الشهري | البحث في السجل | التأسيس الشامل | |
+   | الرخصة | المقاعد والخطط | التصعيد والتفتيش | |
    | ملفي | | المطابقة | |
 
 4. **Every page starts with the same header:** title as a task or a place («تقرير نوفمبر»), one sentence on what it is for, and at most one primary button. Nested pages show a back link with the parent's name («→ التقرير الشهري»).
@@ -55,14 +55,13 @@ Design target: every screen answers three questions in under five seconds: **Whe
 
 | Principle | Where we use it |
 |---|---|
-| **Goal-gradient effect** (people speed up near a goal) | Brick bar on the trainee home and passport: "6 of 8 courses laid". |
+| **Goal-gradient effect** (people speed up near a goal) | Brick bar on the trainee home and passport: "6 of 9 courses laid". |
 | **Zeigarnik effect** (unfinished tasks stay in mind) | The next-step card names the one unfinished item, never a list of ten. |
 | **Hick's law** (more choices, slower decisions) | One primary action per screen; ≤ 5 nav items. |
 | **Chunking** (Miller) | The monthly report is 3 short steps: tasks → sessions → gaps & send. |
 | **Recognition over recall** | Plan items are picked from a list; Najiz references are suggested, not typed from memory. |
 | **Loss framing, gently** | «تبقّى ٣ أيام لرفع تقرير نوفمبر» rather than alarming red banners. |
 | **Social proof, real only** | Seat cards show verified facts («٩٢٪ من تقارير هذا المكتب في وقتها»), never fake reviews. |
-| **Safety for reporters** | The confidential report screen states, before the form, who can see it and who cannot. |
 | **Peak-end rule** | Submitting a report or completing a passport item ends on a calm, specific confirmation with the brick laid. |
 
 Never: dark patterns, fake urgency, streaks that shame, confetti.
@@ -88,11 +87,11 @@ Never: dark patterns, fake urgency, streaks that shame, confetti.
 | `--ok` `#1C7C4A` · `--warn` `#8F5B00` · `--risk` `#B42318` · `--info` `#1D4E89` | | Status only, always with a word |
 
 - **Type:** IBM Plex Sans Arabic only (DGA family), weights 400/500/600/700. Scale: 13 caption · 15 body (mobile 16) · 18 lead · 22 section · 28 page title · 40 landing display. Line height 1.7 body, 1.3 headings. Western digits, tabular in tables.
-- **Shape:** radius 6 px for controls and cards, 999 px for chips. Bricks are 2 px radius.
+- **Shape:** radius 8 px for controls, 12 px for cards, 999 px for chips. Bricks are 3 px radius.
 - **Space:** 4 px grid. Card padding 16 (mobile) / 20 (desktop). Section gap 24 / 32.
-- **Elevation:** borders, not shadows. One shadow level for menus and sheets only.
+- **Elevation:** hairline border plus a soft shadow (`--shadow-1`) on cards; `--shadow-2` on hover for clickable cards; `--shadow-pop` for menus. The deep surface (`--deep` #0B2A21, `.hero-card` / `NextStep`) is used once per page for the next step and carries the one primary action (white `btn-light`). No glows, no glass.
 - **Icons:** one set (lucide), 20 px, 1.75 stroke, always with a text label in navigation.
-- **Motion:** 150 ms ease-out for state changes; the brick "lays" with a 240 ms drop. Respect `prefers-reduced-motion`.
+- **Motion:** easing `--ease-out` cubic-bezier(0.22,1,0.36,1). Press: buttons scale 0.97, clickable cards 0.99, tabs 0.9 on the icon. Pages rise in (520 ms, children staggered 50 ms). Sections reveal on scroll (`data-reveal`, armed by `RevealRoot`, never hidden without JS). Bricks lay one by one (45 ms apart), progress bars grow from the start edge, stats count up. Nav has one indicator that glides to the active item. Skeletons, not spinners. Everything is off under `prefers-reduced-motion`.
 - **Touch targets:** ≥ 44 px. Focus ring 2 px `--primary`, offset 2.
 
 ### Anti-slop rules (any one of these fails review)
@@ -110,13 +109,13 @@ Arabic, short, direct, respectful. Verbs first on buttons («ارفع التقر
 
 ## Part F. Key screens (wire descriptions)
 
-1. **Landing:** header (wordmark, «الدخول»). Hero: one sentence «من التخرّج إلى الرخصة، في مكان واحد», sub-line naming the هيئة, the brick motif as the visual. Then three numbered stages (فرصة → تدريب → رخصة) as a horizontal course, each with what Bunyan does there. Then «مصادر مرتبطة» as a plain text row of entity names (no logos). Then «الخطة المستقبلية». Footer.
+1. **Landing:** header (wordmark, «الدخول»). Hero: one sentence «من التخرّج إلى الرخصة، في مكان واحد», sub-line naming the هيئة, the brick motif as the visual. Then three numbered stages (فرصة → تدريب → رخصة) as a horizontal course, each with what Bunyan does there. Then «مصادر مرتبطة» as a plain text row of entity names (no logos). Then the four portals, then one closing call to action. No future-plan section: future ideas are pitch-only. Footer.
 2. **Sign-in:** a single card «الدخول عبر النفاذ الوطني الموحد», then an account chooser listing the user's accounts by role with portal plates.
 3. **Trainee home:** next-step card → brick bar (licence progress, 8 courses) → this month (report status, sessions verified) → opportunities strip (if graduate) or plan progress (if training).
 4. **Monthly report:** 3-step stepper; sessions show the Najiz check badge inline after entry; gaps step shows recommended modules with «يُحتسب في: بند ٤ — القضايا العمالية».
 5. **Licence passport:** list of requirements, each row: title, source tag, status chip, action. Sticky bottom bar «قدّم طلب الرخصة» disabled with reason until complete.
 6. **Office registry search:** filters as chips at top; result cards: name, city, readiness bricks, courses, availability, «ادعُ للمقابلة».
-7. **Authority overview:** 4 stat tiles (with source line), escalation list, verification mix bar, confidential reports count. Dense tables on desktop, stacked cards on mobile.
+7. **Authority overview:** 4 stat tiles (with source line), escalation list, verification mix bar, scheduled inspections. Dense tables on desktop, stacked cards on mobile.
 8. **Inspector visit:** full-width mobile; office card, reason for visit, checklist with yes/no/note, «أرسل النتيجة».
 
 ## Part G. Review checklist (run before each PR)

@@ -1,8 +1,9 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import { ArrowRight, Info } from "lucide-react";
-import type { SourceKey } from "@/lib/domain/types";
+import type { EscalationStage, ReportStatus, SessionCheck, SourceKey } from "@/lib/domain/types";
 import { SOURCE_LABEL } from "@/lib/domain/rules";
+import { CountUp } from "@/components/motion";
 
 /** The mark: two courses of bricks in running bond; the last brick laid is brick-coloured. */
 export function Mark({ size = 28 }: { size?: number }) {
@@ -28,18 +29,31 @@ export function Wordmark({ href = "/", small = false }: { href?: string; small?:
 
 export type Tone = "neutral" | "primary" | "ok" | "warn" | "risk" | "info" | "brick";
 const TONE: Record<Tone, string> = {
-  neutral: "bg-bg text-ink-2 border-line",
-  primary: "bg-primary-wash text-primary border-primary/20",
-  ok: "bg-ok-wash text-ok border-ok/20",
-  warn: "bg-warn-wash text-warn border-warn/25",
-  risk: "bg-risk-wash text-risk border-risk/20",
-  info: "bg-info-wash text-info border-info/20",
-  brick: "bg-brick-wash text-brick border-brick/25",
+  neutral: "bg-line-soft text-ink-2",
+  primary: "bg-primary-wash text-primary",
+  ok: "bg-ok-wash text-ok",
+  warn: "bg-warn-wash text-warn",
+  risk: "bg-risk-wash text-risk",
+  info: "bg-info-wash text-info",
+  brick: "bg-brick-wash text-brick",
+};
+const DOT: Record<Tone, string> = {
+  neutral: "bg-ink-3", primary: "bg-primary", ok: "bg-ok", warn: "bg-warn", risk: "bg-risk", info: "bg-info", brick: "bg-brick",
 };
 
+/** One tone per status, used by every portal so a status never changes colour or word between portals. */
+export const CHECK_TONE: Record<SessionCheck, Tone> = { confirmed: "ok", review: "warn", unavailable: "neutral" };
+export const REPORT_TONE: Record<ReportStatus, Tone> = { draft: "neutral", submitted: "info", approved: "ok", returned: "warn" };
+export const STAGE_TONE: Record<EscalationStage, Tone> = { on_track: "ok", late: "warn", justification_requested: "warn", paused: "info", referred: "risk" };
+
 /** One status chip for the whole product. Always carries a word, never colour alone. */
-export function Chip({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) {
-  return <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[13px] font-semibold ${TONE[tone]}`}>{children}</span>;
+export function Chip({ tone = "neutral", children, dot = true }: { tone?: Tone; children: ReactNode; dot?: boolean }) {
+  return (
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[13px] font-semibold ring-1 ring-inset ring-current/10 ${TONE[tone]}`}>
+      {dot && <span className={`size-1.5 shrink-0 rounded-full ${DOT[tone]}`} aria-hidden="true" />}
+      {children}
+    </span>
+  );
 }
 
 export function SourceTag({ source }: { source: SourceKey }) {
@@ -55,7 +69,8 @@ export function BrickBar({ done, total, label, courses = 1 }: { done: number; to
       {rows.map((row, r) => (
         <div key={r} className="flex gap-1" style={{ paddingInlineStart: r % 2 ? 10 : 0 }}>
           {row.map((i) => (
-            <span key={i} className={`h-4 flex-1 rounded-[2px] ${i < done ? (i === done - 1 ? "bg-brick brick-new" : "bg-primary") : "border border-dashed border-ink-3/50 bg-transparent"}`} />
+            <span key={i} style={{ "--i": i } as CSSProperties}
+              className={`h-4 flex-1 rounded-[3px] ${i < done ? (i === done - 1 ? "bg-brick brick-new" : "bg-primary brick shadow-[inset_0_-2px_0_rgb(0_0_0/0.12)]") : "border border-dashed border-ink-3/40 bg-transparent"}`} />
           ))}
         </div>
       ))}
@@ -68,11 +83,12 @@ export function PageHeader({ title, purpose, back, action }: { title: string; pu
     <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
         {back && (
-          <Link href={back.href} className="mb-2 inline-flex items-center gap-1 text-[14px] font-semibold text-primary hover:underline">
-            <ArrowRight size={16} aria-hidden="true" /> {back.label}
+          <Link href={back.href} className="group mb-2 inline-flex items-center gap-1 text-[14px] font-semibold text-primary">
+            <span className="sr-only">رجوع: </span>
+            <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" /> {back.label}
           </Link>
         )}
-        <h1 className="text-[24px] font-bold sm:text-[28px]">{title}</h1>
+        <h1 className="text-[26px] font-bold tracking-tight sm:text-[30px]">{title}</h1>
         <p className="mt-1 max-w-2xl text-ink-2">{purpose}</p>
       </div>
       {action}
@@ -82,20 +98,22 @@ export function PageHeader({ title, purpose, back, action }: { title: string; pu
 
 export function Stat({ label, value, source, tone }: { label: string; value: ReactNode; source: string; tone?: Tone }) {
   return (
-    <div className="card p-4">
+    <div className="card p-4 sm:p-5">
       <p className="eyebrow">{label}</p>
-      <p className={`num mt-1 text-[28px] font-bold leading-none ${tone === "risk" ? "text-risk" : tone === "warn" ? "text-warn" : "text-ink"}`}>{value}</p>
-      <p className="mt-2 text-[13px] text-ink-3">{source}</p>
+      <p className={`num mt-2 text-[32px] font-bold leading-none tracking-tight ${tone === "risk" ? "text-risk" : tone === "warn" ? "text-warn" : "text-ink"}`}>
+        {typeof value === "number" ? <CountUp value={value} /> : value}
+      </p>
+      <p className="mt-3 border-t border-line-soft pt-2 text-[13px] text-ink-3">{source}</p>
     </div>
   );
 }
 
 export function Section({ title, hint, children, action }: { title: string; hint?: string; children: ReactNode; action?: ReactNode }) {
   return (
-    <section className="mt-8">
+    <section className="mt-10" data-reveal>
       <div className="mb-3 flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-[18px] font-bold">{title}</h2>
+          <h2 className="text-[18px] font-bold tracking-tight">{title}</h2>
           {hint && <p className="text-[14px] text-ink-2">{hint}</p>}
         </div>
         {action}
@@ -108,7 +126,7 @@ export function Section({ title, hint, children, action }: { title: string; hint
 export function Explain({ term, children }: { term: string; children: ReactNode }) {
   return (
     <details className="group inline-block align-middle">
-      <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-[13px] font-semibold text-info">
+      <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-full px-1 text-[13px] font-semibold text-info transition-colors hover:bg-info-wash">
         <Info size={14} aria-hidden="true" /> ما معنى «{term}»؟
       </summary>
       <p className="mt-1 max-w-md rounded-ui bg-info-wash p-3 text-[14px] text-ink">{children}</p>
@@ -124,4 +142,29 @@ export function EmptyState({ title, body, action }: { title: string; body: strin
       {action}
     </div>
   );
+}
+
+/**
+ * The page's «next step»: a deep surface that carries the one primary action.
+ * Used at the top of each portal home and wherever a flow ends.
+ */
+export function NextStep({ status, title, body, action, children }: { status?: ReactNode; title: ReactNode; body?: ReactNode; action?: ReactNode; children?: ReactNode }) {
+  return (
+    <div className="hero-card mt-4 p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-5">
+        <div className="min-w-0 max-w-2xl">
+          {status && <p className="mb-2 inline-flex items-center gap-2 text-[13px] font-semibold text-white/75"><span className="size-1.5 rounded-full bg-brick-wash" aria-hidden="true" />{status}</p>}
+          <p className="text-[20px] font-bold leading-snug tracking-tight sm:text-[22px]">{title}</p>
+          {body && <p className="mt-1.5 text-white/75">{body}</p>}
+        </div>
+        {action}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/** A card whose top edge carries the brick accent: for the result of a flow. */
+export function AccentCard({ children, className = "", ...rest }: { children: ReactNode; className?: string } & HTMLAttributes<HTMLElement>) {
+  return <section {...rest} className={`card relative overflow-hidden before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:bg-brick ${className}`}>{children}</section>;
 }

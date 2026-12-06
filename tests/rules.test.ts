@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { checkSession, escalation, lastDueMonth, licencePassport, planGaps, riskScore, REFERRAL_MONTHS } from "@/lib/domain/rules";
-import { CONFIDENTIAL, INSPECTIONS, NAJIZ_SESSIONS, OFFICES, PLANS, REPORTS, TRAINEES } from "@/lib/data/seed";
-import { initialData, officeView } from "@/lib/store";
+import { coverageSummary, hostOffices, trainingYear, yearOneCoverage, checkSession, escalation, lastDueMonth, licencePassport, planGaps, riskScore, REFERRAL_MONTHS } from "@/lib/domain/rules";
+import { PLACEMENTS, INSPECTIONS, NAJIZ_SESSIONS, OFFICES, PLANS, REPORTS, TRAINEES } from "@/lib/data/seed";
 
 const now = new Date("2026-12-07T09:00:00Z");
 const t = (id: string) => TRAINEES.find((x) => x.id === id)!;
@@ -52,31 +51,51 @@ describe("Najiz session check", () => {
 });
 
 describe("plan gaps", () => {
-  it("flags labour and family for an office that does not practise them", () => {
+  it("flags every year-one case type the office does not practise", () => {
     const gaps = planGaps(PLANS[0], OFFICES[0]).map((i) => i.caseType);
-    expect(gaps).toEqual(["labor", "family"]);
+    expect(gaps).toEqual(["labor", "family", "criminal", "administrative"]);
   });
 });
 
 describe("licence passport", () => {
-  it("shows 6 of 8 done for the main trainee", () => {
-    const p = licencePassport(t("t1"), { reports: REPORTS, now, contractInQiwa: true, gosiActive: true, criminalRecordDone: true });
-    expect(p).toHaveLength(8);
+  it("shows 6 of 9 done for the main trainee, with year-one coverage in progress", () => {
+    const cov = coverageSummary(t("t1"), PLANS[0], OFFICES[0], PLACEMENTS, [], REPORTS);
+    const p = licencePassport(t("t1"), { reports: REPORTS, now, contractInQiwa: true, gosiActive: true, criminalRecordDone: true, coverage: cov });
+    expect(p).toHaveLength(9);
     expect(p.filter((r) => r.status === "done")).toHaveLength(6);
+    expect(p.find((r) => r.key === "coverage")?.status).toBe("in_progress");
   });
 });
 
 describe("risk score", () => {
-  it("ranks the office with a referred trainee and an open confidential report highest", () => {
-    const scores = OFFICES.map((office) => riskScore({ office, trainees: TRAINEES, reports: REPORTS, justifications: [], contacts: [], confidential: CONFIDENTIAL, inspections: INSPECTIONS, now }).score);
+  it("ranks the office with a referred trainee highest", () => {
+    const scores = OFFICES.map((office) => riskScore({ office, trainees: TRAINEES, reports: REPORTS, justifications: [], contacts: [], inspections: INSPECTIONS, now }).score);
     expect(Math.max(...scores)).toBe(scores[1]);
   });
 });
 
-describe("confidentiality", () => {
-  it("the office view never contains confidential reports", () => {
-    const view = officeView(initialData());
-    expect("confidential" in view).toBe(false);
-    expect(JSON.stringify(view)).not.toContain(CONFIDENTIAL[0].text);
+describe("two-year curriculum", () => {
+  it("the main trainee is in year one (month 12) and an earlier starter is in year two", () => {
+    expect(trainingYear(t("t1"), now)).toBe(1);
+    expect(trainingYear(t("t2"), now)).toBe(2);
+  });
+  it("covers each year-one case type by the office, a placement, or flags it uncovered", () => {
+    const cov = Object.fromEntries(yearOneCoverage(t("t1"), PLANS[0], OFFICES[0], PLACEMENTS).map((c) => [c.item.caseType, c.by]));
+    expect(cov).toEqual({ commercial: "office", labor: "placement", family: "placement", criminal: "none", administrative: "placement" });
+  });
+  it("study alone never covers a case type", () => {
+    const report = { ...REPORTS[0], study: [{ moduleId: "m1", planItemId: "i5", hours: 12, note: "" }] };
+    const cov = coverageSummary(t("t3"), PLANS[0], OFFICES[0], [], [], [report]);
+    expect(cov.covered).toBe(1);
+    expect(cov.complete).toBe(false);
+  });
+  it("suggests host offices in the same city that practise the case type", () => {
+    expect(hostOffices("criminal", "جدة", OFFICES, "o1").map((o) => o.id)).toEqual(["o2", "o5"]);
+  });
+  it("raises the risk of an office with an uncovered year-one trainee", () => {
+    const base = { trainees: TRAINEES, reports: REPORTS, justifications: [], contacts: [], inspections: INSPECTIONS, now };
+    const without = riskScore({ office: OFFICES[0], ...base }).score;
+    const withRule = riskScore({ office: OFFICES[0], ...base, plans: PLANS, placements: PLACEMENTS }).score;
+    expect(withRule).toBeGreaterThan(without);
   });
 });

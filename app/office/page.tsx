@@ -1,19 +1,17 @@
 "use client";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { officeView, useStore } from "@/lib/store";
+import { useStore } from "@/lib/store";
 import { appNow, useAccount } from "@/lib/session";
-import { OFFICES, SUPERVISORS } from "@/lib/data/seed";
-import { ESCALATION_LABEL, escalation, monthLabel, AREA_LABEL } from "@/lib/domain/rules";
-import type { EscalationStage } from "@/lib/domain/types";
-import { Chip, Section, Stat, type Tone } from "@/components/ui";
+import { OFFICES, PLANS, SUPERVISORS } from "@/lib/data/seed";
+import { ESCALATION_LABEL, escalation, monthLabel, trainingYear, yearOneCoverage, AREA_LABEL } from "@/lib/domain/rules";
+import { Chip, NextStep, Section, STAGE_TONE, Stat } from "@/components/ui";
 import { isReady } from "@/components/shell/nav";
 
-const STAGE_TONE: Record<EscalationStage, Tone> = { on_track: "ok", late: "warn", justification_requested: "warn", paused: "info", referred: "risk" };
 
 export default function OfficeHome() {
   const account = useAccount()!;
-  const data = officeView(useStore());              // confidential reports are not part of this view
+  const data = useStore();
   const now = appNow();
   const supervisor = SUPERVISORS.find((s) => s.id === account.refId)!;
   const office = OFFICES.find((o) => o.id === supervisor.officeId)!;
@@ -25,25 +23,34 @@ export default function OfficeHome() {
   return (
     <div>
       <p className="text-ink-2">{office.name} · {office.city}</p>
-      <h1 className="text-[24px] font-bold sm:text-[28px]">متابعة المتدربين</h1>
+      <h1 className="text-[26px] font-bold tracking-tight sm:text-[30px]">متابعة المتدربين</h1>
 
-      <div className="card mt-4 overflow-hidden">
-        <div className="h-1 bg-brick" aria-hidden="true" />
-        <div className="flex flex-wrap items-center justify-between gap-4 p-5">
-          {waiting.length ? (
-            <div>
-              <p className="text-[20px] font-bold">{waiting.length === 1 ? "تقرير واحد بانتظار اعتمادك" : `${waiting.length} تقارير بانتظار اعتمادك`}</p>
-              <p className="text-ink-2">راجع ما أنجزه المتدرب وتحقق ناجز من الجلسات، ثم اعتمد أو أعد التقرير بملاحظة.</p>
-            </div>
-          ) : (
-            <div>
-              <p className="text-[20px] font-bold">لا توجد تقارير بانتظارك</p>
-              <p className="text-ink-2">ستظهر هنا تقارير المتدربين فور إرسالها.</p>
-            </div>
-          )}
-          {waiting.length > 0 && isReady("/office/trainees") && <Link href="/office/trainees" className="btn btn-primary">راجع التقارير <ArrowLeft size={18} aria-hidden="true" /></Link>}
-        </div>
-      </div>
+      <NextStep
+        status="التقارير الشهرية"
+        title={waiting.length ? (waiting.length === 1 ? "تقرير واحد بانتظار اعتمادك" : `${waiting.length} تقارير بانتظار اعتمادك`) : "لا توجد تقارير بانتظارك"}
+        body={waiting.length ? "راجع ما أنجزه المتدرب وتحقق ناجز من الجلسات، ثم اعتمد أو أعد التقرير بملاحظة." : "ستظهر هنا تقارير المتدربين فور إرسالها. في الأثناء، ابحث في سجل المتدربين عن مرشح لمقعدك."}
+        action={waiting.length === 0
+          ? (isReady("/office/registry") ? <Link href="/office/registry" className="btn btn-light">ابحث في السجل <ArrowLeft size={18} aria-hidden="true" /></Link> : undefined)
+          : (isReady("/office/trainees") ? <Link href="/office/trainees" className="btn btn-light">راجع التقارير <ArrowLeft size={18} aria-hidden="true" /></Link> : undefined)}
+      />
+
+      {(() => {
+        const rows = trainees.filter((t) => t.planId && trainingYear(t, now) === 1).flatMap((t) =>
+          yearOneCoverage(t, PLANS.find((p) => p.id === t.planId)!, office, data.placements).filter((c) => c.by !== "office").map((c) => ({ t, c })));
+        if (!rows.length) return null;
+        return (
+          <div className="card mt-4 p-4">
+            <p className="font-bold">التأسيس الشامل لمتدربي السنة الأولى</p>
+            <p className="text-[14px] text-ink-2">مكتبك لا يتعامل مع بعض أنواع القضايا في الخطة. تسند الهيئة حضورها لدى مكتب آخر، وعليك إتاحة وقت المتدرب لها.</p>
+            <ul className="mt-2 space-y-1 text-[14px]">
+              {rows.map(({ t, c }) => (
+                <li key={t.id + c.item.id} className="flex flex-wrap items-center gap-2">{t.name} · {c.item.title}
+                  <Chip tone={c.by === "placement" ? "info" : "risk"}>{c.by === "placement" ? `تكميلي لدى ${OFFICES.find((o) => o.id === c.placement!.hostOfficeId)?.name}` : "بانتظار إسناد الهيئة"}</Chip></li>
+              ))}
+            </ul>
+          </div>
+        );
+      })()}
 
       <div className="mt-6 grid gap-3 sm:grid-cols-3">
         <Stat label="المتدربون لديك" value={`${trainees.length} من ${supervisor.traineeCap}`} source="الحد الأقصى وفق المادة 30 من اللائحة التنفيذية" />

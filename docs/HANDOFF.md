@@ -5,6 +5,45 @@ The pre-pivot log («إنصاف», 4–5 Dec 2026) is in git history at commit `
 
 ---
 
+### [2026-12-06 18:10 Riyadh] Claude for BUNYAN — Design and motion pass; future plan removed from the landing
+- Branch/PR: `claude/project-thread-vaaxx3` / [PR 20](https://github.com/IyadAbouelseoud/hema/pull/20) (same PR)
+- Done:
+  - Tokens: radius 8/12, soft layered shadows, deep surface `--deep`, easing tokens. ux-design-plan Part E updated (shape, elevation, motion).
+  - Motion system in `app/globals.css` + `components/motion.tsx` (`RevealRoot`, `CountUp`, `useScrolled`): press feedback on every button, card and tab; page rise-in; scroll reveals; bricks laid in sequence; bars grow; stats count up; animated menus, status messages and «ما معنى» panels. All off under reduced motion.
+  - Shell: gliding active indicator on the rail and tab bar, header shadow on scroll, skeleton loader, skip link, Escape closes the account menu, safe-area padding on phones.
+  - Components: Chip (dot + word), Stat, Section, PageHeader refined; new `NextStep` (deep card, one primary action) on trainee, graduate, office and authority homes.
+  - Landing rebuilt: product composition with a Najiz check floater, sources marquee, four portals, closing call to action. BUNYAN: «الخطة المستقبلية» removed from the site; P2 is pitch-only (build-plan updated).
+- Checks: typecheck ✓ · lint ✓ · test ✓ (24 passed) · build ✓ · demo walk and audit at 375 and 1280 px ✓ (no errors, no overflow)
+- Next: BUNYAN reviews PR 20 on the preview and merges.
+- Open questions for BUNYAN: none
+
+### [2026-12-06 19:30 Riyadh] Claude for BUNYAN — Two-year curriculum: full coverage in year one, specialization in year two
+- Branch/PR: `claude/project-thread-vaaxx3` / [PR 20](https://github.com/IyadAbouelseoud/hema/pull/20) (same PR)
+- Done:
+  - BUNYAN's rule: offices must give year-one trainees every case type in the plan, enforced by the authority; year two is a specialization. Theory modules no longer stand in for practice.
+  - Contract (additive, approved by BUNYAN's request): `Trainee.specialization`, `PlanItem.year` + `PlanItem.specialization`, `SessionClaim.placementId`, new `Placement` (supplementary placement at a host office). Store: `placements` + `addPlacement` (persist key bumped to v4).
+  - Rules: `trainingMonth`, `trainingYear`, `yearOneCoverage`, `hostOffices`, `coverageSummary`; thresholds `YEAR_ONE_MONTHS=12`, `SPECIALIZATION_PICK_MONTH=9`, `UNCOVERED_POINTS=10`; risk score counts uncovered year-one trainees; passport gains row 9 «التأسيس الشامل» (main trainee now 6 of 9); study counts only toward hour items.
+  - Seed: plan split into both-years / year 1 (5 case types) / year 2 (3 specialization items); new Jeddah office «مكتب ميثاق للمحاماة» (o5, labour/administrative/criminal); main trainee starts Jan 2026 (month 12 on demo day) with three placements and criminal left uncovered for the demo; labour-court Najiz record in November.
+  - UI: shared `CoverageList`; trainee home (year chip, coverage, specialization card), report step 3 «التغطية والإرسال» and placement tags on sessions, profile specialization picker, passport, seat cards; office home notice, trainee cards with coverage, plan grouped by year; new authority page `/authority/coverage` with «أسند تدريبًا تكميليًا (شهران)» + overview banner; inspector checklist item. Landing stage 2 and passport figure updated; docs (build-plan F16, idea, playbook, ux) updated.
+- Checks: typecheck ✓ · lint ✓ · test ✓ (24 passed) · build ✓ · demo walk at 1280/375 with no console errors
+- Next: merge PR 20 and rehearse; in the report add the labour-court session (shows «ضمن التدريب التكميلي»), then on the authority side assign criminal cases.
+- Open questions for BUNYAN: the two-year split and the five year-one case types are a proposal, not a current regulation; confirm the list with the lawyers.
+
+### [2026-12-06 18:45 Riyadh] Claude for BUNYAN — Build the Bunyan demo path (all four portals)
+- Branch/PR: `claude/project-thread-vaaxx3` / PR "Build the Bunyan demo path"
+- Done:
+  - **Confidential report dropped** at BUNYAN's request (6 Dec 17:11): removed `ConfidentialReport` from the contract, seed, store, `officeView()`, risk score, nav, landing copy, AI triage and docs (AGENTS, build-plan, ux plan, idea, pitch playbook, research brief, BUILD prompt). Contract change approved by BUNYAN in the thread.
+  - Trainee: `/trainee/report` (3-step stepper, Najiz suggestions, inline 3-state check, clarification required for «غير متاحة», paste-to-extract via `/api/assist`, gap modules «يُحتسب في», draft saved each step, success names the supervisor), `/trainee/licence` (passport + sticky disabled apply bar with reason), `/trainee/opportunities` (seat terms, save, confidential rank list with up/down), `/trainee/profile` (registry card, visibility, readiness track F21). Home now has a graduate variant (match status, office invitations, readiness).
+  - Office: `/office/trainees` (approve or return with required note), `/office/registry` (filters + «ادعُ للمقابلة»), `/office/seats` (assign task from plan item, rank applicants per seat, plan coverage).
+  - Authority: `/authority/reports` (manual confirm / request proof for unverified sessions), `/authority/escalations` (ladder, contact, justification, assign inspector → scheduled `Inspection`, office record with last visit), `/authority/match` (runs deferred acceptance, plain-Arabic steps, stability check). Authority, office and inspector actions call `log()`.
+  - Inspector: visit start links, `/inspector/visit/[id]` (checklist yes/no/na, note required on «لا», outcome, findings → office risk updates), `/inspector/history`.
+  - `/api/assist` (Zod, Gemini with rules fallback, session extraction only). `lib/integrations` adapters (najiz, qiwa, gosi, moj). New seed account: graduate «عبدالرحمن الحارثي» (t4) for the opportunities and match story. Nav items filter by trainee stage (graduates do not see the monthly report).
+  - PortalShell wrapped in Suspense (needed for the dynamic inspector route to build).
+  - Walked the demo path in Chromium (prod build) at 1280 px and the inspector at 375 px: no console errors; all portal pages at 375/1280 have no horizontal overflow and no banned words.
+- Checks: typecheck ✓ · lint ✓ · test ✓ (19 passed) · build ✓
+- Next: BUNYAN merges, then rehearse the demo path on the Vercel URL (use «إعادة تعيين البيانات» in the account menu between rehearsals). P1 not built: plan approval (F19), capacity map (F20), audit log page (F22), certificate verify (F23).
+- Open questions for BUNYAN: «مُعين» name/owner and the Art. 30 cap are still unconfirmed (cap stays per-supervisor in seed, «مُعين» is not shown anywhere in the UI).
+
 ### [2026-12-06 17:00 Riyadh] Claude for BUNYAN — Pivot to Bunyan and lay the new foundation
 - Branch/PR: `claude/project-thread-cpkmrr` / see GitHub
 - Done:

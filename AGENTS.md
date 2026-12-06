@@ -20,7 +20,8 @@ If two sources disagree: types.ts > build-plan > ux-design-plan > idea. Note the
 - **No secrets in git.** `GEMINI_API_KEY` lives in `.env.local` and Vercel only.
 - **AI assists, humans decide.** AI extracts, summarises and flags missing info. It never rejects a report, never changes a status by itself, and its output shows «اقتراح آلي — يحتاج تأكيدك» until a human confirms.
 - **Najiz check has three states only:** «حضور مؤكَّد» / «تحتاج مراجعة» / «بيانات التحقق غير متاحة». An unavailable record is never a rejection; it asks for clarification.
-- **Confidential reports are invisible to the office and supervisor**, including their existence and status. Office pages read data only through `officeView()`.
+- **No confidential reports (بلاغ سري).** BUNYAN dropped the feature on 6 Dec 2026. Do not add a reporting channel, page or data for it.
+- **Match rank lists are confidential:** an office never sees how a trainee ranked its seat.
 - **Escalation rule:** late report → justification requested; 3 months with no report, contact or justification → referred to the authority. A justification pauses; it never deletes history.
 - **Risk scores and badges are recommendations.** Only a human inspection outcome changes an office's standing.
 - **Seat terms are published before interviews** and cannot change after a match.

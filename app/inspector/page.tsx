@@ -1,5 +1,6 @@
 "use client";
-import { MapPin } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, MapPin } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { useAccount } from "@/lib/session";
 import { OFFICES, SUPERVISORS } from "@/lib/data/seed";
@@ -15,18 +16,17 @@ export default function InspectorHome() {
   return (
     <div>
       <p className="text-ink-2">{account.orgName}</p>
-      <h1 className="text-[24px] font-bold sm:text-[28px]">زيارات اليوم</h1>
+      <h1 className="text-[26px] font-bold tracking-tight sm:text-[30px]">زيارات اليوم</h1>
       <p className="mt-1 text-ink-2">مرتبة بحسب درجة المخاطر. افتح الزيارة لتعبئة قائمة التحقق في المكتب.</p>
 
       <ul className="mt-6 flex flex-col gap-3">
         {visits.length === 0 && <li><EmptyState title="لا زيارات مسندة اليوم" body="حين تسند الهيئة زيارة إليك تظهر هنا مع سببها ودرجة المخاطر." /></li>}
-        {visits.map((v) => {
+        {visits.map((v, i) => {
           const office = OFFICES.find((o) => o.id === v.officeId)!;
           const sups = SUPERVISORS.filter((s) => s.officeId === office.id);
           const count = trainees.filter((t) => t.officeId === office.id && t.stage === "training").length;
           return (
-            <li key={v.id} className="card overflow-hidden">
-              <div className="h-1 bg-info" aria-hidden="true" />
+            <li key={v.id} className="card relative overflow-hidden before:absolute before:inset-y-0 before:start-0 before:w-[3px] before:bg-info" data-reveal style={{ "--d": i } as React.CSSProperties}>
               <div className="p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -37,6 +37,7 @@ export default function InspectorHome() {
                 </div>
                 <p className="mt-3"><span className="font-semibold">سبب الزيارة: </span>{v.reason}</p>
                 <p className="mt-1 text-[14px] text-ink-2">المشرفون: {sups.map((s) => s.name).join("، ")} · المتدربون: <span className="num">{count}</span> · المجالات: {office.practiceAreas.map((a) => AREA_LABEL[a]).join("، ")}</p>
+                <Link href={`/inspector/visit/${v.id}`} className={`btn mt-4 w-full sm:w-auto ${i === 0 ? "btn-primary" : "btn-secondary"}`}>ابدأ الزيارة <ArrowLeft size={18} aria-hidden="true" /></Link>
               </div>
             </li>
           );

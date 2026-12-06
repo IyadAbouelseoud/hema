@@ -1,10 +1,12 @@
 "use client";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { appNow } from "@/lib/session";
-import { OFFICES } from "@/lib/data/seed";
-import { ESCALATION_LABEL, REFERRAL_MONTHS, RISK_INSPECT_AT, SESSION_CHECK_LABEL, escalation, riskScore } from "@/lib/domain/rules";
+import { OFFICES, PLANS } from "@/lib/data/seed";
+import { trainingYear, yearOneCoverage, ESCALATION_LABEL, REFERRAL_MONTHS, RISK_INSPECT_AT, SESSION_CHECK_LABEL, escalation, riskScore } from "@/lib/domain/rules";
 import type { SessionCheck } from "@/lib/domain/types";
-import { Chip, Explain, Section, Stat } from "@/components/ui";
+import { Chip, Explain, Section, Stat, NextStep } from "@/components/ui";
 
 const CHECK_COLOR: Record<SessionCheck, string> = { confirmed: "bg-ok", review: "bg-warn", unavailable: "bg-ink-3" };
 
@@ -16,24 +18,33 @@ export default function AuthorityHome() {
   const attention = esc.filter(({ e }) => e.stage !== "on_track").sort((a, b) => b.e.silentMonths - a.e.silentMonths);
   const sessions = s.reports.flatMap((r) => r.sessions).filter((x) => x.check);
   const mix = (["confirmed", "review", "unavailable"] as SessionCheck[]).map((c) => ({ c, n: sessions.filter((x) => x.check === c).length }));
-  const openConfidential = s.confidential.filter((c) => c.status !== "closed").length;
-  const risk = OFFICES.map((office) => ({ office, ...riskScore({ office, trainees: s.trainees, reports: s.reports, justifications: s.justifications, contacts: s.contacts, confidential: s.confidential, inspections: s.inspections, now }) }))
+  const uncovered = training.filter((t) => t.planId && t.officeId && trainingYear(t, now) === 1)
+    .flatMap((t) => yearOneCoverage(t, PLANS.find((p) => p.id === t.planId)!, OFFICES.find((o) => o.id === t.officeId)!, s.placements).filter((c) => c.by === "none"));
+  const scheduled = s.inspections.filter((i) => i.status === "scheduled").length;
+  const risk = OFFICES.map((office) => ({ office, ...riskScore({ office, trainees: s.trainees, reports: s.reports, justifications: s.justifications, contacts: s.contacts, inspections: s.inspections, now, plans: PLANS, placements: s.placements }) }))
     .sort((a, b) => b.score - a.score);
 
   return (
     <div>
       <p className="text-ink-2">الإدارة العامة لشؤون المتدربين</p>
-      <h1 className="text-[24px] font-bold sm:text-[28px]">نظرة عامة على التدريب</h1>
+      <h1 className="text-[26px] font-bold tracking-tight sm:text-[30px]">نظرة عامة على التدريب</h1>
       <p className="mt-1 max-w-2xl text-ink-2">ما يحتاج قرارًا منك اليوم أولًا، ثم صورة التدريب كاملة.</p>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="متدربون في التدريب" value={training.length} source="المصدر: ناجز (التسجيل) و بُنيان" />
         <Stat label="مكاتب تدريب" value={OFFICES.length} source="المصدر: وزارة العدل" />
         <Stat label="حالات تحتاج متابعة" value={attention.length} tone={attention.length ? "warn" : undefined} source={`قاعدة التصعيد: ${REFERRAL_MONTHS} أشهر`} />
-        <Stat label="بلاغات سرية مفتوحة" value={openConfidential} tone={openConfidential ? "risk" : undefined} source="لا يطّلع عليها المكتب أو المشرف" />
+        <Stat label="زيارات ميدانية مجدولة" value={scheduled} source="المصدر: إدارة الرقابة الميدانية" />
       </div>
 
-      <Section title="تحتاج متابعة" hint={`عند تأخر التقرير يُطلب تبرير. بعد ${REFERRAL_MONTHS} أشهر دون تقرير أو تواصل أو تبرير تُحال الحالة للهيئة.`}>
+      {uncovered.length > 0 && (
+        <div className="mt-6"><NextStep status="التأسيس الشامل"
+          title={<><span className="num">{uncovered.length}</span> أنواع قضايا دون تغطية لمتدربي السنة الأولى</>}
+          body="مكاتب لا تتعامل معها. أسند تدريبًا تكميليًا لدى مكتب في المدينة نفسها."
+          action={<Link href="/authority/coverage" className="btn btn-light">أسند التدريب التكميلي <ArrowLeft size={18} aria-hidden="true" /></Link>} /></div>
+      )}
+
+      <Section title="تحتاج متابعة" action={<Link href="/authority/escalations" className="btn btn-quiet">افتح التصعيد <ArrowLeft size={16} aria-hidden="true" /></Link>} hint={`عند تأخر التقرير يُطلب تبرير. بعد ${REFERRAL_MONTHS} أشهر دون تقرير أو تواصل أو تبرير تُحال الحالة للهيئة.`}>
         <ul className="card divide-y divide-line">
           {attention.map(({ t, e }) => {
             const office = OFFICES.find((o) => o.id === t.officeId);
@@ -50,10 +61,10 @@ export default function AuthorityHome() {
         </ul>
       </Section>
 
-      <Section title="التحقق من الجلسات" hint="مطابقة الجلسات المذكورة في التقارير مع سجلات ناجز المتاحة.">
+      <Section title="التحقق من الجلسات" action={<Link href="/authority/reports" className="btn btn-quiet">قائمة التحقق <ArrowLeft size={16} aria-hidden="true" /></Link>} hint="مطابقة الجلسات المذكورة في التقارير مع سجلات ناجز المتاحة.">
         <div className="card p-5">
           <div className="flex h-3 overflow-hidden rounded-full" role="img" aria-label={mix.map((m) => `${SESSION_CHECK_LABEL[m.c]} ${m.n}`).join("، ")}>
-            {mix.map((m) => <span key={m.c} className={CHECK_COLOR[m.c]} style={{ width: `${(m.n / Math.max(1, sessions.length)) * 100}%` }} />)}
+            {mix.map((m) => <span key={m.c} className={`bar-grow ${CHECK_COLOR[m.c]}`} style={{ width: `${(m.n / Math.max(1, sessions.length)) * 100}%` }} />)}
           </div>
           <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[14px]">
             {mix.map((m) => (

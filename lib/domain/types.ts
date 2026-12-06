@@ -41,6 +41,8 @@ export interface Trainee {
   planId?: string;
   startDate?: string;
   najizRegisteredAt?: string;
+  /** Year-two specialization chosen by the trainee (added 6 Dec, two-year curriculum). */
+  specialization?: PracticeArea;
 }
 
 export interface Supervisor {
@@ -85,6 +87,10 @@ export interface PlanItem {
   requiredCount: number;
   unit: string;              // «جلسة», «لائحة», «ساعة»
   caseType?: PracticeArea;
+  /** 1 = foundation year (every case type, practically), 2 = specialization year. Absent = both years. */
+  year?: 1 | 2;
+  /** Year-two items that apply to the trainee's chosen specialization rather than a fixed case type. */
+  specialization?: boolean;
 }
 
 export interface Plan {
@@ -94,6 +100,22 @@ export interface Plan {
   approvedBy?: string;       // authority staff name
   approvedAt?: string;
   items: PlanItem[];
+}
+
+/**
+ * Supplementary placement (تدريب تكميلي): when the trainee's office does not practise a year-one case type,
+ * the authority assigns a host office in the same city for that case type. Practical, not theory. (added 6 Dec)
+ */
+export interface Placement {
+  id: string;
+  traineeId: string;
+  hostOfficeId: string;
+  caseType: PracticeArea;
+  planItemId: string;
+  from: string;
+  to: string;
+  status: "scheduled" | "active" | "done";
+  assignedBy: string;
 }
 
 export type TaskStatus = "assigned" | "done" | "approved";
@@ -118,6 +140,8 @@ export interface SessionClaim {
   court: string;
   role: SessionRole;
   planItemId: string;
+  /** Set when the session was attended during a supplementary placement at another office. */
+  placementId?: string;
   check?: SessionCheck;
   checkNote?: string;
   clarification?: string;
@@ -169,23 +193,6 @@ export interface LearningModule {
   hours: number;
   caseType: PracticeArea;
   countsToward: PlanCategory;
-}
-
-export type ConfidentialCategory = "unrelated_tasks" | "hours" | "pay" | "supervision" | "conduct" | "other";
-export type ConfidentialStatus = "received" | "needs_info" | "in_review" | "inspection" | "closed";
-
-/** Never selectable from the office or supervisor side (see lib/store.ts selectors + tests). */
-export interface ConfidentialReport {
-  id: string;
-  traineeId: string;
-  officeId: string;
-  category: ConfidentialCategory;
-  text: string;
-  createdAt: string;
-  status: ConfidentialStatus;
-  ai?: { summary: string; missing: string[]; mode: "gemini" | "rules" };
-  assignee?: string;
-  history: { at: string; by: string; action: string }[];
 }
 
 export type InspectionOutcome = "compliant" | "notes" | "follow_up";

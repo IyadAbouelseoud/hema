@@ -15,12 +15,12 @@ One web app, four portals, one shared design system. Everything shown works on f
 | Public | Anyone | `/` | Understand Bunyan in 10 seconds, sign in, verify a certificate. |
 | Trainee | Graduate or trainee lawyer | `/trainee` | Find a seat, follow the plan, send the monthly report, finish the licence. |
 | Office | Supervising lawyer or firm | `/office` | Find trainees, publish seats, assign plan tasks, approve reports. |
-| Authority (الهيئة) | SBA staff | `/authority` | See everything, verify reports, handle escalations and confidential reports, run match rounds, approve plans. |
+| Authority (الهيئة) | SBA staff | `/authority` | See everything, verify reports, handle escalations, run match rounds, approve plans. |
 | Inspector | SBA field inspector | `/inspector` | Today's visits by risk, a mobile checklist, submit findings. |
 
 ## 2. Feature list and priority
 
-P0 must be live for the demo. P1 if time allows. P2 goes on the «الخطة المستقبلية» section of the landing page only.
+P0 must be live for the demo. P1 if time allows. P2 is pitch material only: it does not appear in the product (BUNYAN, 6 Dec 2026).
 
 | ID | Feature | Portal | P |
 |---|---|---|---|
@@ -31,23 +31,23 @@ P0 must be live for the demo. P1 if time allows. P2 goes on the «الخطة ا�
 | F5 | Monthly report: tasks done (linked to plan items), sessions with Najiz reference, gap note, submit | Trainee | P0 |
 | F6 | Najiz session check, three states: «حضور مؤكَّد» / «تحتاج مراجعة» / «بيانات التحقق غير متاحة» | Trainee, Office, Authority | P0 |
 | F7 | Licence passport: every licence requirement with its source system and status; "submit licence application" when complete | Trainee | P0 |
-| F8 | Confidential report (بلاغ سري) to the authority; never visible to office or supervisor | Trainee, Authority | P0 |
+| F8 | ~~Confidential report~~ Dropped by BUNYAN on 6 Dec 2026. Do not build. | — | — |
 | F9 | Office home: trainees, reports waiting for approval, open seats, capacity | Office | P0 |
 | F10 | Registry search: filter trainees by city, specialty, readiness, availability; invite to interview without a vacancy post | Office | P0 |
 | F11 | Plan to tasks: authority-approved plan items; supervisor assigns tasks linked to an item | Office | P0 |
 | F12 | Report review: approve or return with a note | Office | P0 |
-| F13 | Authority overview: trainees, offices, reports this month, verification mix, escalations, open confidential reports | Authority | P0 |
+| F13 | Authority overview: trainees, offices, reports this month, verification mix, escalations, scheduled inspections | Authority | P0 |
 | F14 | Escalation queue: late report → justification requested → 3 months silent → referred; assign inspector | Authority | P0 |
 | F15 | Risk-based inspection queue and inspector mobile checklist; findings feed the office record | Authority, Inspector | P0 |
-| F16 | Gap handling: missing case types detected from the report against the plan → recommended modules that count toward the plan | Trainee, Office | P0 |
-| F17 | AI assist (Gemini): extract sessions from a pasted report, summarise and check completeness of a confidential report; human decides | Trainee, Authority | P0 (offline fallback) |
+| F16 | Two-year curriculum (BUNYAN, 6 Dec): **year one = every case type in the plan, practically**; a case type the office does not practise is covered by a **supplementary placement** (تدريب تكميلي) at another office in the same city, assigned by the authority. Study modules support but never replace practice (count only toward study hours). **Year two = a specialization** the trainee picks from month 9. Uncovered year-one types raise the office's follow-up score and appear in the licence passport. | Trainee, Office, Authority, Inspector | P0 |
+| F17 | AI assist (Gemini): extract sessions from a pasted report; human confirms each one | Trainee | P0 (offline fallback) |
 | F18 | Match round: authority opens a round, trainees and offices rank, deferred-acceptance runs, results with explanation | Authority, Trainee, Office | P1 |
 | F19 | Plan approval: authority approves a plan template derived from Ministry requirements | Authority | P1 |
 | F20 | Capacity map: open seats per city and per supervisor (Art. 30 cap) | Authority | P1 |
 | F21 | Readiness track: theoretical minimum (SBA accreditation or JTC 100 h) for graduates without a seat | Trainee | P1 |
 | F22 | Audit log for every authority action (hash chain reused from v2) | Authority | P1 |
 | F23 | Certificate verify page (QR on the training certificate) | Public | P1 |
-| F24 | Stipend paid by the authority through Mudad; university co-op in the match; office badge | Landing «الخطة المستقبلية» | P2 |
+| F24 | Stipend paid by the authority through Mudad; university co-op in the match; office badge | Pitch only (not in the product) | P2 |
 
 ## 3. Architecture
 
@@ -90,7 +90,6 @@ tests/                   Vitest: rules, match, store invariants
 - `Task`: id, traineeId, planItemId (required), title, due, status.
 - `MonthlyReport`: id, traineeId, month, tasksDone, sessions (`SessionClaim[]`), gaps, studyLog, status (`draft` | `submitted` | `approved` | `returned` | `late`), submittedAt?, justification?.
 - `SessionClaim`: najizRef, date, role (`listener` | `pleading` | `assisting`), check (`confirmed` | `review` | `unavailable`), checkNote.
-- `ConfidentialReport`: id, traineeId, category, text, attachments, aiSummary?, missingInfo[], status, assignee. **Never selectable by office queries.**
 - `Inspection`: id, officeId, reason, riskAtAssign, inspectorId, date, checklist results, findings, outcome.
 - `Escalation`: derived from report history (see rules).
 - `MatchRound`: id, opensAt, closesAt, status, traineeRanks, officeRanks, result.
@@ -101,12 +100,11 @@ tests/                   Vitest: rules, match, store invariants
 
 1. **Escalation ladder** (team notes): report missing after the 10th of the next month → `late`, ask for justification. No report, contact or justification for **3 consecutive months** → `referred` to the authority for assessment and possible inspector. A justification pauses the ladder; it never deletes history.
 2. **Session check:** Najiz record matches trainee + ref + date → `confirmed`; record exists but date/ref/role differs → `review`; no record available (listener not registered by name) → `unavailable` + request clarification. Never auto-reject.
-3. **Gap detection:** plan items whose case type has zero progress for N months while the office's practice areas do not cover it → gap → recommend modules from the catalogue mapped to that case type; completed modules count toward that plan item (flagged `countedViaStudy`).
-4. **Risk score (0–100, recommendation only):** late/missing reports, `review`/`unavailable` share, open confidential reports, plan coverage, last inspection outcome. Inspector queue sorts by it. Only a human inspection outcome changes an office's standing.
+3. **Year-one coverage:** each year-one case type is covered by the office, by an authority placement, or flagged uncovered (`yearOneCoverage`). Months 1–12 = year one (`YEAR_ONE_MONTHS`), specialization pick from month 9 (`SPECIALIZATION_PICK_MONTH`). Old rule (gap → modules that count toward the plan) is replaced: modules count only toward study hours. (was: plan items whose case type has zero progress while the office does not cover it → recommend modules mapped to that case type; completed modules count toward that plan item (flagged `countedViaStudy`).
+4. **Risk score (0–100, recommendation only):** late/missing reports, `review`/`unavailable` share, plan coverage, last inspection outcome. Inspector queue sorts by it. Only a human inspection outcome changes an office's standing.
 5. **Licence passport:** each requirement's status comes from its adapter. Application unlocks only when all are `done`.
 6. **Match:** trainee-proposing deferred acceptance; office capacity = open seats; ties broken by submission time; rank lists confidential.
-7. **Confidentiality:** confidential reports are filtered out of every office and supervisor selector at the store level, and a test proves it.
-8. **AI only assists:** AI output is a suggestion with a «تأكيد» step; it never changes a status by itself.
+7. **AI only assists:** AI output is a suggestion with a «تأكيد» step; it never changes a status by itself.
 
 ## 6. Reuse from v2 (kept) and what was removed
 
@@ -118,21 +116,22 @@ Removed: the fact file, salary acknowledgement, kickback/return engine, zones, g
 | Step | What | Done when |
 |---|---|---|
 | 1 | Foundation (this thread): contract, seed, rules + match tests, shell, landing, login, four portal homes, deploy | Live on the Vercel link |
-| 2 | Trainee: report form + Najiz check (F5, F6), passport (F7), opportunities (F4), profile (F3), confidential report (F8), gaps (F16) | Trainee story clickable end to end |
+| 2 | Trainee: report form + Najiz check (F5, F6), passport (F7), opportunities (F4), profile (F3), two-year curriculum (F16) | Trainee story clickable end to end |
 | 3 | Office: registry search (F10), plan→tasks (F11), report review (F12) | Office story clickable |
-| 4 | Authority + inspector: overview (F13), escalations (F14), inspection (F15), confidential queue + AI (F17) | Authority story clickable |
+| 4 | Authority + inspector: overview (F13), escalations (F14), inspection (F15), AI session extraction (F17) | Authority story clickable |
 | 5 | P1: match round (F18), plan approval, capacity map, audit, verify | If time |
 | 6 | Polish pass with `docs/ux-design-plan.md` checklist at 375 px and 1280 px; rehearse demo path | Pitch-ready |
 
 ## 8. Demo path (must always work)
 
 1. Landing → «الدخول» → choose the trainee account.
-2. Trainee home shows the next action: «ارفع تقرير نوفمبر». Report: two tasks linked to plan items, two Najiz sessions → one «حضور مؤكَّد», one «بيانات التحقق غير متاحة» (listener) → add a note. Gap: «القضايا العمالية» not covered → recommended module, counts toward the plan. Submit.
-3. Licence passport: 6 of 8 done, sources visible.
+2. Trainee home shows the next action: «ارفع تقرير نوفمبر» and «السنة الأولى: التأسيس الشامل · الشهر 12». Report: two tasks linked to plan items, Najiz sessions → one «حضور مؤكَّد», one labour-court session tagged «ضمن التدريب التكميلي», one «بيانات التحقق غير متاحة» (listener) → add a note. Step 3 shows year-one coverage per case type. Submit. Profile: pick the year-two specialization.
+3. Licence passport: 6 of 9 done, sources visible; «التأسيس الشامل» in progress (4 of 5 case types covered).
+3b. Authority → «التأسيس الشامل»: criminal cases uncovered for the trainee → assign a supplementary placement at a Jeddah office.
 4. Switch account → office: approve the report; search the registry for a trainee in Jeddah, commercial, available → invite.
-5. Switch account → authority: overview; escalation list shows an office whose trainee has been silent 3 months → assign inspector; confidential report with AI summary and missing info → request info (office never sees it).
+5. Switch account → authority: overview; escalation list shows an office whose trainee has been silent 3 months → assign inspector; verification queue: confirm the listener session after reading the trainee's note.
 6. Inspector on a phone width: today's visit, checklist, submit finding → office record updates.
-7. (P1) Authority runs the match round → results.
+7. Authority runs the match round → results; the graduate account sees its match.
 
 ## 9. Quality gates
 

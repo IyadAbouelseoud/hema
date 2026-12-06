@@ -4,7 +4,7 @@ import { ArrowLeft, ClipboardCheck, Search } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { appNow, useAccount } from "@/lib/session";
 import { OFFICES, PLANS, SUPERVISORS } from "@/lib/data/seed";
-import { ESCALATION_LABEL, escalation, monthLabel, trainingYear, yearOneCoverage, AREA_LABEL } from "@/lib/domain/rules";
+import { ESCALATION_LABEL, escalation, hostName, monthLabel, trainingYear, yearOneCoverage, AREA_LABEL } from "@/lib/domain/rules";
 import { Chip, Meter, NextStep, PageHeader, Section, STAGE_TONE, Stat } from "@/components/ui";
 import { isReady } from "@/components/shell/nav";
 
@@ -51,11 +51,19 @@ export default function OfficeHome() {
           yearOneCoverage(t, PLANS.find((p) => p.id === t.planId)!, office, data.placements).filter((c) => c.by !== "office").map((c) => ({ t, c })));
         if (!rows.length) return null;
         return (
-          <Section title="التأسيس الشامل: قضايا خارج مكتبك" count={rows.length} hint="أنواع قضايا في الخطة لا يتعامل معها مكتبك. تُحضر لدى مكتب آخر، وعليك إتاحة وقت المتدرب لها.">
+          <Section title="التأسيس الشامل: قضايا خارج مكتبك" count={rows.length} hint="يحضرها المتدرب لدى مكتب مضيف باتفاقية ثلاثية: يبقى موظفًا لديك، ويوقّع المشرف المضيف على جلساته، وتعتمد الهيئة الاتفاقية.">
             <ul className="card divide-y divide-line-soft text-[14px]">
               {rows.map(({ t, c }) => (
                 <li key={t.id + c.item.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5"><span><b>{t.name}</b> · {c.item.title}</span>
-                  <Chip tone={c.by === "placement" ? "info" : "risk"}>{c.by === "placement" ? `تكميلي لدى ${OFFICES.find((o) => o.id === c.placement!.hostOfficeId)?.name}` : "بانتظار إسناد الهيئة"}</Chip></li>
+                  <span className="flex flex-wrap items-center gap-2">
+                  <Chip tone={c.by === "placement" ? "info" : c.placement ? "warn" : "risk"}>{c.by === "placement" ? `تكميلي لدى ${hostName(c.placement!, OFFICES)}` : c.placement ? `اتفاقية مع ${hostName(c.placement, OFFICES)}` : "بانتظار اتفاقية"}</Chip>
+                  {c.placement?.status === "proposed" && !c.placement.agreement?.home && (
+                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => {
+                      data.updatePlacement(c.placement!.id, { agreement: { ...c.placement!.agreement!, home: true } });
+                      void data.log({ actor: account.name, role: "office", action: "توقيع اتفاقية تدريب تكميلي (المكتب الأصلي)", refId: c.placement!.id, payload: { trainee: t.id } });
+                    }}>وقّع بصفتك المكتب الأصلي</button>)}
+                  {c.placement?.agreement?.home && c.placement.status === "proposed" && <Chip tone="ok">وقّعت</Chip>}
+                  </span></li>
               ))}
             </ul>
           </Section>

@@ -4,7 +4,7 @@ import { ArrowLeft, Briefcase, FileText, Landmark, Mail } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { appNow, useAccount } from "@/lib/session";
 import { OFFICES, PLANS, SUPERVISORS } from "@/lib/data/seed";
-import { REPORT_DUE_DAY, REPORT_STATUS_LABEL, SPECIALIZATION_PICK_MONTH, TASK_STATUS_LABEL, YEAR_LABEL, YEAR_ONE_MONTHS, addMonths, dateLabel, monthKey, monthLabel, planProgress, trainingMonth, trainingYear, AREA_LABEL } from "@/lib/domain/rules";
+import { REPORT_DUE_DAY, REPORT_STATUS_LABEL, SPECIALIZATION_PICK_MONTH, TASK_STATUS_LABEL, YEAR_LABEL, YEAR_ONE_MONTHS, addMonths, dateLabel, hostName, monthKey, monthLabel, planProgress, trainingMonth, trainingYear, AREA_LABEL } from "@/lib/domain/rules";
 import { passportFor } from "@/lib/passport";
 import { CoverageList } from "@/components/coverage";
 import type { Trainee } from "@/lib/domain/types";
@@ -20,7 +20,8 @@ export default function TraineeHome() {
 }
 
 function TrainingHome({ t }: { t: Trainee }) {
-  const { reports, tasks, placements } = useStore();
+  const { reports, tasks, placements, updatePlacement, log } = useStore();
+  const toSign = placements.filter((p) => p.traineeId === t.id && p.status === "proposed" && !p.agreement?.trainee);
   const now = appNow();
   const office = OFFICES.find((o) => o.id === t.officeId);
   const supervisor = SUPERVISORS.find((s) => s.id === t.supervisorId);
@@ -112,6 +113,16 @@ function TrainingHome({ t }: { t: Trainee }) {
         <div>
           {year === 1 && plan && office && (
             <Section title="التأسيس الشامل" hint="تشترط الهيئة في السنة الأولى حضور كل أنواع القضايا في الخطة. ما لا يغطيه مكتبك يُغطّى بتدريب تكميلي. المصدر: مِراس وناجز.">
+              {toSign.map((p) => (
+                <div key={p.id} className="card mb-3 flex flex-wrap items-center justify-between gap-3 border-warn bg-warn-wash/40 p-3">
+                  <p className="text-[13px]"><span className="block text-[14px] font-bold">اتفاقية تدريب تكميلي بانتظار موافقتك</span>
+                    {AREA_LABEL[p.caseType]} · {hostName(p, OFFICES)} · <span className="num">{dateLabel(p.from)}</span> إلى <span className="num">{dateLabel(p.to)}</span> · تعهد بالسرية</p>
+                  <button type="button" className="btn btn-primary btn-sm" onClick={() => {
+                    updatePlacement(p.id, { agreement: { ...p.agreement!, trainee: true } });
+                    void log({ actor: t.name, role: "trainee", action: "موافقة المتدرب على اتفاقية تدريب تكميلي", refId: p.id, payload: { caseType: p.caseType } });
+                  }}>أوافق وأتعهد بالسرية</button>
+                </div>
+              ))}
               <div id="coverage" className="scroll-mt-24"><CoverageList t={t} plan={plan} office={office} placements={placements} tasks={tasks} reports={reports} /></div>
             </Section>
           )}

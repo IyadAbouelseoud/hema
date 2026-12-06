@@ -52,7 +52,7 @@ Driver opens https://hema-sigma-one.vercel.app on a laptop, browser zoom 110%, d
 | 3:05 | Home: next-step card + brick bar | «كل متطلب للرخصة حجر في البناء. ستة من ثمانية.» |
 | 3:20 | Monthly report → tasks linked to plan items | «كل مهمة مربوطة ببند في خطة معتمدة من الهيئة، مأخوذة من متطلبات الوزارة.» |
 | 3:40 | Sessions: Najiz check → «حضور مؤكَّد», second → «بيانات التحقق غير متاحة» | «نطابق الجلسة مع ناجز. إذا حضر بصفة مستمع ولم يُسجَّل باسمه، لا نرفضه، نطلب توضيحًا.» |
-| 4:05 | Year-one coverage: labour session «ضمن التدريب التكميلي» | «السنة الأولى تأسيس شامل: كل أنواع القضايا عمليًا. المكتب لا يتعامل مع القضايا العمالية؟ تسند الهيئة المتدرب لمكتب آخر شهرين، ثم يختار تخصصه في السنة الثانية.» |
+| 4:05 | Year-one coverage: labour session «ضمن التدريب التكميلي» | «السنة الأولى تأسيس شامل: كل أنواع القضايا عمليًا. المكتب لا يتعامل مع القضايا العمالية؟ يحضرها المتدرب شهرين لدى مكتب مضيف باتفاقية ثلاثية: يبقى موظفًا في مكتبه براتبه، ويوقّع على السرية، ويفحص المضيف التعارض، والهيئة تعتمد. ثم يختار تخصصه في السنة الثانية.» |
 | (old) | ~~Gaps → recommended module~~ | ~~«المكتب لا يتعامل مع القضايا العمالية؟ نقترح عليه مادة معتمدة تُحتسب في خطته.» |
 | 4:20 | Licence passport | «كل جهة تمس الرخصة في مكان واحد: ناجز، الوزارة، الهيئة، مركز التدريب العدلي، قوى، مدد، موثق.» |
 | 4:40 | Switch → office: approve report | «المشرف يعتمد التقرير في ثوانٍ.» |
@@ -94,6 +94,9 @@ Driver opens https://hema-sigma-one.vercel.app on a laptop, browser zoom 110%, d
 | Isn't the 3-month rule too slow? | Lateness triggers a justification request immediately; 3 months is the point of referral, set by the هيئة and adjustable. | Legal |
 | Who pays for the stipend via Mudad? | That is a policy proposal for the future, modelled on HRDF support programs; the platform is ready to record it. | Lead |
 | What exists today vs. vision? | Everything you saw works end to end on test data; real integrations need agreements. | Lead |
+| Can the هيئة force a firm to host another firm's trainee? | No, and it doesn't. Hosts opt in (capacity they set, a hosting place counts toward the accredited badge and match priority). The trainee's own office signs, stays the employer and keeps paying; the هيئة approves. If no host is free, its legal-aid clinic hosts. | Legal |
+| What about client confidentiality and conflicts between firms? | Before approval the host runs a conflict check (the trainee never attends a case against the home office's clients) and the trainee signs a confidentiality undertaking. The inspector checklist covers host offices too. | Legal |
+| Who is liable for the trainee's work at the host? | The host supervisor for those sessions (he signs them off); the home supervisor for everything else. Employment, pay and GOSI stay with the home office. | Legal |
 | How is this different from a job board? | Published seat terms, a fair match, plan-linked supervision and the licence path in one place, owned by the regulator. | Lead |
 
 ## Rehearsal checklist

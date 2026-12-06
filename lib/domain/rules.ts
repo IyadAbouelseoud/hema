@@ -13,6 +13,9 @@ export const MIN_HOURS_WEEK = 30;         // Sept 2025 ministerial decision (Art
 export const YEAR_ONE_MONTHS = 12;        // proposed: year one covers every case type in the plan, practically
 export const SPECIALIZATION_PICK_MONTH = 9; // proposed: the trainee picks the year-two specialization from month 9
 export const UNCOVERED_POINTS = 10;       // risk points per year-one trainee with a case type that has no coverage
+export const PLACEMENT_MAX_MONTHS = 2;    // proposed: a supplementary placement lasts up to two months per case type
+export const CLINIC_ID = "sba-clinic";    // fallback host when no office in the city opts in: the authority's legal-aid clinic
+export const CLINIC_NAME = "عيادة المساعدة القانونية بالهيئة";
 
 // ── Labels (one wording everywhere) ─────────────────────────────────────────
 export const SOURCE_LABEL: Record<SourceKey, string> = {
@@ -138,13 +141,26 @@ export function yearOneCoverage(t: Trainee, plan: Plan, office: Office, placemen
   return plan.items.filter((i) => i.year === 1 && i.caseType).map((item) => {
     if (office.practiceAreas.includes(item.caseType!)) return { item, by: "office" as CoverageBy };
     const placement = placements.find((p) => p.traineeId === t.id && p.planItemId === item.id);
-    return { item, by: (placement ? "placement" : "none") as CoverageBy, placement };
+    // A proposed agreement is not coverage yet: it counts only once all three parties consent and the conflict check clears.
+    return { item, by: (placement && placement.status !== "proposed" ? "placement" : "none") as CoverageBy, placement };
   });
 }
 
-/** Offices in the same city that practise the case type and can host a placement. */
-export const hostOffices = (caseType: PracticeArea, city: string, offices: Office[], exclude?: string) =>
-  offices.filter((o) => o.id !== exclude && o.city === city && o.practiceAreas.includes(caseType));
+/** An agreement is ready for the authority's approval once all three parties consent and the conflict check clears. */
+export const agreementReady = (p: Placement) =>
+  !!p.agreement && p.agreement.home && p.agreement.host && p.agreement.trainee && p.agreement.conflictCleared;
+
+/** Visiting trainees an office hosts now (proposed, scheduled or active). */
+export const hostLoad = (officeId: string, placements: Placement[]) =>
+  placements.filter((p) => p.hostOfficeId === officeId && p.status !== "done").length;
+
+/** Offices in the same city that practise the case type, opted in to host, and have a free hosting place. */
+export const hostOffices = (caseType: PracticeArea, city: string, offices: Office[], exclude?: string, placements: Placement[] = []) =>
+  offices.filter((o) => o.id !== exclude && o.city === city && o.practiceAreas.includes(caseType)
+    && !!o.hosting && hostLoad(o.id, placements) < o.hosting.capacity);
+
+export const hostName = (p: Placement, offices: Office[]) =>
+  p.hostOfficeId === CLINIC_ID ? CLINIC_NAME : offices.find((o) => o.id === p.hostOfficeId)?.name ?? "";
 
 // ── Plan progress and gaps ──────────────────────────────────────────────────
 export function planProgress(plan: Plan, tasks: Task[], reports: MonthlyReport[]) {

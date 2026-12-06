@@ -45,6 +45,16 @@ The pre-pivot log («إنصاف», 4–5 Dec 2026) is in git history at commit `
 - Checks: typecheck ✓ · lint ✓ · test ✓ (24 passed) · build ✓
 - Next: none for this flow.
 - Open questions for BUNYAN: none
+### [2026-12-06 19:00 Riyadh] Claude for BUNYAN — Replace authority-assigned placements with tripartite host agreements
+- Branch/PR: `claude/project-thread-rfzgfb` / see GitHub
+- Done:
+  - Evaluated the year-one coverage solution (`docs/research/notes/case-type-coverage.md`): the goal holds; the هيئة "assigning" a firm did not (no power to compel, Art. 29 employment, conflicts, liability, capacity, pay).
+  - Contract (additive): `Office.hosting?`, `Placement.status` gains `"proposed"`, `Placement.agreement?`, `Placement.hostSupervisor?`. Rules: `PLACEMENT_MAX_MONTHS`, `CLINIC_ID/NAME`, `agreementReady`, `hostLoad`, `hostName`; `hostOffices` now needs opt-in + free capacity; proposed agreements are not coverage. Store: `updatePlacement`, persist key v5.
+  - UI: authority «التأسيس الشامل» sends agreements, tracks 4 items, approves; clinic fallback. Office home signs as home office. Trainee home consents + confidentiality. Coverage list, report, office review, seats, profile, landing, authority overview wording updated. Inspector checklist item for hosts.
+  - Docs: build-plan F16 + demo step, idea, pitch playbook (line + 3 Q&A).
+- Checks: typecheck ✓ · lint ✓ · test ✓ (25 passed) · build ✓
+- Next: rehearse the new step 3b of the demo path.
+- Open questions for BUNYAN: confirm with the lawyers the five case types and the clinic fallback.
 
 ### [2026-12-06 18:10 Riyadh] Claude for BUNYAN — Design and motion pass; future plan removed from the landing
 - Branch/PR: `claude/project-thread-vaaxx3` / [PR 20](https://github.com/IyadAbouelseoud/hema/pull/20) (same PR)

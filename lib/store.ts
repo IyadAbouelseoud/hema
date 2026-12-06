@@ -44,6 +44,7 @@ interface Actions {
   addContact: (c: Contact) => void;
   addInspection: (i: Inspection) => void;
   addPlacement: (p: Placement) => void;
+  updatePlacement: (id: string, patch: Partial<Placement>) => void;
   updateInspection: (id: string, patch: Partial<Inspection>) => void;
   toggleSavedSeat: (traineeId: string, seatId: string) => void;
   setTraineeRanks: (roundId: string, traineeId: string, seatIds: string[]) => void;
@@ -75,6 +76,7 @@ export const useStore = create<DataState & Actions>()(persist((set, get) => ({
   addContact: (c) => set((s) => ({ contacts: [...s.contacts, c] })),
   addInspection: (i) => set((s) => ({ inspections: [...s.inspections, i] })),
   addPlacement: (p) => set((s) => ({ placements: [...s.placements, p] })),
+  updatePlacement: (id, patch) => set((s) => ({ placements: s.placements.map((p) => p.id === id ? { ...p, ...patch } : p) })),
   updateInspection: (id, patch) => set((s) => ({ inspections: s.inspections.map((i) => i.id === id ? { ...i, ...patch } : i) })),
   toggleSavedSeat: (traineeId, seatId) => set((s) => {
     const cur = s.savedSeats[traineeId] ?? [];
@@ -93,6 +95,6 @@ export const useStore = create<DataState & Actions>()(persist((set, get) => ({
     const audit = await appendEntry(get().audit, { ...x, at: new Date().toISOString() });
     set({ audit });
   },
-}), { name: "bunyan-data-v4" }));
+}), { name: "bunyan-data-v5" }));
 
 export const initialData = initial;

@@ -16,10 +16,10 @@ export const ACCOUNTS: Account[] = [
 
 export const OFFICES: Office[] = [
   { id: "o1", name: "مكتب أركان العدل للمحاماة", city: "جدة", practiceAreas: ["commercial", "real_estate", "enforcement", "general"], licenceNo: "41/7782", badge: "accredited", lastInspection: { date: "2026-06-14", outcome: "compliant" } },
-  { id: "o2", name: "شركة مِرسال للمحاماة والاستشارات", city: "جدة", practiceAreas: ["family", "criminal", "general"], licenceNo: "41/9120" },
+  { id: "o2", name: "شركة مِرسال للمحاماة والاستشارات", city: "جدة", practiceAreas: ["family", "criminal", "general"], licenceNo: "41/9120", hosting: { capacity: 2 } },
   { id: "o3", name: "مكتب نصّ وبيّنة للمحاماة", city: "الرياض", practiceAreas: ["commercial", "labor", "administrative"], licenceNo: "11/3305", badge: "accredited" },
   { id: "o4", name: "مكتب الركن الوثيق للمحاماة", city: "الدمام", practiceAreas: ["labor", "family", "enforcement"], licenceNo: "31/1418" },
-  { id: "o5", name: "مكتب ميثاق للمحاماة", city: "جدة", practiceAreas: ["labor", "administrative", "criminal"], licenceNo: "41/6631", badge: "accredited" },
+  { id: "o5", name: "مكتب ميثاق للمحاماة", city: "جدة", practiceAreas: ["labor", "administrative", "criminal"], licenceNo: "41/6631", badge: "accredited", hosting: { capacity: 3 } },
 ];
 
 export const SUPERVISORS: Supervisor[] = [
@@ -166,11 +166,12 @@ export const NAJIZ_SESSIONS: NajizSessionRecord[] = [
   { ref: "JD-4471-21310", date: "2026-11-17", court: "المحكمة العمالية بجدة", attendees: [{ traineeId: "t1", capacity: "assisting" }] },
 ];
 
-/** Supplementary placements assigned by the authority for year-one case types the trainee's office does not practise. */
+/** Supplementary placements under tripartite agreements, approved by the authority, for year-one case types the trainee's office does not practise. */
+const SIGNED = { home: true, host: true, trainee: true, conflictCleared: true };
 export const PLACEMENTS: Placement[] = [
-  { id: "pl1", traineeId: "t1", hostOfficeId: "o2", caseType: "family", planItemId: "i6", from: "2026-06-01", to: "2026-08-31", status: "done", assignedBy: "ريم السبيعي" },
-  { id: "pl2", traineeId: "t1", hostOfficeId: "o5", caseType: "labor", planItemId: "i5", from: "2026-11-01", to: "2026-12-31", status: "active", assignedBy: "ريم السبيعي" },
-  { id: "pl3", traineeId: "t1", hostOfficeId: "o5", caseType: "administrative", planItemId: "i10", from: "2027-01-01", to: "2027-01-31", status: "scheduled", assignedBy: "ريم السبيعي" },
+  { id: "pl1", traineeId: "t1", hostOfficeId: "o2", hostSupervisor: "منيرة الدوسري", caseType: "family", planItemId: "i6", from: "2026-06-01", to: "2026-08-31", status: "done", assignedBy: "ريم السبيعي", agreement: SIGNED },
+  { id: "pl2", traineeId: "t1", hostOfficeId: "o5", hostSupervisor: "بدر العتيبي", caseType: "labor", planItemId: "i5", from: "2026-11-01", to: "2026-12-31", status: "active", assignedBy: "ريم السبيعي", agreement: SIGNED },
+  { id: "pl3", traineeId: "t1", hostOfficeId: "o5", hostSupervisor: "بدر العتيبي", caseType: "administrative", planItemId: "i10", from: "2027-01-01", to: "2027-01-31", status: "scheduled", assignedBy: "ريم السبيعي", agreement: SIGNED },
 ];
 
 export const JUSTIFICATIONS: Justification[] = [];
@@ -197,5 +198,6 @@ export const INSPECTION_CHECKLIST = [
   "عقد العمل ساري ومسجّل",
   "المشرف متاح للمتدرب ويراجع عمله",
   "عدد المتدربين لا يتجاوز الحد المسموح للمشرف",
-  "متدربو السنة الأولى يحضرون كل أنواع القضايا في الخطة، لدى المكتب أو بتدريب تكميلي",
+  "متدربو السنة الأولى يحضرون كل أنواع القضايا في الخطة، لدى المكتب أو بتدريب تكميلي باتفاقية ثلاثية معتمدة",
+  "إن كان المكتب مضيفًا: المتدرب الزائر مسجّل في سجل المشرف، ووقّع إقرار السرية، ولم يحضر قضية يمثل فيها المكتب طرفًا ضد عملاء مكتبه",
 ];

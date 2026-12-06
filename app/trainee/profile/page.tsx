@@ -156,7 +156,7 @@ function Specialization({ t, onPick }: { t: Trainee; onPick: (a: PracticeArea) =
         <div>
           <h2 className="text-[18px] font-bold">تخصص السنة الثانية</h2>
         </div>
-        <Explain term="التخصص">بنود السنة الثانية (قضايا التخصص، والمرافعة فيه، ومذكراته) تُحتسب في المجال الذي تختاره. إن كان مكتبك لا يتعامل معه، تنسّق الهيئة تدريبًا تكميليًا.</Explain>
+        <Explain term="التخصص">بنود السنة الثانية (قضايا التخصص، والمرافعة فيه، ومذكراته) تُحتسب في المجال الذي تختاره. إن كان مكتبك لا يتعامل معه، تحضره لدى مكتب مضيف باتفاقية تعتمدها الهيئة.</Explain>
       </div>
       <div className="card p-5">
         <p className="text-[14px] text-ink-2">

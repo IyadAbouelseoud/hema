@@ -60,6 +60,8 @@ export interface Office {
   practiceAreas: PracticeArea[];
   licenceNo: string;
   badge?: "accredited";
+  /** Opted in to host year-one trainees from other offices (التدريب التكميلي). Added 6 Dec. */
+  hosting?: { capacity: number };
   lastInspection?: { date: string; outcome: InspectionOutcome };
 }
 
@@ -104,7 +106,10 @@ export interface Plan {
 
 /**
  * Supplementary placement (تدريب تكميلي): when the trainee's office does not practise a year-one case type,
- * the authority assigns a host office in the same city for that case type. Practical, not theory. (added 6 Dec)
+ * the trainee attends that case type at a host office that opted in, under a tripartite agreement
+ * (home office stays the employer and pays; host supervisor signs off sessions; trainee consents;
+ * conflict check and confidentiality undertaking). The authority approves; it does not compel a host.
+ * When no host exists in the city, the authority's legal-aid clinic hosts (hostOfficeId = CLINIC_ID). (6 Dec)
  */
 export interface Placement {
   id: string;
@@ -114,8 +119,11 @@ export interface Placement {
   planItemId: string;
   from: string;
   to: string;
-  status: "scheduled" | "active" | "done";
+  status: "proposed" | "scheduled" | "active" | "done";
   assignedBy: string;
+  /** Tripartite agreement (added 6 Dec, upgrade): each party's consent and the host's conflict check. */
+  agreement?: { home: boolean; host: boolean; trainee: boolean; conflictCleared: boolean };
+  hostSupervisor?: string;
 }
 
 export type TaskStatus = "assigned" | "done" | "approved";

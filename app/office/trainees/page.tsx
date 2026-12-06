@@ -6,7 +6,7 @@ import { appNow, useAccount } from "@/lib/session";
 import { MODULES, OFFICES, PLANS, SUPERVISORS } from "@/lib/data/seed";
 import { CoverageList } from "@/components/coverage";
 import {
-  AREA_LABEL, ESCALATION_LABEL, YEAR_LABEL, trainingMonth, trainingYear, REPORT_STATUS_LABEL, SESSION_CHECK_LABEL, SESSION_ROLE_LABEL, dateLabel, escalation, monthLabel, planProgress,
+  AREA_LABEL, ESCALATION_LABEL, YEAR_LABEL, hostName, trainingMonth, trainingYear, REPORT_STATUS_LABEL, SESSION_CHECK_LABEL, SESSION_ROLE_LABEL, dateLabel, escalation, monthLabel, planProgress,
 } from "@/lib/domain/rules";
 import type { MonthlyReport } from "@/lib/domain/types";
 import { CHECK_TONE, Chip, EmptyState, Explain, PageHeader, REPORT_TONE, STAGE_TONE, Section } from "@/components/ui";
@@ -130,7 +130,7 @@ function ReviewCard({ report, onDone }: { report: MonthlyReport; onDone: (approv
                   {s.check && <Chip tone={CHECK_TONE[s.check]}>{SESSION_CHECK_LABEL[s.check]}</Chip>}
                 </div>
                 <p className="text-[13px] text-ink-2">{s.court} · {dateLabel(s.date)} · {SESSION_ROLE_LABEL[s.role]} · يُحتسب في: {item(s.planItemId)}</p>
-                {s.placementId && <p className="mt-1"><Chip tone="info">ضمن التدريب التكميلي لدى {OFFICES.find((o) => o.id === placements.find((p) => p.id === s.placementId)?.hostOfficeId)?.name}</Chip></p>}
+                {s.placementId && <p className="mt-1"><Chip tone="info">ضمن التدريب التكميلي لدى {(() => { const p = placements.find((x) => x.id === s.placementId); return p ? `${hostName(p, OFFICES)}${p.hostSupervisor ? ` · يعتمد جلساتها ${p.hostSupervisor}` : ""}` : ""; })()}</Chip></p>}
                 {s.clarification && <p className="mt-1 text-[14px]"><span className="text-ink-3">توضيح المتدرب: </span>{s.clarification}</p>}
               </li>
             ))}

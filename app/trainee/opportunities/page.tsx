@@ -29,7 +29,7 @@ export default function OpportunitiesPage() {
 
   return (
     <div>
-      <PageHeader title="فرص التدريب" purpose="مقاعد تدريب بشروط معلنة قبل المقابلة: الخطة، والساعات، والمكافأة، والمشرف. في السنة الأولى تحضر كل أنواع القضايا في أي مقعد تختاره." />
+      <PageHeader title="فرص التدريب" purpose="مقاعد بشروط معلنة قبل المقابلة" />
 
       {t.stage !== "graduate" && (
         <p className="card mb-6 bg-primary-wash p-4">أنت في التدريب الآن لدى {OFFICES.find((o) => o.id === t.officeId)?.name}. يمكنك تصفّح المقاعد، ويُتاح الترتيب في دورة المطابقة للخريجين الباحثين عن مقعد.</p>

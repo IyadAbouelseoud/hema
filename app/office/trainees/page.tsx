@@ -22,7 +22,7 @@ export default function OfficeTrainees() {
 
   return (
     <div>
-      <PageHeader title="المتدربون" purpose="راجع التقارير الشهرية واعتمدها أو أعدها بملاحظة، وتابع تغطية متدربي السنة الأولى لكل أنواع القضايا." />
+      <PageHeader title="المتدربون" purpose="اعتماد التقارير الشهرية" />
 
       {done && (
         <p role="status" className="card mb-5 flex items-center gap-2 bg-ok-wash p-4 font-semibold text-ok">

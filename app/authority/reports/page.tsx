@@ -40,7 +40,7 @@ export default function AuthorityReports() {
 
   return (
     <div>
-      <PageHeader title="التقارير والتحقق" purpose="جلسات لم يؤكدها ناجز تلقائيًا تنتظر قرار مختص. لا تُرفض جلسة بسبب غياب البيانات؛ اقرأ التوضيح ثم قرّر." />
+      <PageHeader title="التقارير والتحقق" purpose="جلسات تنتظر قرار مختص" />
 
       <div className="grid gap-3 sm:grid-cols-3">
         {mix.map((m) => <Stat key={m.c} label={SESSION_CHECK_LABEL[m.c]} value={m.n} tone={m.c === "review" ? "warn" : undefined} source="جلسات في التقارير المرسلة · المصدر: ناجز" />)}

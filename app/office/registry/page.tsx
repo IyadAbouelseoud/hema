@@ -42,7 +42,7 @@ export default function RegistrySearch() {
 
   return (
     <div>
-      <PageHeader title="البحث في سجل المتدربين" purpose="خريجون أتاحوا ملفاتهم للمكاتب. ادعُ من يناسبك للمقابلة دون نشر إعلان وظيفة." />
+      <PageHeader title="البحث في سجل المتدربين" purpose="خريجون أتاحوا ملفاتهم للمكاتب" />
 
       <div className="card flex flex-col gap-3 p-4" role="search">
         <div className="flex flex-wrap items-center gap-2">

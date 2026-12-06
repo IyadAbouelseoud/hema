@@ -32,7 +32,7 @@ export default function MatchRoundPage() {
 
   return (
     <div>
-      <PageHeader title={round.title} purpose="توزيع المقاعد على الخريجين بقوائم ترتيب سرية وخوارزمية القبول المؤجل. الشروط المعلنة للمقاعد لا تتغير بعد النتائج."
+      <PageHeader title={round.title} purpose="قوائم ترتيب سرية · خوارزمية القبول المؤجل"
         action={!matched ? <button type="button" className="btn btn-primary" onClick={execute}>شغّل المطابقة واعتمد النتائج</button> : undefined} />
 
       <div className="grid gap-3 sm:grid-cols-3">

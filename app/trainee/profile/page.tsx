@@ -31,7 +31,7 @@ export default function ProfilePage() {
 
   return (
     <div>
-      <PageHeader title="ملفي في سجل المتدربين" purpose="ملفك المهني الذي تبحث فيه المكاتب عن متدربين دون إعلان وظيفة. أنت تقرر متى يظهر."
+      <PageHeader title="ملفي في سجل المتدربين" purpose="ملفك المهني في سجل المتدربين"
         action={<button type="button" className="btn btn-primary" disabled={!dirty} onClick={save}>احفظ التعديلات</button>} />
       {saved && !dirty && <p role="status" className="card mb-4 flex items-center gap-2 bg-ok-wash p-3 font-semibold text-ok"><Check size={18} aria-hidden="true" /> حُفظ ملفك. تراه المكاتب بالشكل الجديد{t.registryVisible ? "" : " حين تُظهره"}.</p>}
 
@@ -114,7 +114,7 @@ export default function ProfilePage() {
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-[18px] font-bold">الحد الأدنى من التدريب النظري</h2>
-            <p className="text-[14px] text-ink-2">متطلب للرخصة. أكمله أثناء بحثك عن مقعد لتصل إلى المكتب جاهزًا.</p>
+            <p className="text-[12px] text-ink-3">متطلب للرخصة</p>
           </div>
           <Explain term="مسار الجاهزية">يمكن إكمال التدريب النظري قبل بدء التدريب العملي. تُظهر المكاتب في السجل نسبة إكمالك، فيصبح ملفك أقوى في المطابقة.</Explain>
         </div>

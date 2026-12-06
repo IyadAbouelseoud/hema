@@ -5,6 +5,16 @@ The pre-pivot log («إنصاف», 4–5 Dec 2026) is in git history at commit `
 
 ---
 
+### [2026-12-06 19:45 Riyadh] Claude for BUNYAN — Platform pass: service-portal look, less copy, product motion only
+- Branch/PR: `claude/project-thread-1yb3uq` / PR "Make Bunyan look and work like a service platform"
+- Done:
+  - Shell: deep green header (wordmark tile, portal name, date, account), «الخدمات» side panel with solid active state, wider layout (max-w-7xl), plain tab bar on phones.
+  - Components: `PageHeader` (22px title, short purpose, chips row, up to 2 actions), `Stat` (icon, number, source, optional link), `Section` (count badge; the hint moved behind an info icon), new `ServiceTile`, `Ring`, `Meter`, `.dtable`, `.btn-sm`. `NextStep` is now a task banner with a due figure.
+  - Motion: removed page rise-in, scroll reveals, count-up, brick laying, marquee, card lift and gliding indicators (`components/motion.tsx` deleted). Kept fast press, menu pop and bar width transitions. Radii 6/8.
+  - Homes rebuilt as dashboards: trainee (KPI row with licence ring, tasks table, plan meters, coverage, specialization), graduate (KPI row), office (KPIs, trainees table, banner only when reports wait), authority (KPIs, follow-up table, risk meters), inspector (visit cards with facts grid). Landing is a service portal: login panel by portal, 8 e-services, linked entities. Long page purposes cut to one short line.
+  - Screenshots: `docs/design/platform-pass/` (before/after).
+- Checks: typecheck ✓ · lint ✓ · test ✓ (24 passed) · build ✓ · 1280 and 390 px screenshots, no console errors
+- Next: BUNYAN reviews and merges; PR 21 and PR 22 will conflict on `app/trainee/page.tsx`, `app/office/page.tsx`, `app/authority/page.tsx` and `app/authority/coverage/page.tsx`: rebase them onto this.
 ### [2026-12-06 18:55 Riyadh] Claude — Turn saved seats into the match rank list
 - Branch/PR: claude/project-thread-rhm7f4 / see PR
 - Done: opportunities page rank card now lists saved-but-unranked seats with «أضف رقم N» and «أضف كل المحفوظات»; deadline chip (days left / مقفل); lock note on submission; «المحفوظة» filter chip. No contract change.

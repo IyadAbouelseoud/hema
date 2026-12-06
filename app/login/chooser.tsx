@@ -14,7 +14,7 @@ export function AccountChooser() {
 
   if (step === "nafath") {
     return (
-      <div className="card mt-6 p-6">
+      <div className="card mt-4 p-5">
         <div className="flex items-center gap-3">
           <ShieldCheck size={28} className="text-primary" aria-hidden="true" />
           <div>
@@ -23,7 +23,7 @@ export function AccountChooser() {
           </div>
         </div>
         <button type="button" className="btn btn-primary mt-6 w-full" onClick={() => setStep("choose")}>الدخول عبر النفاذ الوطني</button>
-        <p className="mt-4 text-[13px] text-ink-3">بالدخول، توافق على مشاركة الحد الأدنى من بياناتك مع الجهات المرتبطة برحلة الرخصة.</p>
+        
       </div>
     );
   }

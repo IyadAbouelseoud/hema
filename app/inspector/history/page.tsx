@@ -12,7 +12,7 @@ export default function VisitHistory() {
   const done = inspections.filter((v) => v.inspectorId === account.refId && v.status === "done").sort((a, b) => b.date.localeCompare(a.date));
   return (
     <div>
-      <PageHeader title="الزيارات السابقة" purpose="نتائج زياراتك كما وصلت إلى الهيئة." />
+      <PageHeader title="الزيارات السابقة" purpose="نتائج زياراتك المرسلة إلى الهيئة" />
       {done.length === 0 ? <EmptyState title="لا زيارات سابقة" body="تظهر هنا كل زيارة بعد إرسال نتيجتها." /> : (
         <ul className="flex flex-col gap-3">
           {done.map((v) => {

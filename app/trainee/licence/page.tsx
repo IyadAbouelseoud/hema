@@ -30,7 +30,7 @@ export default function LicencePage() {
 
   return (
     <div className="pb-28">
-      <PageHeader title="جواز الرخصة" purpose="كل ما تحتاجه لطلب رخصة المحاماة، مع الجهة التي يأتي منها كل متطلب. لا تحتاج رفع أي مستند هنا." />
+      <PageHeader title="جواز الرخصة" purpose="متطلبات الرخصة ومصدر كل منها" />
 
       <div className="card p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-3">

@@ -301,7 +301,7 @@ export const CONTACTS: Contact[] = [];
 
 export const INSPECTIONS: Inspection[] = [
   { id: "v1", officeId: "o4", inspectorId: "insp-1", reason: "زيارة دورية: لم يُزر المكتب منذ أكثر من سنة", riskAtAssign: 20, date: "2026-12-07", status: "scheduled", checklist: [] },
-  { id: "v0", officeId: "o1", inspectorId: "insp-1", reason: "زيارة دورية", riskAtAssign: 10, date: "2026-06-14", status: "done", outcome: "compliant", findings: "الخطة معلّقة ومحدّثة، وملفات المتدربين مكتملة.", checklist: [] },
+  { id: "v0", officeId: "o1", inspectorId: "insp-1", reason: "زيارة دورية", riskAtAssign: 10, date: "2026-06-14", status: "done", outcome: "compliant", findings: "الخطة معلّقة ومحدّثة، وملفات المتدربين مكتملة.", checklist: [], decision: { by: "ريم السبيعي", at: "2026-06-16T09:00:00Z", action: "close" } },
 ];
 
 export const INVITATIONS: Invitation[] = [];

@@ -55,6 +55,13 @@ export default function Escalations() {
     setJustifyFor(null); setText("");
   };
 
+  const decide = (id: string, office: string, action: "close" | "follow_up_visit" | "notice") => {
+    s.updateInspection(id, { decision: { by: account.name, at: now.toISOString(), action } });
+    void s.log({ actor: account.name, role: "authority", action: "قرار على نتيجة زيارة", refId: id, payload: { action } });
+    setFlash(`سُجّل القرار على زيارة ${office}.`);
+  };
+  const results = s.inspections.filter((i) => i.status === "done" && !i.decision);
+
   return (
     <div>
       <PageHeader title="التصعيد والتفتيش" purpose="انقطاع التقارير · أولوية الزيارات" />
@@ -115,6 +122,28 @@ export default function Escalations() {
           </ul>
         )}
       </Section>
+
+      {results.length > 0 && (
+        <Section title="نتائج زيارات تنتظر قرارك" count={results.length} hint="النتيجة من المفتش، والقرار لك.">
+          <ul className="flex flex-col gap-3">
+            {results.map((i) => {
+              const office = OFFICES.find((o) => o.id === i.officeId)!;
+              return (
+                <li key={i.id} className="card-edge card p-4" style={{ ["--edge" as string]: i.outcome === "compliant" ? "var(--color-ok)" : i.outcome === "notes" ? "var(--color-warn)" : "var(--color-risk)" }}>
+                  <p className="flex flex-wrap items-center gap-2 font-bold">{office.name} <Chip tone={i.outcome === "compliant" ? "ok" : i.outcome === "notes" ? "warn" : "risk"}>{OUTCOME_LABEL[i.outcome!]}</Chip><span className="text-[12.5px] font-normal text-ink-3">{dateLabel(i.date)}</span></p>
+                  <p className="mt-1 text-[14px] text-ink-2">{i.findings}</p>
+                  <p className="mt-1 text-[12.5px] text-ink-3"><span className="num">{i.checklist.filter((c) => c.answer === "no").length}</span> بند «لا» · <span className="num">{i.interviews?.length ?? 0}</span> مقابلة{i.requests?.length ? ` · مطلوب: ${i.requests.join("، ")}` : ""}</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button type="button" className="btn btn-primary btn-sm" onClick={() => decide(i.id, office.name, "close")}>أغلق الملف</button>
+                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => decide(i.id, office.name, "notice")}>أشعر المكتب بالملاحظات</button>
+                    <button type="button" className="btn btn-quiet btn-sm" onClick={() => decide(i.id, office.name, "follow_up_visit")}>زيارة لاحقة</button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </Section>
+      )}
 
       <Section title="المكاتب بحسب مؤشرات المتابعة" hint={`الدرجة توصية فقط، وتُقترح زيارة عند ${RISK_INSPECT_AT} فأكثر. نتيجة الزيارة وحدها تغيّر تقييم المكتب.`}
         action={<Explain term="درجة المخاطر">مجموع مؤشرات من بيانات متحقق منها: تقارير متأخرة أو محالة، ونسبة الجلسات غير المؤكدة، ونتيجة آخر زيارة. لا تعني مخالفة.</Explain>}>

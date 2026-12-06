@@ -5,6 +5,20 @@ The pre-pivot log («إنصاف», 4–5 Dec 2026) is in git history at commit `
 
 ---
 
+### [2026-12-07 01:00 Riyadh] Claude for BUNYAN — Feedback pass: working journeys for all four roles
+- Branch/PR: `claude/project-thread-7rvbt7` / PR "Make every role's journey work end to end"
+- Done:
+  - Landing: rotating hero with a live constellation of the 8 sources; national figures strip.
+  - F1: editable career record; seat editor (draft/publish, revision log, locked after match); seat fit on opportunities; capacity map; animated match replay.
+  - F2: readiness track page with provider sync. F3: task board (start, hand in, withdraw), office task builder with due date, time, priority and Najiz link; 14-day deadline strip on the trainee home; supervisor session attestation.
+  - Licence: new account `acc-licensing` (t10 ماجد الشهراني, all requirements met); 6-step flow across trainee, office, authority, MoJ/Najiz and SADAD; authority page `/authority/licences`.
+  - Authority overview rebuilt as a work queue; visit-result decisions on escalations. Inspector: brief, start time (no location), sectioned checklist, interviews, document requests, summary.
+  - Contract (additive): Trainee.experience/languages/headline/theoretical.doneModules; Seat.title/description/preferredSkills/state/updatedAt/revisions; TaskStatus "in_progress"; Task.dueTime/priority/brief/assignedAt/startedAt/submittedAt/submission/feedback/najizRef; SessionClaim.attestedBy; Inspection.startedAt/interviews/requests/decision; new LicenceApplication, LicenceStep, TrackModule, ExperienceEntry. Store key `bunyan-data-v6`.
+  - Rule change: `planProgress` counts only tasks handed in or approved (open tasks no longer count).
+- Checks: typecheck ✓ · lint ✓ · test ✓ (32) · build ✓ · cross-role Playwright run of licence and inspection flows, no console errors
+- Next: rehearse demo path steps 8–10.
+- Open questions for BUNYAN: confirm licence fee (500 ر.س for 5 years via SADAD) and the Najiz route «خدمات التراخيص» with the authority (secondary source).
+
 ### [2026-12-06 19:25 Riyadh] Claude for BUNYAN — Eight-point star identity; third de-AI pass
 - Branch/PR: `claude/project-thread-1yb3uq` / PR 24 (same PR)
 - Done: BUNYAN picked direction A from four options (star, Najdi crenellations, seal, wordmark). `Star`, `Logotype` (star + «مِراس» in Noto Kufi Arabic 800 via next/font, `--font-kufi`) and `Mark` (app icon) in components/ui; `app/icon.svg` updated. Landing hero numbered step boxes replaced by one line; decorative icons removed from the coverage list. Contact sheets of every screen: project files `miras/all-screens-*.jpg`.

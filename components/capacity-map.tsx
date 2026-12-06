@@ -73,14 +73,14 @@ export function CapacityMap() {
             </div>
             <p className="text-[12.5px] text-ink-3">{METRIC[metric].hint}</p>
           </div>
-          <div dir="ltr" className="mx-auto grid max-w-[640px] grid-cols-4 gap-2" role="list" aria-label="المناطق">
+          <div dir="ltr" className="mx-auto grid max-w-[640px] grid-cols-4 gap-2" role="group" aria-label="المناطق">
             {Array.from({ length: 16 }, (_, k) => {
               const reg = regions.find((x) => x.row * 4 + x.col === k);
               if (!reg) return <span key={k} aria-hidden="true" />;
               const v = value(reg);
               const c = color(v);
               return (
-                <button key={reg.id} type="button" role="listitem" dir="rtl" onClick={() => setSel(reg.id)} aria-pressed={sel === reg.id}
+                <button key={reg.id} type="button" dir="rtl" onClick={() => setSel(reg.id)} aria-pressed={sel === reg.id}
                   className={`relative flex aspect-[1.25] flex-col justify-between rounded-[10px] p-2.5 text-start transition-[transform,box-shadow] hover:-translate-y-0.5 ${sel === reg.id ? "ring-2 ring-ink ring-offset-2" : ""}`}
                   style={{ background: c.bg, color: c.dark ? "#fff" : "var(--color-ink)" }}>
                   <span className="text-[12.5px] font-bold leading-tight">{reg.name}</span>

@@ -59,7 +59,7 @@ describe("plan gaps", () => {
 
 describe("licence passport", () => {
   it("shows 6 of 9 done for the main trainee, with year-one coverage in progress", () => {
-    const cov = coverageSummary(t("t1"), PLANS[0], OFFICES[0], PLACEMENTS, [], REPORTS);
+    const cov = coverageSummary(t("t1"), PLANS[0], OFFICES[0], PLACEMENTS, [], REPORTS.filter((r) => r.traineeId === "t1"));
     const p = licencePassport(t("t1"), { reports: REPORTS, now, contractInQiwa: true, gosiActive: true, criminalRecordDone: true, coverage: cov });
     expect(p).toHaveLength(9);
     expect(p.filter((r) => r.status === "done")).toHaveLength(6);

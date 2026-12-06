@@ -8,7 +8,7 @@ import { appNow, useAccount } from "@/lib/session";
 import { PLANS, SUPERVISORS } from "@/lib/data/seed";
 import { najiz } from "@/lib/integrations";
 import {
-  AREA_LABEL, SESSION_CHECK_LABEL, SESSION_ROLE_LABEL, TASK_STATUS_LABEL, YEAR_LABEL, dateLabel, dayName, deadline, isoDay, monthLabel,
+  AREA_LABEL, SESSION_CHECK_LABEL, SESSION_ROLE_LABEL, YEAR_LABEL, dateLabel, dayName, deadline, isoDay, monthLabel,
   planProgress, taskDeadline, trainingYear,
 } from "@/lib/domain/rules";
 import type { Plan, Task, Trainee } from "@/lib/domain/types";

@@ -64,6 +64,11 @@ Design target: every screen answers three questions in under five seconds: **Whe
 | **Social proof, real only** | Seat cards show verified facts («٩٢٪ من تقارير هذا المكتب في وقتها»), never fake reviews. |
 | **Peak-end rule** | Submitting a report or completing a passport item ends on a calm, specific confirmation with the brick laid. |
 
+| **Endowed progress** (7 Dec) | Readiness ring and licence stepper start from what the record already proves, so the first step is never zero. |
+| **Von Restorff** (7 Dec) | One brick `btn-accent` per screen for the decisive act (run the match, issue the licence certificate); everything else is primary/secondary. |
+| **Peak-end** (7 Dec) | The licence journey ends on a deep card with the licence number, dates and QR, not a toast. |
+| **Tile-grid cartogram** (7 Dec) | Capacity map: equal tiles per region so small regions stay readable; colour ramp shows seekers per seat or hidden capacity. |
+
 Never: dark patterns, fake urgency, streaks that shame, confetti.
 
 ## Part E. The look
@@ -93,6 +98,8 @@ Never: dark patterns, fake urgency, streaks that shame, confetti.
 - **Icons:** one set (lucide), 20 px, 1.75 stroke, always with a text label in navigation.
 - **Motion:** easing `--ease-out` cubic-bezier(0.22,1,0.36,1). Press: buttons scale 0.97, clickable cards 0.99, tabs 0.9 on the icon. Pages rise in (520 ms, children staggered 50 ms). Sections reveal on scroll (`data-reveal`, armed by `RevealRoot`, never hidden without JS). Bricks lay one by one (45 ms apart), progress bars grow from the start edge, stats count up. Nav has one indicator that glides to the active item. Skeletons, not spinners. Everything is off under `prefers-reduced-motion`.
 - **Touch targets:** ≥ 44 px. Focus ring 2 px `--primary`, offset 2.
+
+- **Added 7 Dec:** `sand`, `gold`, `mint` tokens; `.panel-deep` (deep surface with the star lattice), `.card-sand`, `.card-edge` (status edge via `--edge`); buttons `.btn-lg`, `.btn-accent`, `.btn-soft`, `.btn-icon`; `.seg` segmented control, `.tabs`, `.pick` selectable chips. Components: `IconBadge`, `Toggle`, `Avatar`, `Ring`, `Stepper` (components/ui), `DeadlineChip`, `TimeBar`, `WeekStrip` (components/deadlines), `Hero` (landing constellation of sources), `CapacityMap`, `Dossier`.
 
 ### Anti-slop rules (any one of these fails review)
 1. No gradient blobs, glass cards, glows, or decorative 3D.

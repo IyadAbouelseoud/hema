@@ -203,3 +203,70 @@ export function NextStep({ status, title, body, action, children, figure }: { st
 export function AccentCard({ children, className = "", ...rest }: { children: ReactNode; className?: string } & HTMLAttributes<HTMLElement>) {
   return <section {...rest} className={`card relative overflow-hidden before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:bg-brick ${className}`}>{children}</section>;
 }
+
+const BADGE: Record<Tone | "gold" | "deep", string> = {
+  neutral: "bg-line-soft text-ink-2", primary: "bg-primary-wash text-primary", ok: "bg-ok-wash text-ok", warn: "bg-warn-wash text-warn",
+  risk: "bg-risk-wash text-risk", info: "bg-info-wash text-info", brick: "bg-brick-wash text-brick", gold: "bg-gold-wash text-gold", deep: "bg-deep text-white",
+};
+/** A tinted tile for an icon. Colour carries the category (plan item, source, step), so lists scan by shape and hue. */
+export function IconBadge({ icon: Icon, tone = "primary", size = 36 }: { icon: LucideIcon; tone?: Tone | "gold" | "deep"; size?: number }) {
+  return (
+    <span className={`grid shrink-0 place-items-center rounded-[10px] ${BADGE[tone]}`} style={{ width: size, height: size }} aria-hidden="true">
+      <Icon size={Math.round(size * 0.5)} strokeWidth={1.8} />
+    </span>
+  );
+}
+
+/** A real on/off switch. */
+export function Toggle({ on, onChange, label, disabled }: { on: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={() => onChange(!on)}
+      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-50 ${on ? "bg-primary" : "bg-ink-3/40"}`}>
+      <span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-[inset-inline-start] duration-200 ${on ? "start-[22px]" : "start-0.5"}`} />
+    </button>
+  );
+}
+
+const AVATAR = ["bg-primary", "bg-brick", "bg-info", "bg-gold", "bg-deep-2", "bg-ok"];
+/** Initials in a colour picked from the name, so the same person always looks the same. */
+export function Avatar({ name, size = 32 }: { name: string; size?: number }) {
+  const parts = name.split(" ").filter(Boolean);
+  const initials = (parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "");
+  const i = [...name].reduce((a, c) => a + c.charCodeAt(0), 0) % AVATAR.length;
+  return <span className={`grid shrink-0 place-items-center rounded-full font-bold text-white ${AVATAR[i]}`} style={{ width: size, height: size, fontSize: size * 0.38 }} aria-hidden="true">{initials}</span>;
+}
+
+/** Circular progress for a single figure (licence, readiness). */
+export function Ring({ pct, size = 64, stroke = 6, tone = "primary", children }: { pct: number; size?: number; stroke?: number; tone?: "primary" | "brick" | "ok" | "light"; children?: ReactNode }) {
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const color = { primary: "var(--color-primary)", brick: "var(--color-brick)", ok: "var(--color-ok)", light: "#fff" }[tone];
+  return (
+    <span className="relative grid shrink-0 place-items-center" style={{ width: size, height: size }}>
+      <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={tone === "light" ? "rgb(255 255 255 / 0.18)" : "var(--color-line-soft)"} strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round"
+          strokeDasharray={c} strokeDashoffset={c * (1 - Math.max(0, Math.min(100, pct)) / 100)} style={{ transition: "stroke-dashoffset 600ms var(--ease-out)" }} />
+      </svg>
+      <span className="absolute inset-0 grid place-items-center">{children}</span>
+    </span>
+  );
+}
+
+/** Horizontal stepper for a multi-party flow: done, current, waiting. */
+export function Stepper({ steps, current }: { steps: { title: string; who?: string }[]; current: number }) {
+  return (
+    <ol className="grid gap-2" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
+      {steps.map((s, i) => {
+        const state = i < current ? "done" : i === current ? "now" : "next";
+        return (
+          <li key={s.title} aria-current={state === "now" ? "step" : undefined} className="min-w-0">
+            <span className={`block h-1.5 rounded-full ${state === "done" ? "bg-primary" : state === "now" ? "bg-brick" : "bg-line"}`} />
+            <span className={`mt-2 block text-[12.5px] font-semibold leading-snug ${state === "next" ? "text-ink-3" : "text-ink"}`}>{s.title}</span>
+            {s.who && <span className="block truncate text-[11.5px] text-ink-3">{s.who}</span>}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}

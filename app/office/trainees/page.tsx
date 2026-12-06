@@ -22,7 +22,7 @@ export default function OfficeTrainees() {
 
   return (
     <div>
-      <PageHeader title="المتدربون" purpose="اعتماد التقارير الشهرية" />
+      <PageHeader title="المتدربون والتقارير" purpose="اعتماد التقارير الشهرية، وحال كل متدرب في خطته" />
 
       {done && (
         <p role="status" className="card mb-5 flex items-center gap-2 bg-ok-wash p-4 font-semibold text-ok">
@@ -78,7 +78,7 @@ export default function OfficeTrainees() {
 
 function ReviewCard({ report, onDone }: { report: MonthlyReport; onDone: (approved: boolean) => void }) {
   const account = useAccount()!;
-  const { trainees, tasks, placements, setReportStatus, log } = useStore();
+  const { trainees, tasks, placements, setReportStatus, updateSession, log } = useStore();
   const t = trainees.find((x) => x.id === report.traineeId)!;
   const plan = PLANS.find((p) => p.id === t.planId)!;
   const item = (id: string) => plan.items.find((i) => i.id === id)?.title;
@@ -132,6 +132,10 @@ function ReviewCard({ report, onDone }: { report: MonthlyReport; onDone: (approv
                 <p className="text-[13px] text-ink-2">{s.court} · {dateLabel(s.date)} · {SESSION_ROLE_LABEL[s.role]} · يُحتسب في: {item(s.planItemId)}</p>
                 {s.placementId && <p className="mt-1"><Chip tone="info">ضمن التدريب التكميلي لدى {(() => { const p = placements.find((x) => x.id === s.placementId); return p ? `${hostName(p, OFFICES)}${p.hostSupervisor ? ` · يعتمد جلساتها ${p.hostSupervisor}` : ""}` : ""; })()}</Chip></p>}
                 {s.clarification && <p className="mt-1 text-[14px]"><span className="text-ink-3">توضيح المتدرب: </span>{s.clarification}</p>}
+                {s.check && s.check !== "confirmed" && (s.attestedBy
+                  ? <p className="mt-2 flex items-center gap-1.5 text-[12.5px] font-semibold text-ok"><Check size={14} aria-hidden="true" /> أكّد {s.attestedBy} الحضور. تبقى نتيجة ناجز كما هي.</p>
+                  : <button type="button" className="btn btn-soft btn-sm mt-2" onClick={() => { updateSession(report.id, s.id, { attestedBy: account.name }); void log({ actor: account.name, role: "office", action: "تأكيد المشرف حضور جلسة دون سجل في ناجز", refId: s.id, payload: { ref: s.najizRef } }); }}>
+                      <Check size={14} aria-hidden="true" /> أؤكد حضوره بصفتي المشرف</button>)}
               </li>
             ))}
             {report.sessions.length === 0 && <li className="text-ink-3">لا جلسات هذا الشهر.</li>}

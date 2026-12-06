@@ -83,7 +83,7 @@ type Item = (typeof NAV)[Role][number];
 
 function Rail({ label, items, active }: { label: string; items: Item[]; active: (h: string) => boolean }) {
   return (
-    <nav aria-label={label} className="sticky top-20 hidden h-fit w-52 shrink-0 lg:block">
+    <nav aria-label={label} className="sticky top-20 hidden h-fit w-56 shrink-0 lg:block">
       <p className="px-3 pb-2 text-[11px] font-bold tracking-wide text-ink-3">الخدمات</p>
       <ul className="card flex flex-col p-1.5">
         {items.map(({ href, label: l, icon: Icon }) => (
@@ -103,14 +103,14 @@ function TabBar({ label, items, active }: { label: string; items: Item[]; active
   return (
     <nav aria-label={label} className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
       <ul className="relative mx-auto flex max-w-xl">
-        {items.map(({ href, label: l, icon: Icon }) => (
+        {items.map(({ href, label: long, short, icon: Icon }) => { const l = short ?? long; return (
           <li key={href} className="flex-1">
             <Link href={href} aria-current={active(href) ? "page" : undefined}
               className={`flex min-h-14 flex-col items-center justify-center gap-0.5 border-t-2 text-[11px] font-semibold ${active(href) ? "border-primary text-primary" : "border-transparent text-ink-3"}`}>
               <Icon size={20} strokeWidth={active(href) ? 2.2 : 1.75} aria-hidden="true" /> {l}
             </Link>
           </li>
-        ))}
+        ); })}
       </ul>
     </nav>
   );

@@ -1,11 +1,11 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  Briefcase, Layers, ClipboardCheck, FileText, Home, Landmark, LayoutDashboard, ListChecks, MapPinned, Search,
-  Shuffle, UserRound, Users, History,
+  Briefcase, Layers, ClipboardCheck, FileText, Home, Landmark, LayoutDashboard, ListChecks, ListTodo, MapPinned, Search,
+  Shuffle, UserRound, Users, History, GraduationCap, Stamp,
 } from "lucide-react";
 import type { Role, TraineeStage } from "@/lib/domain/types";
 
-export interface NavItem { href: string; label: string; icon: LucideIcon; ready: boolean; stages?: TraineeStage[] }
+export interface NavItem { href: string; label: string; icon: LucideIcon; ready: boolean; stages?: TraineeStage[]; short?: string }
 
 export const PORTAL_NAME: Record<Role, string> = {
   trainee: "بوابة المتدرب", office: "بوابة المكتب", authority: "بوابة الهيئة", inspector: "بوابة المفتش",
@@ -17,29 +17,33 @@ export const PORTAL_RULE: Record<Role, string> = {
 };
 
 /**
- * Max five destinations per portal. `ready: false` hides an item until its page ships:
+ * Five destinations per portal stage (the authority has six; the tab bar uses `short`). `ready: false` hides an item until its page ships:
  * flip it to true in the same PR that adds the page.
  */
 export const NAV: Record<Role, NavItem[]> = {
   trainee: [
     { href: "/trainee", label: "الرئيسية", icon: Home, ready: true },
-    { href: "/trainee/opportunities", label: "الفرص", icon: Briefcase, ready: true },
-    { href: "/trainee/report", label: "التقرير الشهري", icon: FileText, ready: true, stages: ["training", "licensing"] },
+    { href: "/trainee/opportunities", label: "الفرص", icon: Briefcase, ready: true, stages: ["graduate"] },
+    { href: "/trainee/readiness", label: "مسار الجاهزية", short: "الجاهزية", icon: GraduationCap, ready: true, stages: ["graduate"] },
+    { href: "/trainee/plan", label: "خطتي ومهامي", short: "خطتي", icon: ListTodo, ready: true, stages: ["training", "licensing", "licensed"] },
+    { href: "/trainee/report", label: "التقرير الشهري", short: "التقرير", icon: FileText, ready: true, stages: ["training"] },
     { href: "/trainee/licence", label: "الرخصة", icon: Landmark, ready: true },
-    { href: "/trainee/profile", label: "ملفي", icon: UserRound, ready: true },
+    { href: "/trainee/profile", label: "سجلّي المهني", short: "سجلّي", icon: UserRound, ready: true },
   ],
   office: [
     { href: "/office", label: "الرئيسية", icon: Home, ready: true },
-    { href: "/office/trainees", label: "المتدربون", icon: Users, ready: true },
-    { href: "/office/registry", label: "البحث في السجل", icon: Search, ready: true },
-    { href: "/office/seats", label: "المقاعد والخطط", icon: ListChecks, ready: true },
+    { href: "/office/trainees", label: "المتدربون والتقارير", short: "المتدربون", icon: Users, ready: true },
+    { href: "/office/tasks", label: "المهام والخطة", short: "المهام", icon: ListTodo, ready: true },
+    { href: "/office/seats", label: "المقاعد والمطابقة", short: "المقاعد", icon: ListChecks, ready: true },
+    { href: "/office/registry", label: "البحث في السجل", short: "السجل", icon: Search, ready: true },
   ],
   authority: [
-    { href: "/authority", label: "نظرة عامة", icon: LayoutDashboard, ready: true },
-    { href: "/authority/reports", label: "التقارير والتحقق", icon: ClipboardCheck, ready: true },
-    { href: "/authority/coverage", label: "التأسيس الشامل", icon: Layers, ready: true },
-    { href: "/authority/escalations", label: "التصعيد والتفتيش", icon: MapPinned, ready: true },
-    { href: "/authority/match", label: "المطابقة", icon: Shuffle, ready: true },
+    { href: "/authority", label: "نظرة عامة", short: "الرئيسية", icon: LayoutDashboard, ready: true },
+    { href: "/authority/reports", label: "التقارير والتحقق", short: "التقارير", icon: ClipboardCheck, ready: true },
+    { href: "/authority/escalations", label: "المتابعة والتفتيش", short: "المتابعة", icon: MapPinned, ready: true },
+    { href: "/authority/match", label: "المقاعد والطاقة", short: "المقاعد", icon: Shuffle, ready: true },
+    { href: "/authority/coverage", label: "التأسيس الشامل", short: "التأسيس", icon: Layers, ready: true },
+    { href: "/authority/licences", label: "طلبات الرخصة", short: "الرخص", icon: Stamp, ready: true },
   ],
   inspector: [
     { href: "/inspector", label: "زيارات اليوم", icon: MapPinned, ready: true },

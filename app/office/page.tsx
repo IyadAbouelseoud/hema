@@ -1,11 +1,11 @@
 "use client";
 import Link from "next/link";
-import { ArrowLeft, ClipboardCheck, Search } from "lucide-react";
+import { AlarmClock, ArrowLeft, Check, ClipboardCheck, FileSignature, ListTodo, Search } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { appNow, useAccount } from "@/lib/session";
 import { OFFICES, PLANS, SUPERVISORS } from "@/lib/data/seed";
-import { ESCALATION_LABEL, escalation, hostName, monthLabel, trainingYear, yearOneCoverage, AREA_LABEL } from "@/lib/domain/rules";
-import { Chip, Meter, NextStep, PageHeader, Section, STAGE_TONE, Stat } from "@/components/ui";
+import { ESCALATION_LABEL, deadline, escalation, hostName, monthLabel, trainingYear, yearOneCoverage, AREA_LABEL } from "@/lib/domain/rules";
+import { Avatar, Chip, IconBadge, Meter, PageHeader, Section, STAGE_TONE, Stat } from "@/components/ui";
 import { isReady } from "@/components/shell/nav";
 
 
@@ -19,6 +19,17 @@ export default function OfficeHome() {
   const waiting = data.reports.filter((r) => r.status === "submitted" && trainees.some((t) => t.id === r.traineeId));
   const seats = data.seats.filter((s) => s.officeId === office.id);
   const registryCount = data.trainees.filter((t) => t.registryVisible && t.stage === "graduate").length;
+  const signing = data.licenceApps.filter((a) => a.step === "supervisor" && trainees.some((t) => t.id === a.traineeId));
+  const myTasks = data.tasks.filter((k) => trainees.some((t) => t.id === k.traineeId));
+  const toReview = myTasks.filter((k) => k.status === "done").length;
+  const overdue = myTasks.filter((k) => deadline(k, now).state === "overdue").length;
+  const toSign = data.placements.filter((p) => p.status === "proposed" && !p.agreement?.home && trainees.some((t) => t.id === p.traineeId)).length;
+  const inbox = [
+    { n: waiting.length, label: "تقارير شهرية بانتظار اعتمادك", href: "/office/trainees", icon: ClipboardCheck, tone: "info" as const, edge: "var(--color-info)" },
+    { n: toReview, label: "مهام سلّمها المتدربون", href: "/office/tasks", icon: ListTodo, tone: "primary" as const, edge: "var(--color-primary)" },
+    { n: overdue, label: "مهام تجاوزت موعدها", href: "/office/tasks", icon: AlarmClock, tone: "risk" as const, edge: "var(--color-risk)" },
+    { n: toSign, label: "اتفاقيات تدريب تكميلي للتوقيع", href: "#coverage", icon: FileSignature, tone: "brick" as const, edge: "var(--color-brick)" },
+  ].filter((x) => x.n > 0);
 
   return (
     <div>
@@ -26,7 +37,7 @@ export default function OfficeHome() {
         meta={<><Chip dot={false}>{office.name}</Chip><Chip dot={false}>{office.city}</Chip>{office.badge === "accredited" && <Chip tone="ok">مكتب معتمد</Chip>}</>}
         action={<>
           {isReady("/office/registry") && <Link href="/office/registry" className="btn btn-secondary"><Search size={16} aria-hidden="true" /> البحث في السجل</Link>}
-          {isReady("/office/trainees") && <Link href="/office/trainees" className="btn btn-primary"><ClipboardCheck size={16} aria-hidden="true" /> مراجعة التقارير</Link>}
+          <Link href="/office/tasks?new=1" className="btn btn-primary"><ListTodo size={16} aria-hidden="true" /> مهمة جديدة</Link>
         </>} />
 
       <div className="kpis">
@@ -36,23 +47,50 @@ export default function OfficeHome() {
         <Stat label="متاحون في السجل" value={registryCount} source="خريجون أتاحوا ملفاتهم" href="/office/registry" />
       </div>
 
-      {waiting.length > 0 && <NextStep
-        status="التقارير الشهرية"
-        title={waiting.length ? (waiting.length === 1 ? "تقرير واحد بانتظار اعتمادك" : `${waiting.length} تقارير بانتظار اعتمادك`) : "لا توجد تقارير بانتظارك"}
-        figure={{ value: waiting.length, label: "تقارير" }}
-        body={waiting.length ? "المهام · جلسات ناجز · اعتماد أو إعادة بملاحظة" : undefined}
-        action={waiting.length === 0
-          ? (isReady("/office/registry") ? <Link href="/office/registry" className="btn btn-primary">ابحث في السجل <ArrowLeft size={18} aria-hidden="true" /></Link> : undefined)
-          : (isReady("/office/trainees") ? <Link href="/office/trainees" className="btn btn-primary">راجع التقارير <ArrowLeft size={16} aria-hidden="true" /></Link> : undefined)}
-      />}
+      {signing.map((a) => {
+        const t = data.trainees.find((x) => x.id === a.traineeId)!;
+        const approved = data.reports.filter((r) => r.traineeId === t.id && r.status === "approved").length;
+        return (
+          <section key={a.id} className="panel-deep mt-4 p-5" aria-label="إقرار إتمام التدريب">
+            <div className="flex flex-wrap items-center gap-4">
+              <Avatar name={t.name} size={48} />
+              <div className="min-w-0 flex-1">
+                <p className="text-[12.5px] text-[#E9B48F]">طلب رخصة بانتظار إقرارك</p>
+                <p className="text-[19px] font-bold">{t.name} أتمّ التدريب</p>
+                <p className="text-[13px] text-white/70"><span className="num">24</span> شهرًا · <span className="num">{approved}</span> تقريرًا معتمدًا · كل بنود الخطة مكتملة · المصدر: مِراس وناجز</p>
+              </div>
+              <button type="button" className="btn btn-light btn-lg" onClick={() => {
+                data.upsertLicenceApp({ ...a, step: "authority", supervisorSignedAt: appNow().toISOString() });
+                void data.log({ actor: account.name, role: "office", action: "إقرار المشرف بإتمام التدريب", refId: a.id, payload: { trainee: t.id } });
+              }}><Check size={16} aria-hidden="true" /> أُقرّ بإتمام التدريب وفق الخطة</button>
+            </div>
+          </section>
+        );
+      })}
+
+      {inbox.length > 0 && (
+        <Section title="مطلوب منك" count={inbox.reduce((a, x) => a + x.n, 0)}>
+          <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+            {inbox.map((x) => (
+              <li key={x.label}>
+                <Link href={x.href} className={`card card-link card-edge flex items-center gap-3 p-3.5`} style={{ "--edge": x.edge } as React.CSSProperties}>
+                  <IconBadge icon={x.icon} tone={x.tone} />
+                  <span className="min-w-0 flex-1"><span className="num block text-[22px] font-bold leading-none">{x.n}</span><span className="mt-1 block text-[13px] text-ink-2">{x.label}</span></span>
+                  <ArrowLeft size={16} className="text-ink-3" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
 
       {(() => {
         const rows = trainees.filter((t) => t.planId && trainingYear(t, now) === 1).flatMap((t) =>
           yearOneCoverage(t, PLANS.find((p) => p.id === t.planId)!, office, data.placements).filter((c) => c.by !== "office").map((c) => ({ t, c })));
         if (!rows.length) return null;
         return (
-          <Section title="التأسيس الشامل: قضايا خارج مكتبك" count={rows.length} hint="يحضرها المتدرب لدى مكتب مضيف باتفاقية ثلاثية: يبقى موظفًا لديك، ويوقّع المشرف المضيف على جلساته، وتعتمد الهيئة الاتفاقية.">
-            <ul className="card divide-y divide-line-soft text-[14px]">
+          <Section className="scroll-mt-24" title="التأسيس الشامل: قضايا خارج مكتبك" count={rows.length} hint="يحضرها المتدرب لدى مكتب مضيف باتفاقية ثلاثية: يبقى موظفًا لديك، ويوقّع المشرف المضيف على جلساته، وتعتمد الهيئة الاتفاقية.">
+            <ul id="coverage" className="card divide-y divide-line-soft text-[14px]">
               {rows.map(({ t, c }) => (
                 <li key={t.id + c.item.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5"><span><b>{t.name}</b> · {c.item.title}</span>
                   <span className="flex flex-wrap items-center gap-2">
@@ -81,7 +119,7 @@ export default function OfficeHome() {
                 const last = data.reports.filter((r) => r.traineeId === t.id && r.status !== "draft").sort((a, b) => b.month.localeCompare(a.month))[0];
                 return (
                   <tr key={t.id}>
-                    <td className="font-semibold">{t.name}</td>
+                    <td><span className="flex items-center gap-2 font-semibold"><Avatar name={t.name} size={28} />{t.name}</span></td>
                     <td className="text-ink-2">{last ? monthLabel(last.month) : "لا يوجد"}</td>
                     <td className="hide-sm w-32"><span className="num text-[12px] text-ink-3">{t.theoretical.progressPct}%</span><Meter pct={t.theoretical.progressPct} /></td>
                     <td><Chip tone={STAGE_TONE[e.stage]}>{ESCALATION_LABEL[e.stage]}</Chip></td>

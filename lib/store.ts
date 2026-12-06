@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type {
-  AuditEntry, Contact, Inspection, Invitation, Justification, MatchRound, MonthlyReport, Placement,
+  AuditEntry, Contact, Inspection, Invitation, Justification, LicenceApplication, MatchRound, MonthlyReport, Placement,
   Role, Seat, SessionClaim, Task, Trainee,
 } from "@/lib/domain/types";
 import * as seed from "@/lib/data/seed";
@@ -21,6 +21,9 @@ export interface DataState {
   invitations: Invitation[];
   matchRounds: MatchRound[];
   savedSeats: Record<string, string[]>;   // traineeId → saved seatIds
+  licenceApps: LicenceApplication[];
+  /** Offices the authority asked to publish seats from the capacity map. */
+  seatCalls: { region: string; at: string; offices: number }[];
   audit: AuditEntry[];
 }
 
@@ -28,7 +31,7 @@ const initial = (): DataState => structuredClone({
   trainees: seed.TRAINEES, seats: seed.SEATS, tasks: seed.TASKS, reports: seed.REPORTS,
   justifications: seed.JUSTIFICATIONS, contacts: seed.CONTACTS,
   inspections: seed.INSPECTIONS, placements: seed.PLACEMENTS, invitations: seed.INVITATIONS, matchRounds: seed.MATCH_ROUNDS,
-  savedSeats: {}, audit: [],
+  savedSeats: {}, licenceApps: seed.LICENCE_APPS, seatCalls: [], audit: [],
 });
 
 interface Actions {
@@ -39,6 +42,10 @@ interface Actions {
   setInvitationStatus: (id: string, status: Invitation["status"]) => void;
   updateTrainee: (id: string, patch: Partial<Trainee>) => void;
   addTask: (t: Task) => void;
+  updateTask: (id: string, patch: Partial<Task>) => void;
+  upsertSeat: (s: Seat) => void;
+  upsertLicenceApp: (a: LicenceApplication) => void;
+  addSeatCall: (c: DataState["seatCalls"][number]) => void;
   updateSession: (reportId: string, sessionId: string, patch: Partial<SessionClaim>) => void;
   addJustification: (j: Justification) => void;
   addContact: (c: Contact) => void;
@@ -69,6 +76,10 @@ export const useStore = create<DataState & Actions>()(persist((set, get) => ({
   setInvitationStatus: (id, status) => set((s) => ({ invitations: s.invitations.map((i) => i.id === id ? { ...i, status } : i) })),
   updateTrainee: (id, patch) => set((s) => ({ trainees: s.trainees.map((t) => t.id === id ? { ...t, ...patch } : t) })),
   addTask: (t) => set((s) => ({ tasks: [...s.tasks, t] })),
+  updateTask: (id, patch) => set((s) => ({ tasks: s.tasks.map((k) => k.id === id ? { ...k, ...patch } : k) })),
+  upsertSeat: (seat) => set((s) => ({ seats: s.seats.some((x) => x.id === seat.id) ? s.seats.map((x) => x.id === seat.id ? seat : x) : [...s.seats, seat] })),
+  upsertLicenceApp: (a) => set((s) => ({ licenceApps: [...s.licenceApps.filter((x) => x.id !== a.id), a] })),
+  addSeatCall: (c) => set((s) => ({ seatCalls: [...s.seatCalls, c] })),
   updateSession: (reportId, sessionId, patch) => set((s) => ({
     reports: s.reports.map((r) => r.id !== reportId ? r : { ...r, sessions: r.sessions.map((x) => x.id === sessionId ? { ...x, ...patch } : x) }),
   })),
@@ -95,6 +106,6 @@ export const useStore = create<DataState & Actions>()(persist((set, get) => ({
     const audit = await appendEntry(get().audit, { ...x, at: new Date().toISOString() });
     set({ audit });
   },
-}), { name: "bunyan-data-v5" }));
+}), { name: "bunyan-data-v6" }));
 
 export const initialData = initial;

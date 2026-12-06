@@ -1,7 +1,7 @@
 // Initial data. Names, offices and references are fictional. Do not add real people, firms or IDs.
 import type {
-  Account, Contact, Inspection, Invitation, Justification, LearningModule, MatchRound,
-  MonthlyReport, Office, Placement, Plan, Seat, Supervisor, Task, Trainee,
+  Account, Contact, Inspection, Invitation, Justification, LearningModule, LicenceApplication, MatchRound,
+  MonthlyReport, Office, Placement, Plan, PracticeArea, Seat, SessionClaim, Supervisor, Task, Trainee, TrackModule,
 } from "@/lib/domain/types";
 import type { NajizSessionRecord } from "@/lib/domain/rules";
 import { addMonths } from "@/lib/domain/rules";
@@ -9,6 +9,7 @@ import { addMonths } from "@/lib/domain/rules";
 export const ACCOUNTS: Account[] = [
   { id: "acc-trainee", role: "trainee", name: "نورة القحطاني", title: "محامية متدربة", orgName: "مكتب أركان العدل للمحاماة", refId: "t1" },
   { id: "acc-graduate", role: "trainee", name: "عبدالرحمن الحارثي", title: "خريج قانون", orgName: "يبحث عن مقعد تدريب", refId: "t4" },
+  { id: "acc-licensing", role: "trainee", name: "ماجد الشهراني", title: "محامٍ متدرب", orgName: "مكتب أركان العدل للمحاماة", refId: "t10" },
   { id: "acc-office", role: "office", name: "خالد المالكي", title: "محامٍ مشرف", orgName: "مكتب أركان العدل للمحاماة", refId: "s1" },
   { id: "acc-authority", role: "authority", name: "ريم السبيعي", title: "مختصة متابعة التدريب", orgName: "الإدارة العامة لشؤون المتدربين", refId: "staff-1" },
   { id: "acc-inspector", role: "inspector", name: "ياسر البقمي", title: "مفتش ميداني", orgName: "إدارة الرقابة الميدانية — جدة", refId: "insp-1" },
@@ -64,16 +65,59 @@ export const MODULES: LearningModule[] = [
   { id: "m5", title: "قضايا التنفيذ: من السند إلى الحجز", provider: "jtc", hours: 8, caseType: "enforcement", countsToward: "study" },
 ];
 
-const base = (id: string, name: string, city: string, extra: Partial<Trainee>): Trainee => ({
-  id, name, city, nationalIdMasked: `1•••••••${10 + ((Number(id.slice(1)) * 37) % 89)}`,
-  degree: "بكالوريوس القانون", graduationYear: 2025, skills: [], interests: [], courses: [],
-  availability: "now", registryVisible: true, stage: "graduate", theoretical: { track: "none", progressPct: 0 }, ...extra,
-});
+
+// ── The trainee at licensing (t10): 24 months complete, every plan item met. Generated so the totals add up exactly. ──
+const COURT: Record<string, string> = {
+  i1: "المحكمة العامة بجدة", i2: "المحكمة التجارية بجدة", i4: "المحكمة التجارية بجدة", i5: "المحكمة العمالية بجدة",
+  i6: "محكمة الأحوال الشخصية بجدة", i9: "المحكمة الجزائية بجدة", i10: "المحكمة الإدارية بجدة", i11: "المحكمة التجارية بجدة", i12: "المحكمة التجارية بجدة",
+};
+const T10_PLACEMENT: Record<string, string> = { i5: "pl-t10-labor", i6: "pl-t10-family", i9: "pl-t10-criminal", i10: "pl-t10-admin" };
+function spread(items: [string, number][], months: string[]) {
+  const flat = items.flatMap(([id, n]) => Array.from({ length: n }, () => id));
+  return months.map((m, i) => flat.filter((_, j) => j % months.length === i).map((id) => ({ m, id })));
+}
+const monthsFrom = (from: string, n: number) => Array.from({ length: n }, (_, i) => addMonths(from, i));
+const T10_Y1 = monthsFrom("2024-11", 12);
+const T10_Y2 = monthsFrom("2025-11", 12);
+const LICENSING_SESSIONS: (SessionClaim & { month: string })[] = [
+  ...spread([["i4", 6], ["i5", 6], ["i6", 4], ["i9", 4], ["i10", 3], ["i1", 20], ["i2", 4]], T10_Y1).flat(),
+  ...spread([["i11", 20], ["i12", 8], ["i1", 20], ["i2", 6]], T10_Y2).flat(),
+].map(({ m, id }, n) => ({
+  id: `s10-${n}`, month: m, najizRef: `JD-${3900 + n}-${11000 + n * 13}`, date: `${m}-${String(5 + (n % 20)).padStart(2, "0")}`,
+  court: COURT[id], role: (id === "i2" || id === "i12" ? "pleading" : "assisting") as SessionClaim["role"], planItemId: id,
+  placementId: T10_PLACEMENT[id], check: "confirmed" as const, checkNote: "سجل مطابق في ناجز.",
+}));
+function licensingTasks(): Task[] {
+  const titles = ["إعداد لائحة دعوى تجارية", "مذكرة جوابية", "لائحة اعتراض على حكم", "مذكرة ختامية", "صياغة طلب تنفيذ"];
+  const list = [...Array.from({ length: 20 }, (_, i) => ({ id: "i3", m: [...T10_Y1, ...T10_Y2][i] , n: i })),
+    ...Array.from({ length: 10 }, (_, i) => ({ id: "i13", m: T10_Y2[i + 2], n: i + 20 }))];
+  return list.map(({ id, m, n }) => ({
+    id: `k10-${n}`, traineeId: "t10", planItemId: id, title: `${titles[n % titles.length]}${id === "i13" ? " (تجاري)" : ""}`,
+    due: `${m}-20`, dueTime: "14:00", status: "approved", month: m, submittedAt: `${m}-18T10:00:00Z`,
+  }));
+}
+
+const base = (id: string, name: string, city: string, extra: Partial<Trainee>): Trainee => {
+  const t: Trainee = {
+    id, name, city, nationalIdMasked: `1•••••••${10 + ((Number(id.slice(1)) * 37) % 89)}`,
+    degree: "بكالوريوس القانون", graduationYear: 2025, skills: [], interests: [], courses: [],
+    availability: "now", registryVisible: true, stage: "graduate", theoretical: { track: "none", progressPct: 0 }, ...extra,
+  };
+  // Completed modules follow the recorded progress: 10 modules of 10 hours per track.
+  const n = Math.round(t.theoretical.progressPct / 10);
+  if (t.theoretical.track !== "none") t.theoretical = { ...t.theoretical, doneModules: Array.from({ length: n }, (_, i) => `${t.theoretical.track}-${i + 1}`) };
+  return t;
+};
 
 export const TRAINEES: Trainee[] = [
   base("t1", "نورة القحطاني", "جدة", {
     degree: "بكالوريوس القانون — جامعة الملك عبدالعزيز", graduationYear: 2024, gpa: "4.21 / 5",
     skills: ["صياغة العقود", "البحث النظامي", "الإنجليزية القانونية"], interests: ["commercial", "labor"],
+    headline: "متدربة في القضايا التجارية، أهتم بالعقود والتحكيم.", languages: ["العربية", "الإنجليزية"],
+    experience: [
+      { id: "x1", kind: "internship", title: "تدريب صيفي", org: "الإدارة القانونية بشركة ساحل للتطوير", from: "2023-06", to: "2023-08" },
+      { id: "x2", kind: "moot", title: "مسابقة المحكمة الصورية", org: "جامعة الملك عبدالعزيز", from: "2023-02", to: "2023-04", note: "المركز الثاني" },
+    ],
     courses: [{ title: "الاعتماد المهني السعودي للقانونيين", provider: "sba", hours: 100, done: false }],
     availability: "training", registryVisible: false, stage: "training", theoretical: { track: "sba", progressPct: 60 },
     officeId: "o1", supervisorId: "s1", planId: "p1", startDate: "2026-01-01", najizRegisteredAt: "2026-01-04",
@@ -91,6 +135,12 @@ export const TRAINEES: Trainee[] = [
   base("t4", "عبدالرحمن الحارثي", "جدة", {
     degree: "بكالوريوس القانون — جامعة الملك عبدالعزيز", gpa: "4.62 / 5", skills: ["التحكيم التجاري", "الإنجليزية القانونية", "صياغة المذكرات"],
     interests: ["commercial", "enforcement"], theoretical: { track: "sba", progressPct: 100 },
+    headline: "خريج قانون أبحث عن مقعد في التجاري أو التنفيذ بجدة.", languages: ["العربية", "الإنجليزية"],
+    experience: [
+      { id: "x1", kind: "internship", title: "متدرب صيفي", org: "مركز التحكيم التجاري — فرع جدة", from: "2024-06", to: "2024-08" },
+      { id: "x2", kind: "volunteer", title: "متطوع في الإرشاد القانوني", org: "عيادة كلية الحقوق", from: "2024-09", to: "2025-05", note: "42 استشارة موثّقة" },
+      { id: "x3", kind: "research", title: "بحث تخرج: إنفاذ أحكام التحكيم الأجنبية", org: "جامعة الملك عبدالعزيز", from: "2025-01", to: "2025-05" },
+    ],
     courses: [{ title: "الاعتماد المهني السعودي للقانونيين", provider: "sba", hours: 100, done: true }],
   }),
   base("t5", "ريما العنزي", "الرياض", {
@@ -111,6 +161,13 @@ export const TRAINEES: Trainee[] = [
     degree: "بكالوريوس القانون — جامعة الإمام عبدالرحمن بن فيصل", gpa: "3.4 / 4", skills: ["العقود", "نظام الشركات"],
     interests: ["commercial", "labor"], availability: "within_month",
   }),
+  base("t10", "ماجد الشهراني", "جدة", {
+    degree: "بكالوريوس القانون — جامعة الملك عبدالعزيز", graduationYear: 2024, gpa: "4.35 / 5",
+    skills: ["التقاضي التجاري", "صياغة اللوائح", "التنفيذ"], interests: ["commercial"], languages: ["العربية", "الإنجليزية"],
+    courses: [{ title: "الاعتماد المهني السعودي للقانونيين", provider: "sba", hours: 100, done: true }],
+    availability: "training", registryVisible: false, stage: "licensing", theoretical: { track: "sba", progressPct: 100 },
+    officeId: "o1", supervisorId: "s1", planId: "p1", startDate: "2024-11-01", najizRegisteredAt: "2024-11-03", specialization: "commercial",
+  }),
   base("t9", "مشاعل الرشيدي", "جدة", {
     degree: "بكالوريوس القانون — جامعة الملك عبدالعزيز", gpa: "4.40 / 5", skills: ["الأنظمة العقارية", "التنفيذ", "صياغة العقود"],
     interests: ["real_estate", "enforcement", "commercial"], theoretical: { track: "sba", progressPct: 80 },
@@ -118,8 +175,8 @@ export const TRAINEES: Trainee[] = [
 ];
 
 export const SEATS: Seat[] = [
-  { id: "seat1", officeId: "o1", supervisorId: "s1", city: "جدة", practiceAreas: ["commercial", "real_estate"], hoursPerWeek: 40, stipend: 4500, planId: "p1", openings: 1, publishedAt: "2026-11-20", closesAt: "2026-12-31", requirements: ["بكالوريوس قانون أو شريعة", "التفرغ الكامل"] },
-  { id: "seat2", officeId: "o3", supervisorId: "s3", city: "الرياض", practiceAreas: ["labor", "administrative"], hoursPerWeek: 40, stipend: 5000, planId: "p1", openings: 2, publishedAt: "2026-11-25", closesAt: "2026-12-31", requirements: ["بكالوريوس قانون أو أنظمة"] },
+  { id: "seat1", officeId: "o1", supervisorId: "s1", city: "جدة", practiceAreas: ["commercial", "real_estate"], hoursPerWeek: 40, stipend: 4500, planId: "p1", openings: 1, publishedAt: "2026-11-20", closesAt: "2026-12-31", requirements: ["بكالوريوس قانون أو شريعة", "التفرغ الكامل"], title: "متدرب في التقاضي التجاري والعقاري", description: "تحضر جلسات الدوائر التجارية وتعدّ اللوائح مع فريق التقاضي.", preferredSkills: ["صياغة المذكرات", "التحكيم التجاري"], state: "published" },
+  { id: "seat2", officeId: "o3", supervisorId: "s3", city: "الرياض", practiceAreas: ["labor", "administrative"], hoursPerWeek: 40, stipend: 5000, planId: "p1", openings: 2, publishedAt: "2026-11-25", closesAt: "2026-12-31", requirements: ["بكالوريوس قانون أو أنظمة"], title: "متدرب في القضايا العمالية والإدارية", preferredSkills: ["نظام العمل"], state: "published" },
   { id: "seat3", officeId: "o2", supervisorId: "s2", city: "جدة", practiceAreas: ["family", "criminal"], hoursPerWeek: 35, stipend: 3000, planId: "p1", openings: 1, publishedAt: "2026-11-28", closesAt: "2026-12-31", requirements: ["بكالوريوس شريعة أو قانون"] },
   { id: "seat4", officeId: "o4", supervisorId: "s4", city: "الدمام", practiceAreas: ["labor", "enforcement"], hoursPerWeek: 40, stipend: 4000, planId: "p1", openings: 1, publishedAt: "2026-12-01", closesAt: "2026-12-31", requirements: ["بكالوريوس قانون"] },
 ];
@@ -128,6 +185,16 @@ export const SEATS: Seat[] = [
 const approvedMonths = (from: string, to: string) => { const out: string[] = []; for (let m = from; m <= to; m = addMonths(m, 1)) out.push(m); return out; };
 
 export const REPORTS: MonthlyReport[] = [
+  ...[...T10_Y1, ...T10_Y2].map((month, i): MonthlyReport => ({
+    id: `r-t10-${month}`, traineeId: "t10", month,
+    taskIds: licensingTasks().filter((k) => k.month === month).map((k) => k.id),
+    sessions: LICENSING_SESSIONS.filter((x) => x.month === month).map(({ month: _m, ...x }) => x), // eslint-disable-line @typescript-eslint/no-unused-vars
+    study: [
+      ...(i < 10 ? [{ moduleId: "m5", planItemId: "i7", hours: 6, note: "" }] : []),
+      ...(i === 2 ? [{ moduleId: "ethics", planItemId: "i8", hours: 10, note: "" }] : []),
+    ],
+    gaps: [], summary: "", status: "approved", submittedAt: `${addMonths(month, 1)}-05`, reviewedAt: `${addMonths(month, 1)}-07`,
+  })),
   ...approvedMonths("2026-01", "2026-10").map((month, i): MonthlyReport => ({
     id: `r-t1-${month}`, traineeId: "t1", month, taskIds: [], study: i % 3 === 0 ? [{ moduleId: "m5", planItemId: "i7", hours: 3, note: "" }] : [],
     sessions: [
@@ -151,15 +218,23 @@ export const REPORTS: MonthlyReport[] = [
 ];
 
 export const TASKS: Task[] = [
-  { id: "k1", traineeId: "t1", planItemId: "i3", title: "إعداد لائحة اعتراض في دعوى تجارية (قضية مؤسسة البناء الحديث)", due: "2026-11-18", status: "done", month: "2026-11" },
-  { id: "k2", traineeId: "t1", planItemId: "i4", title: "حضور جلسة المرافعة في المحكمة التجارية بجدة", due: "2026-11-23", status: "done", month: "2026-11" },
-  { id: "k3", traineeId: "t1", planItemId: "i7", title: "دراسة نظام المعاملات المدنية: الباب الأول", due: "2026-11-30", status: "done", month: "2026-11" },
-  { id: "k4", traineeId: "t1", planItemId: "i2", title: "المرافعة في جلسة تنفيذ تحت إشراف المحامي", due: "2026-12-14", status: "assigned", month: "2026-12" },
-  { id: "k5", traineeId: "t3", planItemId: "i3", title: "إعداد مذكرة جوابية في دعوى عقارية", due: "2026-12-10", status: "assigned", month: "2026-12" },
+  { id: "k1", traineeId: "t1", planItemId: "i3", title: "إعداد لائحة اعتراض في دعوى تجارية (قضية مؤسسة البناء الحديث)", due: "2026-11-18", dueTime: "14:00", status: "done", month: "2026-11", submittedAt: "2026-11-17T11:20:00Z", submission: { note: "اللائحة مرفقة، وأضفت سوابق الدائرة التجارية الثالثة.", file: "لائحة-اعتراض.pdf" } },
+  { id: "k2", traineeId: "t1", planItemId: "i4", title: "حضور جلسة المرافعة في المحكمة التجارية بجدة", due: "2026-11-23", dueTime: "09:30", status: "done", month: "2026-11", najizRef: "JD-4471-20644", submittedAt: "2026-11-23T06:10:00Z", submission: { note: "حضرت بصفة مساعد. أُجّلت الجلسة لتقديم مستند." } },
+  { id: "k3", traineeId: "t1", planItemId: "i7", title: "دراسة نظام المعاملات المدنية: الباب الأول", due: "2026-11-30", dueTime: "23:59", status: "done", month: "2026-11", submittedAt: "2026-11-29T19:00:00Z", submission: { note: "ملخص من 4 صفحات." } },
+  { id: "k4", traineeId: "t1", planItemId: "i2", title: "المرافعة في جلسة تنفيذ تحت إشراف المحامي", due: "2026-12-14", dueTime: "10:00", status: "assigned", month: "2026-12", priority: "high", assignedAt: "2026-12-01T08:00:00Z", najizRef: "JD-4471-22810", brief: "راجع ملف التنفيذ رقم 118 قبل الجلسة بيومين، وجهّز نقاط المرافعة." },
+  { id: "k6", traineeId: "t1", planItemId: "i3", title: "مذكرة رد في دعوى عمالية (مكتب ميثاق)", due: "2026-12-09", dueTime: "12:00", status: "in_progress", month: "2026-12", priority: "high", assignedAt: "2026-12-02T08:00:00Z", startedAt: "2026-12-03T09:10:00Z", brief: "بإشراف أ. بدر العتيبي ضمن التدريب التكميلي العمالي." },
+  { id: "k7", traineeId: "t1", planItemId: "i4", title: "حضور جلسة في المحكمة التجارية بجدة", due: "2026-12-08", dueTime: "09:00", status: "assigned", month: "2026-12", assignedAt: "2026-12-03T08:00:00Z", najizRef: "JD-4471-22604" },
+  { id: "k8", traineeId: "t1", planItemId: "i8", title: "قراءة لائحة السلوك المهني للمحامين وتلخيصها", due: "2026-12-04", dueTime: "17:00", status: "in_progress", month: "2026-12", assignedAt: "2026-11-27T08:00:00Z", startedAt: "2026-11-30T15:00:00Z" },
+  { id: "k9", traineeId: "t1", planItemId: "i3", title: "صياغة عقد توريد لعميل المكتب", due: "2026-12-05", dueTime: "16:00", status: "done", month: "2026-12", assignedAt: "2026-11-30T08:00:00Z", submittedAt: "2026-12-05T12:30:00Z", submission: { note: "النسخة الأولى من العقد، وفيها ثلاث نقاط تحتاج قرارك.", file: "عقد-توريد-v1.docx" } },
+  { id: "k10", traineeId: "t1", planItemId: "i3", title: "مذكرة دفاع في دعوى تجارية (مؤسسة الوفاق)", due: "2026-10-21", dueTime: "12:00", status: "approved", month: "2026-10", submittedAt: "2026-10-20T09:00:00Z", submission: { note: "المذكرة النهائية بعد ملاحظاتك." } },
+  { id: "k11", traineeId: "t1", planItemId: "i4", title: "حضور جلسة في المحكمة التجارية بجدة", due: "2026-10-12", dueTime: "09:00", status: "approved", month: "2026-10", submittedAt: "2026-10-12T08:00:00Z", submission: { note: "حضرت بصفة مساعد." } },
+  { id: "k5", traineeId: "t3", planItemId: "i3", title: "إعداد مذكرة جوابية في دعوى عقارية", due: "2026-12-10", dueTime: "13:00", status: "assigned", month: "2026-12", assignedAt: "2026-12-02T08:00:00Z" },
+  ...licensingTasks(),
 ];
 
 /** Najiz session records available through the proposed integration (minimum fields only). */
 export const NAJIZ_SESSIONS: NajizSessionRecord[] = [
+  ...LICENSING_SESSIONS.map((x) => ({ ref: x.najizRef, date: x.date, court: x.court, attendees: [{ traineeId: "t10", capacity: (x.role === "pleading" ? "pleading" : "assisting") as "assisting" | "pleading" }] })),
   { ref: "JD-4471-20519", date: "2026-11-09", court: "المحكمة التجارية بجدة", attendees: [{ traineeId: "t1", capacity: "assisting" }] },
   { ref: "JD-4471-20644", date: "2026-11-23", court: "المحكمة التجارية بجدة", attendees: [{ traineeId: "t1", capacity: "assisting" }] },
   { ref: "JD-4471-21002", date: "2026-11-26", court: "المحكمة العامة بجدة", attendees: [] },
@@ -171,7 +246,54 @@ const SIGNED = { home: true, host: true, trainee: true, conflictCleared: true };
 export const PLACEMENTS: Placement[] = [
   { id: "pl1", traineeId: "t1", hostOfficeId: "o2", hostSupervisor: "منيرة الدوسري", caseType: "family", planItemId: "i6", from: "2026-06-01", to: "2026-08-31", status: "done", assignedBy: "ريم السبيعي", agreement: SIGNED },
   { id: "pl2", traineeId: "t1", hostOfficeId: "o5", hostSupervisor: "بدر العتيبي", caseType: "labor", planItemId: "i5", from: "2026-11-01", to: "2026-12-31", status: "active", assignedBy: "ريم السبيعي", agreement: SIGNED },
+  { id: "pl-t10-family", traineeId: "t10", hostOfficeId: "o2", hostSupervisor: "منيرة الدوسري", caseType: "family", planItemId: "i6", from: "2025-01-01", to: "2025-02-28", status: "done", assignedBy: "ريم السبيعي", agreement: SIGNED },
+  { id: "pl-t10-criminal", traineeId: "t10", hostOfficeId: "o2", hostSupervisor: "منيرة الدوسري", caseType: "criminal", planItemId: "i9", from: "2025-03-01", to: "2025-04-30", status: "done", assignedBy: "ريم السبيعي", agreement: SIGNED },
+  { id: "pl-t10-labor", traineeId: "t10", hostOfficeId: "o5", hostSupervisor: "بدر العتيبي", caseType: "labor", planItemId: "i5", from: "2025-05-01", to: "2025-06-30", status: "done", assignedBy: "ريم السبيعي", agreement: SIGNED },
+  { id: "pl-t10-admin", traineeId: "t10", hostOfficeId: "o5", hostSupervisor: "بدر العتيبي", caseType: "administrative", planItemId: "i10", from: "2025-07-01", to: "2025-08-31", status: "done", assignedBy: "ريم السبيعي", agreement: SIGNED },
   { id: "pl3", traineeId: "t1", hostOfficeId: "o5", hostSupervisor: "بدر العتيبي", caseType: "administrative", planItemId: "i10", from: "2027-01-01", to: "2027-01-31", status: "scheduled", assignedBy: "ريم السبيعي", agreement: SIGNED },
+];
+
+/** Upcoming hearings where the office is counsel and the trainee is registered to attend (from Najiz). */
+export interface NajizHearing { ref: string; traineeId: string; date: string; time: string; court: string; circuit: string; caseType: PracticeArea; planItemId: string; role: "assisting" | "pleading" }
+export const NAJIZ_UPCOMING: NajizHearing[] = [
+  { ref: "JD-4471-22604", traineeId: "t1", date: "2026-12-08", time: "09:00", court: "المحكمة التجارية بجدة", circuit: "الدائرة التجارية الثالثة", caseType: "commercial", planItemId: "i4", role: "assisting" },
+  { ref: "JD-4471-22711", traineeId: "t1", date: "2026-12-10", time: "11:30", court: "المحكمة العمالية بجدة", circuit: "الدائرة العمالية الأولى", caseType: "labor", planItemId: "i5", role: "assisting" },
+  { ref: "JD-4471-22810", traineeId: "t1", date: "2026-12-14", time: "10:00", court: "محكمة التنفيذ بجدة", circuit: "دائرة التنفيذ الثانية", caseType: "enforcement", planItemId: "i2", role: "pleading" },
+  { ref: "JD-4471-22955", traineeId: "t1", date: "2026-12-17", time: "08:30", court: "المحكمة العمالية بجدة", circuit: "الدائرة العمالية الثانية", caseType: "labor", planItemId: "i5", role: "assisting" },
+  { ref: "JD-4471-23020", traineeId: "t3", date: "2026-12-09", time: "10:30", court: "المحكمة العامة بجدة", circuit: "الدائرة العقارية", caseType: "real_estate", planItemId: "i1", role: "assisting" },
+];
+
+/** Theoretical tracks, module by module (readiness track). */
+export const TRACK_MODULES: TrackModule[] = [
+  ...["نظام المحاماة ولائحته التنفيذية", "أخلاقيات المهنة وآدابها", "نظام المرافعات الشرعية", "نظام الإثبات", "نظام المعاملات المدنية",
+    "نظام الإجراءات الجزائية", "نظام العمل والقضاء العمالي", "نظام التنفيذ", "صياغة اللوائح والمذكرات", "المهارات العملية في الترافع"]
+    .map((title, i): TrackModule => ({ id: `sba-${i + 1}`, track: "sba", title, hours: 10 })),
+  ...["المدخل إلى العمل المهني للمحامي", "الأنظمة الإجرائية", "التطبيقات القضائية في الأحوال الشخصية", "التطبيقات القضائية التجارية",
+    "القضاء الإداري", "الإجراءات الجزائية", "الإثبات والبينات", "التنفيذ", "الصياغة القانونية", "آداب المهنة"]
+    .map((title, i): TrackModule => ({ id: `jtc-${i + 1}`, track: "jtc", title, hours: 10 })),
+];
+
+/** Licence applications. The trainee at licensing has everything in place and has not started the request. */
+export const LICENCE_APPS: LicenceApplication[] = [
+  { id: "la-t10", traineeId: "t10", step: "ready", createdAt: "2026-11-20T09:00:00Z", criminalRecordRef: "MOJ-CR-26-118204" },
+];
+
+/** Regions for the capacity map. Base figures cover offices not listed individually; the store adds live seats and registry. */
+export interface RegionCapacity { id: string; name: string; cities: string[]; col: number; row: number; seekers: number; seats: number; freeSlots: number; offices: number; areas: Partial<Record<PracticeArea, [number, number]>> }
+export const REGIONS: RegionCapacity[] = [
+  { id: "tabuk", name: "تبوك", cities: ["تبوك"], col: 0, row: 0, seekers: 38, seats: 6, freeSlots: 14, offices: 21, areas: { commercial: [2, 15], family: [2, 11], labor: [1, 7], criminal: [1, 5] } },
+  { id: "jouf", name: "الجوف", cities: ["سكاكا"], col: 1, row: 0, seekers: 24, seats: 3, freeSlots: 9, offices: 12, areas: { family: [1, 9], commercial: [1, 8], labor: [1, 7] } },
+  { id: "north", name: "الحدود الشمالية", cities: ["عرعر"], col: 2, row: 0, seekers: 19, seats: 2, freeSlots: 6, offices: 9, areas: { family: [1, 8], commercial: [1, 6], criminal: [0, 5] } },
+  { id: "madinah", name: "المدينة المنورة", cities: ["المدينة المنورة"], col: 0, row: 1, seekers: 96, seats: 19, freeSlots: 41, offices: 64, areas: { commercial: [6, 30], family: [5, 27], labor: [4, 21], real_estate: [2, 10], criminal: [2, 8] } },
+  { id: "hail", name: "حائل", cities: ["حائل"], col: 1, row: 1, seekers: 33, seats: 5, freeSlots: 12, offices: 18, areas: { family: [2, 12], commercial: [2, 11], labor: [1, 10] } },
+  { id: "qassim", name: "القصيم", cities: ["بريدة"], col: 2, row: 1, seekers: 71, seats: 12, freeSlots: 27, offices: 43, areas: { commercial: [4, 22], family: [4, 20], labor: [2, 16], real_estate: [2, 13] } },
+  { id: "eastern", name: "المنطقة الشرقية", cities: ["الدمام", "الخبر"], col: 3, row: 1, seekers: 182, seats: 44, freeSlots: 78, offices: 141, areas: { commercial: [16, 58], labor: [13, 49], enforcement: [6, 25], family: [5, 30], administrative: [4, 20] } },
+  { id: "makkah", name: "مكة المكرمة", cities: ["جدة", "مكة المكرمة"], col: 0, row: 2, seekers: 251, seats: 58, freeSlots: 112, offices: 226, areas: { commercial: [20, 82], labor: [12, 55], family: [10, 50], real_estate: [8, 34], criminal: [5, 30] } },
+  { id: "bahah", name: "الباحة", cities: ["الباحة"], col: 1, row: 2, seekers: 17, seats: 2, freeSlots: 5, offices: 8, areas: { family: [1, 7], commercial: [1, 6], criminal: [0, 4] } },
+  { id: "riyadh", name: "الرياض", cities: ["الرياض"], col: 2, row: 2, seekers: 344, seats: 97, freeSlots: 163, offices: 389, areas: { commercial: [34, 120], labor: [22, 78], administrative: [14, 52], real_estate: [12, 44], criminal: [8, 50] } },
+  { id: "jazan", name: "جازان", cities: ["جازان"], col: 0, row: 3, seekers: 64, seats: 7, freeSlots: 16, offices: 23, areas: { family: [3, 26], criminal: [2, 18], commercial: [2, 20] } },
+  { id: "asir", name: "عسير", cities: ["أبها"], col: 1, row: 3, seekers: 79, seats: 11, freeSlots: 24, offices: 39, areas: { family: [4, 28], commercial: [3, 25], labor: [2, 14], criminal: [2, 12] } },
+  { id: "najran", name: "نجران", cities: ["نجران"], col: 2, row: 3, seekers: 28, seats: 3, freeSlots: 8, offices: 11, areas: { family: [1, 11], commercial: [1, 10], criminal: [1, 7] } },
 ];
 
 export const JUSTIFICATIONS: Justification[] = [];
@@ -179,7 +301,7 @@ export const CONTACTS: Contact[] = [];
 
 export const INSPECTIONS: Inspection[] = [
   { id: "v1", officeId: "o4", inspectorId: "insp-1", reason: "زيارة دورية: لم يُزر المكتب منذ أكثر من سنة", riskAtAssign: 20, date: "2026-12-07", status: "scheduled", checklist: [] },
-  { id: "v0", officeId: "o1", inspectorId: "insp-1", reason: "زيارة دورية", riskAtAssign: 10, date: "2026-06-14", status: "done", outcome: "compliant", findings: "الخطة معلّقة ومحدّثة، وملفات المتدربين مكتملة.", checklist: [] },
+  { id: "v0", officeId: "o1", inspectorId: "insp-1", reason: "زيارة دورية", riskAtAssign: 10, date: "2026-06-14", status: "done", outcome: "compliant", findings: "الخطة معلّقة ومحدّثة، وملفات المتدربين مكتملة.", checklist: [], decision: { by: "ريم السبيعي", at: "2026-06-16T09:00:00Z", action: "close" } },
 ];
 
 export const INVITATIONS: Invitation[] = [];
@@ -189,6 +311,15 @@ export const MATCH_ROUNDS: MatchRound[] = [{
   traineeRanks: { t4: ["seat1", "seat2"], t5: ["seat2", "seat4"], t7: ["seat3"], t8: ["seat4", "seat2"], t9: ["seat1", "seat3"] },
   seatRanks: { seat1: ["t9", "t4"], seat2: ["t5", "t8", "t4"], seat3: ["t7", "t9"], seat4: ["t8", "t5"] },
 }];
+
+/** Checklist sections, in the order the inspector walks the office. Indexes point into INSPECTION_CHECKLIST. */
+export const INSPECTION_SECTIONS: { title: string; items: number[] }[] = [
+  { title: "الخطة والمهام", items: [0, 1] },
+  { title: "الحضور والجلسات", items: [2, 7] },
+  { title: "العقد والساعات", items: [3, 4] },
+  { title: "الإشراف", items: [5, 6] },
+  { title: "التدريب التكميلي", items: [8] },
+];
 
 export const INSPECTION_CHECKLIST = [
   "خطة التدريب المعتمدة متاحة ويطّلع عليها المتدرب",

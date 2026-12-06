@@ -132,6 +132,15 @@ Removed: the fact file, salary acknowledgement, kickback/return engine, zones, g
 5. Switch account → authority: overview; escalation list shows an office whose trainee has been silent 3 months → assign inspector; verification queue: confirm the listener session after reading the trainee's note.
 6. Inspector on a phone width: today's visit, checklist, submit finding → office record updates.
 7. Authority runs the match round → results; the graduate account sees its match.
+8. Licence (added 7 Dec), account «ماجد الشهراني» (t10, stage licensing, all 9 requirements met): «الرخصة» runs live source checks (ناجز, قوى, التأمينات, وزارة العدل, مركز التدريب العدلي, الهيئة) → «أرسل طلب الرخصة» → office home «أُقرّ بإتمام التدريب» → authority «طلبات الرخصة» → «أصدر الشهادة وأحل الطلب إلى ناجز» → trainee «تحديث الحالة من ناجز» → SADAD bill 500 ر.س → «سدّدت الفاتورة» → licence card with QR (5 years).
+9. Tasks (added 7 Dec): office «المهام والخطة» → «مهمة جديدة» with due date, time and priority (optionally linked to a Najiz hearing) → trainee «خطتي ومهامي» → «ابدأ العمل» → «سلّم المهمة» → office approves or returns with a note. The trainee home shows a 14-day strip of deadlines and hearings.
+10. Inspector visit (upgraded 7 Dec): pre-visit brief (risk factors, trainees, last visit) → «بدء الزيارة» (time only, no location) → checklist by section, interview notes, document requests → summary and outcome → authority decides on the result in «التصعيد والتفتيش».
+
+### Added 7 Dec (feedback pass)
+- F1: editable career record (`/trainee/profile`), seat editor with draft/publish and revision log after publication, locked after the match (`/office/seats`); seat fit reasons on opportunities; capacity map (tile cartogram of 13 regions: seekers, seats, hidden supervisor capacity) and an animated deferred-acceptance replay (`/authority/match`).
+- F2: readiness track page (`/trainee/readiness`) synced from the provider (SBA or JTC modules).
+- Authority overview is a work queue (licences, reports, escalations, visit results, coverage, match round).
+- Licence fee (500 ر.س, 5 years via SADAD) and the Najiz route come from a secondary source; confirm with the authority.
 
 ## 9. Quality gates
 

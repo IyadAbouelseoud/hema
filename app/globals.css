@@ -28,6 +28,11 @@
   --color-risk-wash: #FCEAE8;
   --color-info: #1D4E89;
   --color-info-wash: #E7EEF7;
+  --color-sand: #F6F1E7;
+  --color-sand-2: #EDE4D3;
+  --color-gold: #8A6420;
+  --color-gold-wash: #F7EDD8;
+  --color-mint: #D7EBE2;
   --radius-ui: 6px;
   --radius-card: 8px;
   --shadow-1: 0 1px 2px rgb(14 21 18 / 0.04), 0 0 0 1px rgb(14 21 18 / 0.02);
@@ -35,6 +40,12 @@
   --shadow-pop: 0 2px 6px rgb(14 21 18 / 0.06), 0 18px 40px -12px rgb(14 21 18 / 0.22);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-press: cubic-bezier(0.3, 0, 0.5, 1);
+}
+
+/* The brand lattice: eight-point stars on a 56px grid (the logo's two squares, repeated). */
+:root {
+  --lattice: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.09' stroke-width='1'%3E%3Crect x='18' y='18' width='20' height='20'/%3E%3Crect x='18' y='18' width='20' height='20' transform='rotate(45 28 28)'/%3E%3Cpath d='M0 28h14M42 28h14M28 0v14M28 42v14'/%3E%3C/g%3E%3C/svg%3E");
+  --lattice-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%230A5C45' stroke-opacity='0.07' stroke-width='1'%3E%3Crect x='18' y='18' width='20' height='20'/%3E%3Crect x='18' y='18' width='20' height='20' transform='rotate(45 28 28)'/%3E%3Cpath d='M0 28h14M42 28h14M28 0v14M28 42v14'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 @layer base {
@@ -81,6 +92,44 @@
   .btn-light { background: #fff; color: var(--color-deep); box-shadow: 0 1px 2px rgb(0 0 0 / 0.2); }
   .btn-light:not(:disabled):hover { background: var(--color-brick-wash); }
   .btn-sm { @apply min-h-8 px-3 text-[13px]; }
+  .btn-lg { @apply min-h-12 px-5 text-[15px]; }
+  /* Accent: the one brick button per screen, for the moment that completes a flow. */
+  .btn-accent {
+    background: var(--color-brick); color: #fff;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(120 50 20 / 0.35), 0 0 0 1px #8C4422;
+  }
+  .btn-accent:not(:disabled):hover { background: #8C4422; }
+  /* Soft: tinted action that sits inside cards without competing with the primary. */
+  .btn-soft { background: var(--color-primary-wash); color: var(--color-primary-strong); box-shadow: inset 0 0 0 1px rgb(10 92 69 / 0.14); }
+  .btn-soft:not(:disabled):hover { background: var(--color-mint); }
+  .btn-warn { background: var(--color-warn-wash); color: var(--color-warn); box-shadow: inset 0 0 0 1px rgb(143 91 0 / 0.2); }
+  .btn-warn:not(:disabled):hover { background: #F6E5C2; }
+  .btn-ghost-light { color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28); }
+  .btn-ghost-light:not(:disabled):hover { background: rgb(255 255 255 / 0.1); }
+  .btn-icon { @apply min-h-9 min-w-9 px-0; }
+
+  /* Segmented control (view switches). */
+  .seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 8px; background: var(--color-line-soft); box-shadow: inset 0 0 0 1px var(--color-line); }
+  .seg > button, .seg > a { @apply inline-flex min-h-8 items-center gap-1.5 rounded-[6px] px-3 text-[13px] font-semibold text-ink-2; transition: background-color 140ms, color 140ms, box-shadow 140ms; }
+  .seg > [aria-pressed="true"], .seg > [aria-selected="true"], .seg > [aria-current="page"] { background: var(--color-surface); color: var(--color-ink); box-shadow: 0 1px 2px rgb(14 21 18 / 0.12), 0 0 0 1px rgb(14 21 18 / 0.04); }
+
+  /* Underlined tabs for sections of one page. */
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--color-line); overflow-x: auto; scrollbar-width: none; }
+  .tabs > button, .tabs > a { @apply inline-flex min-h-10 shrink-0 items-center gap-2 px-3 text-[14px] font-semibold text-ink-3; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color 140ms, border-color 140ms; }
+  .tabs > button:hover, .tabs > a:hover { color: var(--color-ink); }
+  .tabs > [aria-selected="true"], .tabs > [aria-current="page"] { color: var(--color-primary); border-color: var(--color-primary); }
+
+  /* Selectable chip: carries a check when on. */
+  .pick { @apply inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-[13.5px] font-semibold text-ink-2; transition: background-color 140ms, border-color 140ms, color 140ms; }
+  .pick:hover { border-color: #BFC6C1; }
+  .pick[aria-pressed="true"], .pick[aria-checked="true"] { background: var(--color-deep); border-color: var(--color-deep); color: #fff; }
+
+  /* Surfaces with character: used to vary rhythm, one or two per page. */
+  .card-sand { border-radius: var(--radius-card); background: var(--color-sand); border: 1px solid var(--color-sand-2); }
+  .panel-deep { position: relative; overflow: hidden; border-radius: 12px; background: var(--color-deep); color: #fff; isolation: isolate; }
+  .panel-deep::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0.5; background-image: var(--lattice); background-size: 56px 56px; mask-image: linear-gradient(to left, #000 0%, transparent 70%); }
+  .card-edge { position: relative; overflow: hidden; }
+  .card-edge::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 3px; background: var(--edge, var(--color-primary)); }
   /* KPI strip: one panel split by hairlines (no floating tiles). */
   .kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--color-line); border: 1px solid var(--color-line); border-radius: var(--radius-card); overflow: hidden; }
   @media (min-width: 1024px) { .kpis { grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); } }
@@ -118,6 +167,12 @@
 .bar-grow { transition: width 400ms var(--ease-out); }
 [role="menu"] { animation: pop 120ms var(--ease-out) both; }
 .flash { animation: flash-bg 1200ms var(--ease-out) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 320ms var(--ease-out) both; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin 900ms linear infinite; }
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgb(166 83 42 / 0.45); } 100% { box-shadow: 0 0 0 10px rgb(166 83 42 / 0); } }
+.pulse { animation: pulse-ring 1.6s var(--ease-out) infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
@@ -125,3 +180,16 @@
 
 tbody tr { transition: background-color 120ms; }
 @media (hover: hover) { tbody tr:hover { background: #F7F8F6; } }
+
+/* ---------- Landing hero ---------- */
+.hero-glow { position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(60% 70% at 28% 50%, rgb(47 143 107 / 0.32), transparent 70%),
+    radial-gradient(40% 50% at 95% 0%, rgb(217 135 92 / 0.12), transparent 70%),
+    var(--lattice);
+  background-size: auto, auto, 56px 56px; }
+@keyframes orbit { to { transform: rotate(360deg); } }
+.orbit-slow { animation: orbit 90s linear infinite; }
+.orbit-rev { animation: orbit 60s linear infinite reverse; }
+.sq-a { animation: orbit 24s linear infinite; }
+.sq-b { animation: orbit 24s linear infinite reverse; }

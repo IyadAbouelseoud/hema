@@ -1,23 +1,43 @@
 import Link from "next/link";
 import {
-  ArrowLeft, BadgeCheck, Briefcase, Building2, ClipboardCheck, FileText, Gavel, GraduationCap, Landmark,
-  MapPinned, Search, ShieldCheck, Shuffle, type LucideIcon,
+  BadgeCheck, Briefcase, ClipboardCheck, FileText, Gavel,
+  MapPinned, Search, Shuffle, type LucideIcon,
 } from "lucide-react";
-import { Logotype } from "@/components/ui";
-import { LandingHeader } from "@/components/landing-header";
+import { IconBadge, Logotype } from "@/components/ui";
 
-const PORTALS: { who: string; icon: LucideIcon; href: string }[] = [
-  { who: "متدرب أو خريج", icon: GraduationCap, href: "/login?next=/trainee" },
-  { who: "مكتب ومشرف", icon: Building2, href: "/login?next=/office" },
-  { who: "موظف الهيئة", icon: Landmark, href: "/login?next=/authority" },
-  { who: "مفتش ميداني", icon: ShieldCheck, href: "/login?next=/inspector" },
-];
+const WHO_TONE: Record<string, "primary" | "brick" | "info" | "gold" | "ok"> = { "الخريج": "brick", "المتدرب": "primary", "المكتب": "gold", "المشرف": "gold", "الهيئة": "info", "المفتش": "ok" };
+import { LandingHeader } from "@/components/landing-header";
+import { Hero } from "@/components/hero";
+import { REGIONS } from "@/lib/data/seed";
+
+function Figures() {
+  const sum = (k: "seekers" | "seats" | "freeSlots" | "offices") => REGIONS.reduce((a, r) => a + r[k], 0);
+  const items = [
+    { v: sum("seats"), l: "مقعد تدريب منشور", s: "دورة الربع الأول 2027" },
+    { v: sum("seekers"), l: "خريج في سجل المتدربين", s: "ملفات ظاهرة للمكاتب" },
+    { v: sum("freeSlots"), l: "مكان شاغر لدى المشرفين", s: "وفق حد المادة 30" },
+    { v: sum("offices"), l: "مكتب مرخّص للتدريب", s: "في 13 منطقة" },
+  ];
+  return (
+    <section aria-label="أرقام المنصة" className="border-b border-line bg-surface">
+      <dl className="gutter grid grid-cols-2 lg:grid-cols-4">
+        {items.map((x, k) => (
+          <div key={x.l} className={`py-5 ${k ? "lg:border-s lg:border-line lg:ps-6" : ""} ${k % 2 ? "border-s border-line ps-4 lg:ps-6" : ""}`}>
+            <dt className="text-[13px] font-semibold text-ink-2">{x.l}</dt>
+            <dd className="num mt-1 text-[30px] font-bold leading-none tracking-tight text-deep">{x.v.toLocaleString("en")}</dd>
+            <dd className="mt-1.5 text-[12px] text-ink-3">{x.s} · المصدر: مِراس</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
 
 const SERVICES: { name: string; who: string; icon: LucideIcon; href: string }[] = [
   { name: "البحث عن مقعد تدريب", who: "الخريج", icon: Briefcase, href: "/login?next=/trainee/opportunities" },
   { name: "ترتيب المقاعد في دورة المطابقة", who: "الخريج", icon: Shuffle, href: "/login?next=/trainee/opportunities" },
   { name: "رفع التقرير الشهري", who: "المتدرب", icon: FileText, href: "/login?next=/trainee/report" },
-  { name: "جواز الرخصة", who: "المتدرب", icon: BadgeCheck, href: "/login?next=/trainee/licence" },
+  { name: "طلب الرخصة", who: "المتدرب", icon: BadgeCheck, href: "/login?next=/trainee/licence" },
   { name: "البحث في سجل المتدربين", who: "المكتب", icon: Search, href: "/login?next=/office/registry" },
   { name: "اعتماد تقارير المتدربين", who: "المشرف", icon: ClipboardCheck, href: "/login?next=/office/trainees" },
   { name: "التحقق من الجلسات عبر ناجز", who: "الهيئة", icon: Gavel, href: "/login?next=/authority/reports" },
@@ -33,30 +53,8 @@ export default function Landing() {
       <LandingHeader />
 
       <main>
-        <section className="bg-deep text-white">
-          <div className="gutter grid items-center gap-8 py-10 md:grid-cols-[1.2fr_1fr] md:py-14">
-            <div>
-              <p className="text-[13px] font-semibold text-white/70">بإشراف الهيئة السعودية للمحامين</p>
-              <h1 className="mt-2 text-[32px] font-bold leading-tight sm:text-[42px]">من التخرّج إلى الرخصة، في مكان واحد.</h1>
-              <p className="mt-3 max-w-md text-[15px] text-white/70">مقعد التدريب، والخطة، والتقرير الشهري، والرخصة. حساب واحد عبر النفاذ الوطني.</p>
-            </div>
-
-            <div className="rounded-card bg-surface p-5 text-ink shadow-[var(--shadow-pop)]">
-              <p className="text-[15px] font-bold">تسجيل الدخول</p>
-              <p className="text-[12px] text-ink-3">عبر النفاذ الوطني الموحد</p>
-              <ul className="mt-4 grid grid-cols-2 gap-2">
-                {PORTALS.map((p) => (
-                  <li key={p.who}>
-                    <Link href={p.href} className="flex min-h-11 items-center gap-2 rounded-ui border border-line px-3 text-[13px] font-semibold transition-colors hover:border-primary hover:bg-primary-wash">
-                      <p.icon size={16} className="shrink-0 text-primary" aria-hidden="true" /> {p.who}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <Link href="/login" className="btn btn-primary mt-4 w-full">الدخول عبر النفاذ الوطني <ArrowLeft size={16} aria-hidden="true" /></Link>
-            </div>
-          </div>
-        </section>
+        <Hero />
+        <Figures />
 
         <section id="services" className="gutter scroll-mt-20 py-10">
           <div className="mb-4 flex items-end justify-between gap-3">
@@ -67,9 +65,9 @@ export default function Landing() {
             {SERVICES.map((s) => (
               <li key={s.name}>
                 <Link href={s.href} className="group flex h-full items-center gap-3 bg-surface px-4 py-3.5 hover:bg-bg">
-                  <s.icon size={20} strokeWidth={1.6} className="shrink-0 text-primary" aria-hidden="true" />
+                  <IconBadge icon={s.icon} tone={WHO_TONE[s.who]} />
                   <span className="min-w-0 flex-1 text-[15px] font-semibold text-primary group-hover:underline">{s.name}</span>
-                  <span className="shrink-0 text-[12px] text-ink-3">{s.who}</span>
+                  <span className="shrink-0 rounded-full bg-bg px-2.5 py-0.5 text-[12px] font-semibold text-ink-2">{s.who}</span>
                 </Link>
               </li>
             ))}

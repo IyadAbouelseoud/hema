@@ -78,13 +78,15 @@ export default function Escalations() {
               const office = OFFICES.find((o) => o.id === t.officeId)!;
               const r = risk.find((x) => x.office.id === office.id)!;
               const sched = scheduled(office.id);
+              const visited = lastDone(office.id);
+              const recent = visited && visited.date >= isoDay(new Date(now.getTime() - 30 * 864e5)) ? visited : undefined;
               return (
                 <li key={t.id} className="card p-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <p className="font-bold">{t.name} <span className="font-normal text-ink-2">· {office.name}</span></p>
                       <p className="text-[14px] text-ink-2">تقارير لم تصل: {e.missing.map(monthLabel).join("، ")}</p>
-                      <p className="text-[13px] text-ink-3"><span className="num">{e.silentMonths}</span> {e.silentMonths === 1 ? "شهر" : "أشهر"} دون تقرير أو تواصل أو تبرير · المصدر: بُنيان</p>
+                      <p className="text-[13px] text-ink-3">{e.silentMonths === 1 ? "شهر واحد" : e.silentMonths === 2 ? "شهران" : <><span className="num">{e.silentMonths}</span> أشهر</>} دون تقرير أو تواصل أو تبرير · المصدر: بُنيان</p>
                     </div>
                     <Chip tone={STAGE_TONE[e.stage]}>{ESCALATION_LABEL[e.stage]}</Chip>
                   </div>
@@ -99,7 +101,8 @@ export default function Escalations() {
                     </div>
                   ) : (
                     <div className="mt-3 flex flex-wrap gap-2">
-                      {e.stage === "referred" && (sched
+                      {e.stage === "referred" && recent && !sched && <Chip tone={recent.outcome === "compliant" ? "ok" : recent.outcome === "notes" ? "warn" : "risk"}>زيارة منجزة {dateLabel(recent.date)} · {OUTCOME_LABEL[recent.outcome!]}</Chip>}
+                      {e.stage === "referred" && !recent && (sched
                         ? <Chip tone="info"><MapPinned size={14} aria-hidden="true" /> زيارة مجدولة {dateLabel(sched.date)}</Chip>
                         : <button type="button" className="btn btn-secondary border-primary text-primary" onClick={() => assign(office, `متدرب دون تقارير منذ ${e.silentMonths} أشهر دون تواصل أو تبرير`, r.score)}>أسند زيارة للمكتب</button>)}
                       <button type="button" className="btn btn-quiet" onClick={() => contact(t.id, t.name)}>سجّل تواصلًا</button>

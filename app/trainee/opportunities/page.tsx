@@ -56,7 +56,7 @@ export default function OpportunitiesPage() {
                   return (
                     <li key={id} className="flex items-center gap-3 rounded-ui border border-line p-2 ps-3">
                       <span className="num grid size-8 shrink-0 place-items-center rounded-[3px] bg-primary text-white font-bold">{i + 1}</span>
-                      <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{o.name}</span><span className="text-[13px] text-ink-2">{s.city} · {s.practiceAreas.map((a) => AREA_LABEL[a]).join(" و")}</span></span>
+                      <span className="min-w-0 flex-1"><span className="block font-semibold">{o.name}</span><span className="text-[13px] text-ink-2">{s.city} · {s.practiceAreas.map((a) => AREA_LABEL[a]).join(" و")}</span></span>
                       {canRank && <>
                         <button type="button" className="btn btn-quiet px-2" disabled={i === 0} aria-label={`ارفع ${o.name}`} onClick={() => move(i, -1)}><ArrowUp size={18} aria-hidden="true" /></button>
                         <button type="button" className="btn btn-quiet px-2" disabled={i === ranks.length - 1} aria-label={`أنزل ${o.name}`} onClick={() => move(i, 1)}><ArrowDown size={18} aria-hidden="true" /></button>
@@ -112,7 +112,7 @@ function SeatCard({ seat, saved, ranked, canRank, onSave, onRank, share }: { sea
         <div><dt className="text-ink-3">المقاعد</dt><dd className="num font-bold">{seat.openings}</dd></div>
       </dl>
       <ul className="mt-3 space-y-1 text-[14px]">
-        <li><span className="text-ink-3">المشرف: </span>{sup.name} · <span className="num">{sup.yearsPractice}</span> سنة ممارسة</li>
+        <li><span className="text-ink-3">المشرف: </span>{sup.name} · <span className="num">{sup.yearsPractice}</span> {sup.yearsPractice > 10 ? "سنة" : "سنوات"} ممارسة</li>
         <li><span className="text-ink-3">الخطة: </span>{plan.title}</li>
         <li><span className="text-ink-3">المتطلبات: </span>{seat.requirements.join("، ")}</li>
         {share !== null && <li><span className="text-ink-3">التزام المكتب: </span><span className="num">{share}%</span> من تقارير متدربيه أُرسلت في موعدها <span className="text-[13px] text-ink-3">(المصدر: بُنيان)</span></li>}

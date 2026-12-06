@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, LogOut, RefreshCcw, Repeat } from "lucide-react";
 import type { Role } from "@/lib/domain/types";
 import { ACCOUNTS } from "@/lib/data/seed";
@@ -11,7 +11,13 @@ import { Wordmark } from "@/components/ui";
 import { NAV, PORTAL_NAME, PORTAL_RULE } from "./nav";
 import { useHydrated } from "./use-hydrated";
 
-export function PortalShell({ role, children }: { role: Role; children: ReactNode }) {
+const Loading = () => <div className="grid min-h-screen place-items-center text-ink-2" aria-busy="true">جارٍ التحميل…</div>;
+
+export function PortalShell(props: { role: Role; children: ReactNode }) {
+  return <Suspense fallback={<Loading />}><Shell {...props} /></Suspense>;
+}
+
+function Shell({ role, children }: { role: Role; children: ReactNode }) {
   const hydrated = useHydrated();
   const account = useAccount();
   const router = useRouter();
@@ -25,7 +31,7 @@ export function PortalShell({ role, children }: { role: Role; children: ReactNod
   }, [hydrated, account, role, router, path]);
 
   if (!hydrated || !account || account.role !== role) {
-    return <div className="grid min-h-screen place-items-center text-ink-2" aria-busy="true">جارٍ التحميل…</div>;
+    return <Loading />;
   }
 
   const stage = role === "trainee" ? trainees.find((t) => t.id === account.refId)?.stage : undefined;

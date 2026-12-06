@@ -150,8 +150,8 @@ export function riskScore(ctx: {
   const esc = mine.map((t) => escalation(t, ctx.reports, ctx.justifications, ctx.contacts, ctx.now));
   const referred = esc.filter((e) => e.stage === "referred").length;
   const late = esc.filter((e) => e.stage === "late" || e.stage === "justification_requested").length;
-  if (referred) factors.push({ label: `${referred} متدرب مُحال بعد ${REFERRAL_MONTHS} أشهر دون تقرير`, points: 35 * referred });
-  if (late) factors.push({ label: `${late} تقرير متأخر`, points: 10 * late });
+  if (referred) factors.push({ label: `${referred === 1 ? "متدرب مُحال" : `${referred} متدربين مُحالين`} بعد ${REFERRAL_MONTHS} أشهر دون تقرير`, points: 35 * referred });
+  if (late) factors.push({ label: late === 1 ? "تقرير متأخر واحد" : `${late} تقارير متأخرة`, points: 10 * late });
   const sessions = ctx.reports.filter((r) => mine.some((t) => t.id === r.traineeId)).flatMap((r) => r.sessions);
   const unverified = sessions.filter((s) => s.check && s.check !== "confirmed").length;
   if (sessions.length && unverified / sessions.length > 0.4) factors.push({ label: "أكثر من 40% من الجلسات غير مؤكدة", points: 15 });

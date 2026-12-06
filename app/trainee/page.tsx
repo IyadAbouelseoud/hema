@@ -169,7 +169,7 @@ function GraduateHome({ t }: { t: Trainee }) {
               </>
             )}
           </div>
-          {isReady("/trainee/opportunities") && <Link href="/trainee/opportunities" className="btn btn-primary">{ranks.length ? "راجع ترتيبك" : "تصفّح المقاعد"} <ArrowLeft size={18} aria-hidden="true" /></Link>}
+          {isReady("/trainee/opportunities") && <Link href="/trainee/opportunities" className="btn btn-primary">{result !== undefined ? "التفاصيل" : ranks.length ? "راجع ترتيبك" : "تصفّح المقاعد"} <ArrowLeft size={18} aria-hidden="true" /></Link>}
         </div>
       </div>
 

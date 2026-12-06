@@ -74,7 +74,7 @@ export default function ProfilePage() {
             <div className="mt-2 flex flex-wrap gap-2">
               {(Object.keys(AREA_LABEL) as PracticeArea[]).filter((a) => a !== "general").map((a) => (
                 <button key={a} type="button" aria-pressed={form.interests.includes(a)} onClick={() => toggleArea(a)}
-                  className={`min-h-11 rounded-full border px-4 text-[14px] font-semibold ${form.interests.includes(a) ? "border-primary bg-primary-wash text-primary" : "border-line text-ink-2"}`}>
+                  className={`min-h-9 rounded-ui border px-3 text-[13.5px] font-semibold ${form.interests.includes(a) ? "border-primary bg-primary-wash text-primary" : "border-line text-ink-2"}`}>
                   {AREA_LABEL[a]}
                 </button>
               ))}
@@ -155,7 +155,6 @@ function Specialization({ t, onPick }: { t: Trainee; onPick: (a: PracticeArea) =
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-[18px] font-bold">تخصص السنة الثانية</h2>
-          <p className="text-[14px] text-ink-2">بعد أن تحضر كل أنواع القضايا في السنة الأولى، تختار نوعًا تتعمق فيه في السنة الثانية.</p>
         </div>
         <Explain term="التخصص">بنود السنة الثانية (قضايا التخصص، والمرافعة فيه، ومذكراته) تُحتسب في المجال الذي تختاره. إن كان مكتبك لا يتعامل معه، تحضره لدى مكتب مضيف باتفاقية تعتمدها الهيئة.</Explain>
       </div>
@@ -170,13 +169,12 @@ function Specialization({ t, onPick }: { t: Trainee; onPick: (a: PracticeArea) =
             const atOffice = office?.practiceAreas.includes(a);
             return (
               <button key={a} type="button" role="radio" aria-checked={on} disabled={!open && !(year === 2 && !t.specialization)} onClick={() => onPick(a)}
-                className={`min-h-11 rounded-full border px-4 text-[14px] font-semibold disabled:opacity-60 ${on ? "border-primary bg-primary-wash text-primary" : "border-line text-ink-2"}`}>
+                className={`min-h-9 rounded-ui border px-3 text-[13.5px] font-semibold disabled:opacity-60 ${on ? "border-primary bg-primary-wash text-primary" : "border-line text-ink-2"}`}>
                 {AREA_LABEL[a]}{atOffice ? "" : " · تكميلي"}
               </button>
             );
           })}
         </div>
-        <p className="mt-3 text-[13px] text-ink-3">«تكميلي» يعني أن مكتبك لا يتعامل مع هذا المجال، فتحضره لدى مكتب مضيف باتفاقية ثلاثية تعتمدها الهيئة.</p>
       </div>
     </section>
   );

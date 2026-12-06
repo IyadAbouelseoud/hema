@@ -1,6 +1,5 @@
 "use client";
 // Year-one coverage list: one row per case type, showing who covers it practically. Same component in every portal.
-import { Building2, CircleDashed, Repeat } from "lucide-react";
 import type { Office, Placement, Plan, Trainee } from "@/lib/domain/types";
 import { OFFICES } from "@/lib/data/seed";
 import { dateLabel, hostName, planProgress, yearOneCoverage } from "@/lib/domain/rules";
@@ -19,11 +18,9 @@ export function CoverageList({ t, plan, office, placements, tasks, reports, comp
       {rows.map(({ item, by, placement }) => {
         const p = prog.find((x) => x.item.id === item.id)!;
         const host = placement && hostName(placement, OFFICES);
-        const Icon = by === "office" ? Building2 : by === "placement" ? Repeat : CircleDashed;
         return (
           <li key={item.id} className={compact ? "flex flex-wrap items-center justify-between gap-2 text-[14px]" : "grid gap-2 p-4 sm:grid-cols-[1fr_auto] sm:items-center"}>
             <span className="flex items-start gap-3">
-              <Icon size={18} className={`mt-1 shrink-0 ${by === "none" ? "text-risk" : "text-primary"}`} aria-hidden="true" />
               <span>
                 <span className="block font-semibold">{item.title} <span className="num text-[13px] font-normal text-ink-3">{p.done} / {item.requiredCount} {item.unit}</span></span>
                 <span className="text-[13px] text-ink-2">

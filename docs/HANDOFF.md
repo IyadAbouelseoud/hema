@@ -5,6 +5,30 @@ The pre-pivot log («إنصاف», 4–5 Dec 2026) is in git history at commit `
 
 ---
 
+### [2026-12-06 19:25 Riyadh] Claude for BUNYAN — Eight-point star identity; third de-AI pass
+- Branch/PR: `claude/project-thread-1yb3uq` / PR 24 (same PR)
+- Done: BUNYAN picked direction A from four options (star, Najdi crenellations, seal, wordmark). `Star`, `Logotype` (star + «مِراس» in Noto Kufi Arabic 800 via next/font, `--font-kufi`) and `Mark` (app icon) in components/ui; `app/icon.svg` updated. Landing hero numbered step boxes replaced by one line; decorative icons removed from the coverage list. Contact sheets of every screen: project files `miras/all-screens-*.jpg`.
+- Checks: typecheck ✓ · lint ✓ · test ✓ (24) · build ✓
+- Next: merge PR 24, then PR 22 (rename leftovers there to «مِراس»).
+- Open questions for BUNYAN: none
+
+### [2026-12-06 19:40 Riyadh] Claude for BUNYAN — Square-Kufi logotype and a copy cut
+- Branch/PR: `claude/project-thread-1yb3uq` / PR 24 (same PR)
+- Done: BUNYAN rejected the «مِ» monogram as AI-looking. New identity: «مِراس» drawn in square Kufi on a 21×8 grid (`Logotype` in components/ui; kasra in brick), used as the header wordmark on every surface; `Mark`/favicon = the square meem with its kasra. Cut visible explanatory lines on inspector, escalations, profile, seats, licence, registry, report, match and opportunities (rules stay behind «» explain toggles).
+- Checks: typecheck ✓ · lint ✓ · test ✓ (24) · build ✓
+- Next: BUNYAN reviews PR 24.
+- Open questions for BUNYAN: none
+
+### [2026-12-06 19:30 Riyadh] Claude for BUNYAN — Rename to «مِراس», new mark, second de-AI pass
+- Branch/PR: `claude/project-thread-1yb3uq` / PR "Rename to مِراس with a new mark; second de-AI pass"
+- Done:
+  - Name «بُنيان» → «مِراس» in the UI, metadata, AGENTS.md and docs (storage keys unchanged so saved data survives). Footer hadith line removed (it played on the old name).
+  - New mark: the letter «مِ» as a monogram with the kasra in brick (`Mark` in components/ui, `light` variant for dark surfaces); `app/icon.svg` favicon replaces `favicon.ico`.
+  - De-AI: KPI tiles are now one `.kpis` strip split by hairlines (no icon squares); chips are flat 4px tags without dots; `NextStep` is a notification banner («مطلوب منك» strip, figure, one button); `Ring` and `ServiceTile` removed; filter pills squared; landing e-services are a plain linked list (GOV.UK/DGA style).
+- Checks: typecheck ✓ · lint ✓ · test ✓ · build ✓ · 1280/390 screenshots
+- Next: if BUNYAN wants a Gemini-generated mark, process it in PhotoCraft and swap `Mark`.
+- Open questions for BUNYAN: none
+
 ### [2026-12-06 19:45 Riyadh] Claude for BUNYAN — Platform pass: service-portal look, less copy, product motion only
 - Branch/PR: `claude/project-thread-1yb3uq` / PR "Make Bunyan look and work like a service platform"
 - Done:

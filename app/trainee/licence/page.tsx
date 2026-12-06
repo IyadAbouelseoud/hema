@@ -62,7 +62,7 @@ export default function LicencePage() {
           );
         })}
       </ol>
-      <p className="mt-3 text-[13px] text-ink-3">المتطلبات وفق نظام المحاماة ولائحته التنفيذية (المواد 28–34). تُطلب شهادة خلو السوابق من وزارة العدل عند التقديم.</p>
+      <p className="mt-3 text-[13px] text-ink-3">وفق اللائحة التنفيذية لنظام المحاماة، المواد 28–34.</p>
 
       <div className="fixed inset-x-0 bottom-16 z-20 border-t border-line bg-surface/95 backdrop-blur lg:bottom-0">
         <div className="gutter flex flex-wrap items-center justify-between gap-3 py-3 lg:ps-[calc(14rem+2rem)]">

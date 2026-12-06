@@ -20,7 +20,7 @@ export const CLINIC_NAME = "عيادة المساعدة القانونية با�
 // ── Labels (one wording everywhere) ─────────────────────────────────────────
 export const SOURCE_LABEL: Record<SourceKey, string> = {
   najiz: "ناجز", moj: "وزارة العدل", sba: "الهيئة السعودية للمحامين", jtc: "مركز التدريب العدلي",
-  qiwa: "قوى", gosi: "التأمينات الاجتماعية", mudad: "مُدد", muwathiq: "موثّق", mueen: "مُعين", bunyan: "بُنيان",
+  qiwa: "قوى", gosi: "التأمينات الاجتماعية", mudad: "مُدد", muwathiq: "موثّق", mueen: "مُعين", bunyan: "مِراس",
 };
 
 export const AREA_LABEL: Record<PracticeArea, string> = {

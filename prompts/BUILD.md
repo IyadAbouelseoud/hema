@@ -4,7 +4,7 @@ Paste everything below the line into a new Claude Code session on `iyadabouelseo
 
 ---
 
-You are building «بُنيان» (Bunyan), a Saudi Bar Association trainee-lawyer platform, for a hackathon pitch on **Mon 7 Dec 2026**. The foundation is already on `main` and live at https://hema-sigma-one.vercel.app. Your job is to build the P0 features so the whole demo path works end to end, on fictional data, and looks like a real product.
+You are building «مِراس» (Bunyan), a Saudi Bar Association trainee-lawyer platform, for a hackathon pitch on **Mon 7 Dec 2026**. The foundation is already on `main` and live at https://hema-sigma-one.vercel.app. Your job is to build the P0 features so the whole demo path works end to end, on fictional data, and looks like a real product.
 
 **Read first, in order:** `AGENTS.md`, `docs/build-plan.md`, `docs/ux-design-plan.md`, `lib/domain/types.ts`, `lib/domain/rules.ts`, `lib/store.ts`, `components/ui/index.tsx`, `components/shell/nav.ts`, and the top of `docs/HANDOFF.md`. Follow them exactly.
 

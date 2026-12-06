@@ -1,27 +1,48 @@
 import Link from "next/link";
 import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Info, type LucideIcon } from "lucide-react";
+import { ArrowRight, Info, type LucideIcon } from "lucide-react";
 import type { EscalationStage, ReportStatus, SessionCheck, SourceKey } from "@/lib/domain/types";
 import { SOURCE_LABEL } from "@/lib/domain/rules";
 
-/** The mark: two courses of bricks in running bond; the last brick laid is brick-coloured. */
-export function Mark({ size = 28 }: { size?: number }) {
+/** The mark: an eight-point star (two squares) with a brick centre. */
+export function Star({ size = 28, light = false }: { size?: number; light?: boolean }) {
+  const ink = light ? "#FFFFFF" : "var(--color-deep)";
   return (
-    <svg width={size} height={size} viewBox="0 0 28 28" aria-hidden="true">
-      <rect x="1" y="16" width="8" height="10" rx="1.5" fill="var(--color-primary)" />
-      <rect x="10" y="16" width="8" height="10" rx="1.5" fill="var(--color-primary)" />
-      <rect x="19" y="16" width="8" height="10" rx="1.5" fill="var(--color-primary)" />
-      <rect x="5.5" y="4" width="8" height="10" rx="1.5" fill="var(--color-primary)" />
-      <rect x="14.5" y="4" width="8" height="10" rx="1.5" fill="var(--color-brick)" />
+    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" className="shrink-0">
+      <g fill="none" stroke={ink} strokeWidth="3.2" strokeLinejoin="miter">
+        <rect x="8" y="8" width="24" height="24" />
+        <rect x="8" y="8" width="24" height="24" transform="rotate(45 20 20)" />
+      </g>
+      <rect x="16.5" y="16.5" width="7" height="7" fill={light ? "#D9875C" : "var(--color-brick)"} transform="rotate(45 20 20)" />
     </svg>
   );
 }
 
-export function Wordmark({ href = "/", small = false }: { href?: string; small?: boolean }) {
+/** The logotype: star and «مِراس» in Noto Kufi. */
+export function Logotype({ height = 26, light = false }: { height?: number; light?: boolean }) {
   return (
-    <Link href={href} className="inline-flex items-center gap-2 rounded-ui" aria-label="بُنيان — الصفحة الرئيسية">
-      <Mark size={small ? 24 : 28} />
-      <span className={`${small ? "text-lg" : "text-xl"} font-bold tracking-tight text-ink`}>بُنيان</span>
+    <span className={`inline-flex items-center gap-2 ${light ? "text-white" : "text-deep"}`} style={{ height }}>
+      <Star size={height} light={light} />
+      <span className="font-[family-name:var(--font-kufi)] font-extrabold leading-none" style={{ fontSize: height * 0.82 }}>مِراس</span>
+    </span>
+  );
+}
+
+/** The app icon: the star on a tile. */
+export function Mark({ size = 28 }: { size?: number; light?: boolean }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" className="shrink-0">
+      <rect width="40" height="40" rx="8" fill="var(--color-deep)" />
+      <g fill="none" stroke="#fff" strokeWidth="3.4"><rect x="10" y="10" width="20" height="20" /><rect x="10" y="10" width="20" height="20" transform="rotate(45 20 20)" /></g>
+      <rect x="17.5" y="17.5" width="5" height="5" fill="#D9875C" transform="rotate(45 20 20)" />
+    </svg>
+  );
+}
+
+export function Wordmark({ href = "/", small = false, light = false }: { href?: string; small?: boolean; light?: boolean }) {
+  return (
+    <Link href={href} className="inline-flex items-center rounded-ui py-1" aria-label="مِراس: الرئيسية">
+      <Logotype height={small ? 22 : 26} light={light} />
     </Link>
   );
 }
@@ -46,9 +67,9 @@ export const REPORT_TONE: Record<ReportStatus, Tone> = { draft: "neutral", submi
 export const STAGE_TONE: Record<EscalationStage, Tone> = { on_track: "ok", late: "warn", justification_requested: "warn", paused: "info", referred: "risk" };
 
 /** One status chip for the whole product. Always carries a word, never colour alone. */
-export function Chip({ tone = "neutral", children, dot = true }: { tone?: Tone; children: ReactNode; dot?: boolean }) {
+export function Chip({ tone = "neutral", children, dot = false }: { tone?: Tone; children: ReactNode; dot?: boolean }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[13px] font-semibold ring-1 ring-inset ring-current/10 ${TONE[tone]}`}>
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-[4px] px-2 py-0.5 text-[12.5px] font-semibold ${TONE[tone]}`}>
       {dot && <span className={`size-1.5 shrink-0 rounded-full ${DOT[tone]}`} aria-hidden="true" />}
       {children}
     </span>
@@ -96,20 +117,18 @@ export function PageHeader({ title, purpose, back, action, meta }: { title: stri
   );
 }
 
-/** KPI tile: icon, number, label, and the source in one compact block. */
-export function Stat({ label, value, source, tone, icon: Icon, href }: { label: string; value: ReactNode; source: string; tone?: Tone; icon?: LucideIcon; href?: string }) {
-  const color = tone === "risk" ? "text-risk" : tone === "warn" ? "text-warn" : tone === "ok" ? "text-ok" : "text-ink";
+/** KPI cell: label, number, source. Sits inside a `.kpis` strip. `icon` is accepted for older call sites and not drawn. */
+export function Stat({ label, value, source, tone, href, children }: { label: string; value: ReactNode; source: string; tone?: Tone; icon?: LucideIcon; href?: string; children?: ReactNode }) {
+  const color = tone === "risk" ? "text-risk" : tone === "warn" ? "text-warn" : "text-ink";
   const body = (
     <>
-      <div className="flex items-start justify-between gap-2">
-        <p className="text-[13px] font-semibold text-ink-2">{label}</p>
-        {Icon && <span className={`grid size-8 shrink-0 place-items-center rounded-ui ${tone ? TONE[tone] : "bg-primary-wash text-primary"}`}><Icon size={16} aria-hidden="true" /></span>}
-      </div>
-      <p className={`num mt-1 text-[28px] font-bold leading-none tracking-tight ${color}`}>{value}</p>
+      <p className="text-[13px] text-ink-2">{label}</p>
+      <p className={`num mt-1.5 text-[26px] font-semibold leading-none tracking-tight ${color}`}>{value}</p>
+      {children}
       <p className="mt-2 truncate text-[11.5px] text-ink-3" title={source}>{source}</p>
     </>
   );
-  return href ? <Link href={href} className="card block p-4">{body}</Link> : <div className="card p-4">{body}</div>;
+  return href ? <Link href={href} className="card block p-4 hover:bg-bg">{body}</Link> : <div className="card p-4">{body}</div>;
 }
 
 /** A section: title, an optional count, optional rule behind an info icon, and one action. */
@@ -129,34 +148,7 @@ export function Section({ title, hint, children, action, count, className = "" }
   );
 }
 
-/** Service tile, as on government service portals: icon, name, and a live count or state. */
-export function ServiceTile({ href, icon: Icon, label, meta, tone = "primary", badge }: { href: string; icon: LucideIcon; label: string; meta?: ReactNode; tone?: Tone; badge?: number }) {
-  return (
-    <Link href={href} className="card group relative flex items-center gap-3 p-3">
-      <span className={`grid size-10 shrink-0 place-items-center rounded-ui ${TONE[tone]}`}><Icon size={20} aria-hidden="true" /></span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-[14px] font-bold">{label}</span>
-        {meta && <span className="block truncate text-[12px] text-ink-3">{meta}</span>}
-      </span>
-      {badge ? <span className="num grid h-5 min-w-5 place-items-center rounded-full bg-risk px-1.5 text-[11px] font-bold text-white">{badge}</span>
-        : <ArrowLeft size={16} className="shrink-0 text-ink-3 group-hover:text-primary" aria-hidden="true" />}
-    </Link>
-  );
-}
 
-/** Circular progress for a count out of a total. */
-export function Ring({ done, total, size = 64, label }: { done: number; total: number; size?: number; label?: string }) {
-  const r = 15.5, c = 2 * Math.PI * r, pct = total ? done / total : 0;
-  return (
-    <span className="relative inline-grid shrink-0 place-items-center" style={{ width: size, height: size }} role="img" aria-label={label ?? `${done} من ${total}`}>
-      <svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90">
-        <circle cx="18" cy="18" r={r} fill="none" stroke="var(--color-line-soft)" strokeWidth="3.5" />
-        <circle cx="18" cy="18" r={r} fill="none" stroke="var(--color-primary)" strokeWidth="3.5" strokeDasharray={`${c * pct} ${c}`} strokeLinecap="round" className="bar-grow" />
-      </svg>
-      <span className="num text-[14px] font-bold" dir="ltr">{done}/{total}</span>
-    </span>
-  );
-}
 
 /** Thin labelled meter. */
 export function Meter({ pct, tone = "primary" }: { pct: number; tone?: "primary" | "warn" | "risk" | "ok" }) {
@@ -186,25 +178,23 @@ export function EmptyState({ title, body, action }: { title: string; body: strin
 }
 
 /**
- * The page's next required action, as a task banner: status, the action, a due figure and one button.
+ * The page's next required action, as a notification banner: a labelled header strip, the action and one button.
  */
 export function NextStep({ status, title, body, action, children, figure }: { status?: ReactNode; title: ReactNode; body?: ReactNode; action?: ReactNode; children?: ReactNode; figure?: { value: ReactNode; label: string } }) {
   return (
-    <div className="hero-card mt-4">
-      <div className="flex flex-wrap items-center gap-4 p-4 sm:flex-nowrap sm:p-5">
-        {figure && (
-          <div className="grid size-16 shrink-0 place-items-center rounded-ui bg-white/10 text-center leading-none">
-            <span><span className="num block text-[24px] font-bold">{figure.value}</span><span className="mt-1 block text-[11px] text-white/70">{figure.label}</span></span>
-          </div>
-        )}
+    <div className="mt-4 overflow-hidden rounded-card border-2 border-deep bg-surface">
+      <p className="flex items-center justify-between bg-deep px-4 py-1.5 text-[12.5px] font-semibold text-white">
+        <span>مطلوب منك</span>{status && <span className="text-white/75">{status}</span>}
+      </p>
+      <div className="flex flex-wrap items-center gap-4 p-4">
         <div className="min-w-0 flex-1">
-          {status && <p className="mb-1 text-[12px] font-semibold text-brick-wash">{status}</p>}
           <p className="text-[17px] font-bold leading-snug">{title}</p>
-          {body && <p className="mt-0.5 text-[13px] text-white/70">{body}</p>}
+          {body && <p className="mt-0.5 text-[13px] text-ink-2">{body}</p>}
         </div>
+        {figure && <p className="shrink-0 text-center leading-none"><span className="num block text-[26px] font-semibold">{figure.value}</span><span className="text-[11.5px] text-ink-3">{figure.label}</span></p>}
         {action && <div className="flex w-full shrink-0 flex-wrap gap-2 sm:w-auto [&>*]:flex-1 sm:[&>*]:flex-none">{action}</div>}
       </div>
-      {children && <div className="px-4 pb-4 sm:px-5">{children}</div>}
+      {children && <div className="px-4 pb-4">{children}</div>}
     </div>
   );
 }

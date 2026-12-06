@@ -1,25 +1,19 @@
-"use client";
 import Link from "next/link";
-import { Wordmark } from "@/components/ui";
-import { RevealRoot, useScrolled } from "@/components/motion";
-
-const LINKS = [
-  { href: "#how", label: "كيف يعمل" },
-  { href: "#who", label: "لمن" },
-  { href: "#sources", label: "الجهات المرتبطة" },
-];
+import { Mark } from "@/components/ui";
 
 export function LandingHeader() {
-  const scrolled = useScrolled();
   return (
-    <header className={`sticky top-0 z-30 border-b bg-surface/85 backdrop-blur-md transition-[box-shadow,border-color] duration-300 ${scrolled ? "border-line shadow-[0_6px_20px_-12px_rgb(14_21_18/0.18)]" : "border-transparent"}`}>
-      <RevealRoot />
-      <div className="gutter flex h-16 items-center justify-between gap-4">
-        <Wordmark />
-        <nav aria-label="أقسام الصفحة" className="hidden items-center gap-1 text-[15px] font-semibold text-ink-2 md:flex">
-          {LINKS.map((l) => <a key={l.href} href={l.href} className="rounded-ui px-3 py-1.5 transition-colors hover:bg-line-soft/70 hover:text-ink">{l.label}</a>)}
+    <header className="sticky top-0 z-30 border-b border-white/10 bg-deep text-white">
+      <div className="gutter flex h-14 items-center justify-between gap-4">
+        <Link href="/" className="flex items-center gap-2 rounded-ui" aria-label="بُنيان: الرئيسية">
+          <span className="grid size-8 place-items-center rounded-ui bg-white"><Mark size={22} /></span>
+          <span className="text-[17px] font-bold">بُنيان</span>
+        </Link>
+        <nav aria-label="أقسام الصفحة" className="hidden items-center gap-1 text-[14px] font-semibold text-white/75 md:flex">
+          <a href="#services" className="rounded-ui px-3 py-1.5 hover:bg-white/10 hover:text-white">الخدمات</a>
+          <a href="#sources" className="rounded-ui px-3 py-1.5 hover:bg-white/10 hover:text-white">الجهات المرتبطة</a>
         </nav>
-        <Link href="/login" className="btn btn-secondary">الدخول</Link>
+        <Link href="/login" className="btn btn-light btn-sm">تسجيل الدخول</Link>
       </div>
     </header>
   );

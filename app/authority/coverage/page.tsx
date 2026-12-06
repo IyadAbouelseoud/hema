@@ -56,7 +56,7 @@ export default function CoveragePage() {
 
   return (
     <div>
-      <PageHeader title="التأسيس الشامل" purpose="يحضر كل متدرب في سنته الأولى كل أنواع القضايا في الخطة عمليًا. ما لا يتعامل معه مكتبه يحضره لدى مكتب مضيف باتفاقية ثلاثية تعتمدها هنا." />
+      <PageHeader title="التأسيس الشامل" purpose="تغطية أنواع القضايا لمتدربي السنة الأولى" />
 
       <div className="grid gap-3 sm:grid-cols-3">
         <Stat label={`متدربون في ${YEAR_LABEL[1].split(":")[0]}`} value={yearOne.length} source={`أول ${YEAR_ONE_MONTHS} شهرًا من التدريب · المصدر: ناجز (التسجيل)`} />

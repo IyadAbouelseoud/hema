@@ -35,7 +35,7 @@ export default function SeatsAndPlans() {
 
   return (
     <div>
-      <PageHeader title="المقاعد والخطط" purpose="أسند المهام من بنود الخطة المعتمدة، وراجع مقاعدك المنشورة ورتّب المتقدمين لدورة المطابقة." />
+      <PageHeader title="المقاعد والخطط" purpose="إسناد المهام · ترتيب المتقدمين" />
 
       <Section title="إسناد مهمة من الخطة" hint="المهمة خارج الخطة لا تُحتسب للمتدرب. اختر البند أولًا.">
         <div className="card p-4">

@@ -57,7 +57,7 @@ export default function Escalations() {
 
   return (
     <div>
-      <PageHeader title="التصعيد والتفتيش" purpose="متدربون انقطعت تقاريرهم، ومكاتب مرتبة بحسب مؤشرات المتابعة. القرار في كل خطوة لمختص الهيئة." />
+      <PageHeader title="التصعيد والتفتيش" purpose="انقطاع التقارير · أولوية الزيارات" />
 
       <ol className="grid gap-px overflow-hidden rounded-ui border border-line bg-line md:grid-cols-3" aria-label="قاعدة التصعيد">
         {LADDER.map((l, i) => (

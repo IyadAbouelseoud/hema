@@ -1,172 +1,110 @@
 import Link from "next/link";
-import type { CSSProperties } from "react";
-import { ArrowLeft, Building2, Check, GraduationCap, Landmark, ShieldCheck } from "lucide-react";
-import { BrickBar, Chip, Mark } from "@/components/ui";
+import {
+  ArrowLeft, BadgeCheck, Briefcase, Building2, ClipboardCheck, FileText, Gavel, GraduationCap, Landmark,
+  MapPinned, Search, ShieldCheck, Shuffle, type LucideIcon,
+} from "lucide-react";
+import { Mark } from "@/components/ui";
 import { LandingHeader } from "@/components/landing-header";
 
-const STAGES = [
-  {
-    n: "01", title: "فرصة", lead: "مقعد تدريب بشروط معلنة قبل المقابلة.",
-    points: ["سجل مهني موحّد تبحث فيه المكاتب دون إعلان وظيفة", "دورة مطابقة كل ربع سنة بقائمة ترتيب سرية", "إكمال التدريب النظري المطلوب للرخصة أثناء البحث"],
-  },
-  {
-    n: "02", title: "تدريب", lead: "سنة أولى في كل أنواع القضايا، وسنة ثانية في تخصص يختاره المتدرب.",
-    points: ["ما لا يتعامل معه المكتب يحضره المتدرب لدى مكتب مضيف باتفاقية ثلاثية تعتمدها الهيئة", "تقرير شهري يعتمده المشرف", "مطابقة الجلسات مع سجلات ناجز"],
-  },
-  {
-    n: "03", title: "رخصة", lead: "كل متطلبات الرخصة في قائمة واحدة.",
-    points: ["حالة كل متطلب ومصدره", "ملف جاهز لطلب الرخصة عبر ناجز", "متابعة الاعتماد والإصدار من المكان نفسه"],
-  },
+const PORTALS: { who: string; icon: LucideIcon; href: string }[] = [
+  { who: "متدرب أو خريج", icon: GraduationCap, href: "/login?next=/trainee" },
+  { who: "مكتب ومشرف", icon: Building2, href: "/login?next=/office" },
+  { who: "موظف الهيئة", icon: Landmark, href: "/login?next=/authority" },
+  { who: "مفتش ميداني", icon: ShieldCheck, href: "/login?next=/inspector" },
 ];
 
-const ROLES = [
-  { who: "المتدرب", icon: GraduationCap, rule: "bg-primary", what: "يعرف خطوته التالية دائمًا: مقعد يناسبه، مهمة في خطته، تقرير هذا الشهر، وما تبقّى للرخصة." },
-  { who: "المكتب والمشرف", icon: Building2, rule: "bg-ink", what: "يجد متدربًا جاهزًا من السجل دون إعلان، ويسند المهام من الخطة، ويعتمد التقرير في دقيقة." },
-  { who: "الهيئة", icon: Landmark, rule: "bg-brick", what: "ترى التدريب كما يحدث: تقارير متحقق منها، وتصعيد بقاعدة واضحة، ودورة مطابقة تشرف عليها." },
-  { who: "المفتش الميداني", icon: ShieldCheck, rule: "bg-info", what: "يزور المكاتب بحسب المخاطر، ويعبّئ قائمة التحقق من هاتفه، ويُحدَّث سجل المكتب فور الحفظ." },
+const SERVICES: { name: string; who: string; icon: LucideIcon; href: string }[] = [
+  { name: "البحث عن مقعد تدريب", who: "الخريج", icon: Briefcase, href: "/login?next=/trainee/opportunities" },
+  { name: "ترتيب المقاعد في دورة المطابقة", who: "الخريج", icon: Shuffle, href: "/login?next=/trainee/opportunities" },
+  { name: "رفع التقرير الشهري", who: "المتدرب", icon: FileText, href: "/login?next=/trainee/report" },
+  { name: "جواز الرخصة", who: "المتدرب", icon: BadgeCheck, href: "/login?next=/trainee/licence" },
+  { name: "البحث في سجل المتدربين", who: "المكتب", icon: Search, href: "/login?next=/office/registry" },
+  { name: "اعتماد تقارير المتدربين", who: "المشرف", icon: ClipboardCheck, href: "/login?next=/office/trainees" },
+  { name: "التحقق من الجلسات عبر ناجز", who: "الهيئة", icon: Gavel, href: "/login?next=/authority/reports" },
+  { name: "الزيارات الميدانية", who: "المفتش", icon: MapPinned, href: "/login?next=/inspector" },
+];
+
+const STAGES = [
+  { n: 1, title: "فرصة", line: "مقعد بشروط معلنة قبل المقابلة" },
+  { n: 2, title: "تدريب", line: "سنة شاملة ثم سنة تخصص" },
+  { n: 3, title: "رخصة", line: "كل المتطلبات في قائمة واحدة" },
 ];
 
 const SOURCES = ["ناجز", "وزارة العدل", "الهيئة السعودية للمحامين", "مركز التدريب العدلي", "قوى", "التأمينات الاجتماعية", "مُدد", "موثّق"];
 
-const PASSPORT = [
-  { t: "تسجيل المتدرب لدى المشرف", s: "ناجز", done: true },
-  { t: "خطة تدريب معتمدة", s: "الهيئة", done: true },
-  { t: "التقارير الشهرية المعتمدة", s: "بُنيان", done: true },
-  { t: "التأسيس الشامل في السنة الأولى", s: "الهيئة", done: false },
-];
-
-const d = (n: number) => ({ "--d": n }) as CSSProperties;
-
 export default function Landing() {
   return (
-    <div className="min-h-screen bg-surface">
-      <div className="h-[3px] bg-primary" />
+    <div className="min-h-screen bg-bg">
       <LandingHeader />
 
       <main>
-        <section className="relative overflow-hidden">
-          <div className="brick-pattern absolute inset-0 -z-0 [mask-image:linear-gradient(to_bottom,#000_20%,transparent_85%)]" aria-hidden="true" />
-          <div className="gutter relative grid items-center gap-12 pb-16 pt-12 md:grid-cols-[1.1fr_1fr] md:pb-24 md:pt-20">
-            <div className="page-enter">
-              <p className="inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1 text-[13px] font-semibold text-primary shadow-[var(--shadow-1)] ring-1 ring-line">
-                <span className="size-1.5 rounded-full bg-brick" aria-hidden="true" /> بإشراف الهيئة السعودية للمحامين
-              </p>
-              <h1 className="mt-5 text-[38px] font-bold leading-[1.15] tracking-tight sm:text-[54px]">
-                من التخرّج إلى الرخصة،<br /><span className="text-primary">في مكان واحد.</span>
-              </h1>
-              <p className="mt-5 max-w-xl text-[18px] leading-relaxed text-ink-2">
-                ابحث عن مقعد تدريب بشروط معلنة، وتدرّب وفق خطة معتمدة، وارفع تقريرك الشهري، وتابع رخصتك مع ناجز ووزارة العدل من حساب واحد.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/login" className="btn btn-primary h-12 px-5">الدخول عبر النفاذ الوطني <ArrowLeft size={18} aria-hidden="true" /></Link>
-                <a href="#how" className="btn btn-secondary h-12 px-5">كيف يعمل بُنيان</a>
-              </div>
+        <section className="bg-deep text-white">
+          <div className="gutter grid items-center gap-8 py-10 md:grid-cols-[1.2fr_1fr] md:py-14">
+            <div>
+              <p className="text-[13px] font-semibold text-brick-wash">بإشراف الهيئة السعودية للمحامين</p>
+              <h1 className="mt-2 text-[32px] font-bold leading-tight sm:text-[42px]">من التخرّج إلى الرخصة، في مكان واحد.</h1>
+              <ol className="mt-6 grid max-w-lg grid-cols-3 gap-2" aria-label="مراحل الرحلة">
+                {STAGES.map((s) => (
+                  <li key={s.n} className="rounded-ui border border-white/15 bg-white/5 p-3">
+                    <span className="num text-[12px] text-white/60">0{s.n}</span>
+                    <span className="block text-[16px] font-bold">{s.title}</span>
+                    <span className="block text-[12px] leading-snug text-white/70">{s.line}</span>
+                  </li>
+                ))}
+              </ol>
             </div>
 
-            <figure className="relative fade-in md:mb-8" aria-label="صفحة الرخصة كما يراها المتدرب">
-              <div className="absolute -bottom-3 inset-x-6 h-full rounded-[14px] border border-line bg-surface/70 shadow-[var(--shadow-1)]" aria-hidden="true" />
-              <div className="card relative p-5 shadow-[var(--shadow-pop)] sm:p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-[13px] font-semibold text-ink-3">بوابة المتدرب</p>
-                    <p className="text-[18px] font-bold tracking-tight">جواز الرخصة</p>
-                  </div>
-                  <Chip tone="primary"><span className="num">6</span> من <span className="num">9</span></Chip>
-                </div>
-                <div className="mt-5"><BrickBar done={6} total={9} courses={2} label="6 من 9 متطلبات مكتملة" /></div>
-                <ul className="mt-5 divide-y divide-line-soft overflow-hidden rounded-[10px] border border-line">
-                  {PASSPORT.map((p, i) => (
-                    <li key={p.t} className="flex items-center justify-between gap-3 bg-surface px-4 py-3 [animation:rise_520ms_var(--ease-out)_both]" style={{ animationDelay: `${500 + i * 90}ms` }}>
-                      <span className="min-w-0">
-                        <span className="block truncate text-[15px] font-semibold">{p.t}</span>
-                        <span className="text-[13px] text-ink-3">المصدر: {p.s}</span>
-                      </span>
-                      {p.done ? <Chip tone="ok" dot={false}><Check size={14} aria-hidden="true" /> مكتمل</Chip> : <Chip tone="warn"><span className="num">4</span> من <span className="num">5</span> أنواع</Chip>}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="absolute -bottom-12 -start-4 hidden rounded-[12px] border border-line bg-surface px-4 py-3 shadow-[var(--shadow-pop)] [animation:rise_600ms_var(--ease-out)_1000ms_both] sm:block">
-                <p className="text-[12px] font-semibold text-ink-3">تحقق ناجز · جلسة عمالية</p>
-                <p className="mt-0.5 flex items-center gap-2 text-[14px] font-bold"><span className="num" dir="ltr">JD-4471-21310</span><Chip tone="ok">حضور مؤكَّد</Chip></p>
-              </div>
-            </figure>
-          </div>
-        </section>
-
-        <section id="sources" className="border-y border-line bg-bg py-6" aria-labelledby="sources-h">
-          <div className="gutter flex flex-col gap-4 md:flex-row md:items-center md:gap-8">
-            <h2 id="sources-h" className="shrink-0 text-[14px] font-semibold text-ink-2">مرتبط بالجهات التي تمسّ رحلة الرخصة</h2>
-            <div className="marquee-wrap relative min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_left,transparent,#000_10%,#000_90%,transparent)]">
-              <ul className="marquee flex w-max gap-10 text-[16px] font-semibold text-ink-2">
-                {[...SOURCES, ...SOURCES].map((s, i) => (
-                  <li key={i} aria-hidden={i >= SOURCES.length || undefined} className="flex items-center gap-2 whitespace-nowrap">
-                    <span className="size-2 rounded-[2px] bg-brick/70" aria-hidden="true" />{s}
+            <div className="rounded-card bg-surface p-5 text-ink shadow-[var(--shadow-pop)]">
+              <p className="text-[15px] font-bold">تسجيل الدخول</p>
+              <p className="text-[12px] text-ink-3">عبر النفاذ الوطني الموحد</p>
+              <ul className="mt-4 grid grid-cols-2 gap-2">
+                {PORTALS.map((p) => (
+                  <li key={p.who}>
+                    <Link href={p.href} className="flex min-h-11 items-center gap-2 rounded-ui border border-line px-3 text-[13px] font-semibold transition-colors hover:border-primary hover:bg-primary-wash">
+                      <p.icon size={16} className="shrink-0 text-primary" aria-hidden="true" /> {p.who}
+                    </Link>
                   </li>
                 ))}
               </ul>
+              <Link href="/login" className="btn btn-primary mt-4 w-full">الدخول عبر النفاذ الوطني <ArrowLeft size={16} aria-hidden="true" /></Link>
             </div>
           </div>
         </section>
 
-        <section id="how" className="py-16 md:py-24">
-          <div className="gutter">
-            <div className="max-w-2xl" data-reveal>
-              <p className="eyebrow text-brick">المسار</p>
-              <h2 className="mt-2 text-[30px] font-bold tracking-tight sm:text-[36px]">ثلاث مراحل، مسار واحد</h2>
-              <p className="mt-3 text-[17px] text-ink-2">المتدرب لا يتنازل عن حقه لأن النظام ضعيف، بل لأنه لا يملك بديلًا. بُنيان يوسّع الفرص، ويسرّع التأهيل، ويجعل الإشراف حقيقيًا.</p>
-            </div>
-            <ol className="relative mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
-              <span className="absolute inset-x-0 top-[22px] hidden h-px bg-line md:block" aria-hidden="true" />
-              {STAGES.map((s, i) => (
-                <li key={s.n} className="relative" data-reveal style={d(i)}>
-                  <span className="num relative grid size-11 place-items-center rounded-[6px] bg-brick text-[15px] font-bold text-white shadow-[0_0_0_6px_var(--color-surface)]">{s.n}</span>
-                  <h3 className="mt-5 text-[22px] font-bold tracking-tight">{s.title}</h3>
-                  <p className="mt-2 font-semibold">{s.lead}</p>
-                  <ul className="mt-4 space-y-2.5 text-ink-2">
-                    {s.points.map((p) => <li key={p} className="flex gap-2"><Check size={18} className="mt-1 shrink-0 text-primary" aria-hidden="true" />{p}</li>)}
-                  </ul>
-                </li>
-              ))}
-            </ol>
+        <section id="services" className="gutter scroll-mt-20 py-10">
+          <div className="mb-4 flex items-end justify-between gap-3">
+            <h2 className="text-[20px] font-bold">الخدمات الإلكترونية</h2>
+            <span className="num text-[13px] text-ink-3">{SERVICES.length} خدمات</span>
           </div>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {SERVICES.map((s) => (
+              <li key={s.name}>
+                <Link href={s.href} className="card group flex h-full flex-col gap-3 p-4">
+                  <span className="grid size-10 place-items-center rounded-ui bg-primary-wash text-primary"><s.icon size={20} aria-hidden="true" /></span>
+                  <span className="text-[15px] font-bold leading-snug">{s.name}</span>
+                  <span className="mt-auto flex items-center justify-between text-[12px] text-ink-3">
+                    <span className="rounded-full bg-line-soft px-2 py-0.5 font-semibold text-ink-2">{s.who}</span>
+                    <span className="inline-flex items-center gap-1 font-semibold text-primary">ابدأ الخدمة <ArrowLeft size={14} aria-hidden="true" /></span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
 
-        <section id="who" className="border-t border-line bg-bg py-16 md:py-24">
-          <div className="gutter">
-            <div className="max-w-2xl" data-reveal>
-              <p className="eyebrow text-brick">بوابات بُنيان</p>
-              <h2 className="mt-2 text-[30px] font-bold tracking-tight sm:text-[36px]">لكل طرف ما يحتاجه، من البيانات نفسها</h2>
-            </div>
-            <ul className="mt-10 grid gap-3 sm:grid-cols-2">
-              {ROLES.map((r, i) => (
-                <li key={r.who} className="card relative overflow-hidden p-6" data-reveal style={d(i)}>
-                  <span className={`absolute inset-y-0 start-0 w-[3px] ${r.rule}`} aria-hidden="true" />
-                  <r.icon size={22} strokeWidth={1.75} className="text-ink-2" aria-hidden="true" />
-                  <p className="mt-4 text-[19px] font-bold tracking-tight">{r.who}</p>
-                  <p className="mt-1.5 text-[16px] text-ink-2">{r.what}</p>
-                </li>
-              ))}
+        <section id="sources" className="border-y border-line bg-surface">
+          <div className="gutter flex flex-wrap items-center gap-x-6 gap-y-3 py-5">
+            <span className="text-[13px] font-semibold text-ink-3">الجهات المرتبطة</span>
+            <ul className="flex flex-wrap gap-2">
+              {SOURCES.map((s) => <li key={s} className="rounded-ui border border-line bg-bg px-3 py-1 text-[13px] font-semibold text-ink-2">{s}</li>)}
             </ul>
-          </div>
-        </section>
-
-        <section className="py-16 md:py-20">
-          <div className="gutter">
-            <div className="hero-card flex flex-col items-start justify-between gap-6 p-8 sm:flex-row sm:items-center sm:p-10" data-reveal>
-              <div>
-                <p className="text-[26px] font-bold tracking-tight sm:text-[30px]">ابدأ رحلتك إلى الرخصة</p>
-                <p className="mt-2 max-w-xl text-white/75">حساب واحد بالنفاذ الوطني يجمع مقعدك، وخطتك، وتقاريرك، ومتطلبات رخصتك.</p>
-              </div>
-              <Link href="/login" className="btn btn-light h-12 px-5">الدخول عبر النفاذ الوطني <ArrowLeft size={18} aria-hidden="true" /></Link>
-            </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-line bg-bg">
-        <div className="gutter flex flex-wrap items-center justify-between gap-4 py-8 text-[14px] text-ink-2">
-          <span className="flex items-center gap-2"><Mark size={20} /> بُنيان — منصة مقترحة بإشراف الهيئة السعودية للمحامين</span>
+      <footer className="bg-deep text-white/70">
+        <div className="gutter flex flex-wrap items-center justify-between gap-4 py-6 text-[13px]">
+          <span className="flex items-center gap-2"><span className="grid size-7 place-items-center rounded-ui bg-white"><Mark size={18} /></span> بُنيان · منصة مقترحة بإشراف الهيئة السعودية للمحامين</span>
           <span>كالبنيان المرصوص يشدّ بعضه بعضًا</span>
         </div>
       </footer>

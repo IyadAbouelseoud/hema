@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ArrowLeft, Mail } from "lucide-react";
+import { ArrowLeft, BookOpen, Briefcase, Shuffle, CalendarClock, FileText, Gavel, Landmark, ListTodo, Mail, Target } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { appNow, useAccount } from "@/lib/session";
 import { OFFICES, PLANS, SUPERVISORS } from "@/lib/data/seed";
@@ -8,7 +8,7 @@ import { REPORT_DUE_DAY, REPORT_STATUS_LABEL, SPECIALIZATION_PICK_MONTH, TASK_ST
 import { passportFor } from "@/lib/passport";
 import { CoverageList } from "@/components/coverage";
 import type { Trainee } from "@/lib/domain/types";
-import { BrickBar, Chip, NextStep, Section, SourceTag, Explain } from "@/components/ui";
+import { BrickBar, Chip, Meter, NextStep, PageHeader, Ring, Section, SourceTag, Stat } from "@/components/ui";
 import { isReady } from "@/components/shell/nav";
 
 export default function TraineeHome() {
@@ -41,101 +41,107 @@ function TrainingHome({ t }: { t: Trainee }) {
   const reportSent = openReport && (openReport.status === "submitted" || openReport.status === "approved");
   const returned = openReport?.status === "returned";
 
+  const sessions = mine.flatMap((r) => r.sessions);
+  const confirmed = sessions.filter((x) => x.check === "confirmed").length;
+  const openTasks = monthTasks.filter((k) => k.status === "assigned").length;
+  const gaps = progress.filter(({ item, pct }) => (!item.year || item.year === year) && pct < 100).length;
+
   return (
     <div>
-      <p className="flex flex-wrap items-center gap-2 text-ink-2">مرحبًا {t.name.split(" ")[0]} <Chip tone="primary">{YEAR_LABEL[year]} · الشهر <span className="num">{month}</span></Chip></p>
-      <h1 className="text-[26px] font-bold tracking-tight sm:text-[30px]">خطوتك التالية</h1>
+      <PageHeader title={`مرحبًا ${t.name.split(" ")[0]}`}
+        meta={<><Chip tone="primary">{YEAR_LABEL[year]}</Chip><Chip>الشهر <span className="num">{month}</span> من <span className="num">24</span></Chip>{office && <Chip dot={false}>{office.name}</Chip>}</>}
+        action={<>
+          {isReady("/trainee/licence") && <Link href="/trainee/licence" className="btn btn-secondary"><Landmark size={16} aria-hidden="true" /> جواز الرخصة</Link>}
+          {!reportSent && isReady("/trainee/report") && <Link href="/trainee/report" className="btn btn-primary"><FileText size={16} aria-hidden="true" /> {returned ? "عدّل التقرير" : "رفع التقرير"}</Link>}
+        </>} />
 
       <NextStep
-        status={reportSent ? REPORT_STATUS_LABEL[openReport!.status] : returned ? REPORT_STATUS_LABEL.returned : `تقرير ${monthLabel(openMonth)}`}
+        figure={reportSent ? undefined : { value: daysLeft, label: daysLeft === 1 ? "يوم" : "أيام" }}
+        status={reportSent ? REPORT_STATUS_LABEL[openReport!.status] : returned ? REPORT_STATUS_LABEL.returned : `مستحق قبل ${REPORT_DUE_DAY} ${monthLabel(monthKey(now)).split(" ")[0]}`}
         title={reportSent
           ? (openReport!.status === "approved" ? `اعتمد ${supervisor?.name} تقرير ${monthLabel(openMonth)}` : `أُرسل تقرير ${monthLabel(openMonth)}`)
-          : returned ? `عدّل تقرير ${monthLabel(openMonth)} وأعد إرساله` : `ارفع تقرير ${monthLabel(openMonth)}`}
-        body={reportSent
-          ? (openReport!.status === "approved" ? "احتُسبت المهام والجلسات المؤكدة في خطتك. خطوتك التالية: مهام هذا الشهر أدناه." : `بانتظار اعتماد المشرف ${supervisor?.name}. ستصلك النتيجة هنا.`)
-          : returned ? `ملاحظة المشرف: «${openReport!.reviewNote}»`
-          : `${daysLeft === 0 ? "موعده اليوم. " : daysLeft === 1 ? "تبقّى يوم واحد. " : daysLeft === 2 ? "تبقّى يومان. " : `تبقّى ${daysLeft} أيام. `}ثلاث خطوات قصيرة: المهام، والجلسات، ثم الإرسال.`}
-        action={!reportSent && isReady("/trainee/report") ? <Link href="/trainee/report" className="btn btn-light">{returned ? "عدّل التقرير" : openReport ? "أكمل التقرير" : "ابدأ التقرير"} <ArrowLeft size={18} aria-hidden="true" /></Link> : undefined}
+          : returned ? `عدّل تقرير ${monthLabel(openMonth)} وأعد إرساله` : `تقرير ${monthLabel(openMonth)}`}
+        body={reportSent ? (openReport!.status === "approved" ? undefined : `بانتظار اعتماد ${supervisor?.name}`)
+          : returned ? `ملاحظة المشرف: «${openReport!.reviewNote}»` : "المهام ← الجلسات ← الإرسال"}
+        action={!reportSent && isReady("/trainee/report") ? <Link href="/trainee/report" className="btn btn-light">{returned ? "عدّل التقرير" : openReport ? "أكمل التقرير" : "ابدأ التقرير"} <ArrowLeft size={16} aria-hidden="true" /></Link> : undefined}
       />
 
-      <Section title="رحلتك إلى الرخصة" hint="كل متطلب مكتمل حجر في البناء."
-        action={isReady("/trainee/licence") ? <Link href="/trainee/licence" className="btn btn-quiet">التفاصيل</Link> : undefined}>
-        <div className="card p-5">
-          <div className="flex items-baseline justify-between">
-            <p className="num text-[28px] font-bold">{done} <span className="text-[16px] font-semibold text-ink-2">من {passport.length} متطلبات</span></p>
-            <Explain term="جواز الرخصة">قائمة بكل ما تحتاجه لطلب رخصة المحاماة، مع مصدر كل متطلب وحالته. عند اكتمالها تقدّم الطلب من هنا.</Explain>
-          </div>
-          <div className="mt-4"><BrickBar done={done} total={passport.length} courses={2} /></div>
-          <ul className="mt-5 grid gap-2 sm:grid-cols-2">
-            {passport.filter((p) => p.status !== "done").map((p) => (
-              <li key={p.key} className="flex items-center justify-between gap-3 rounded-ui bg-bg px-3 py-2">
-                <span><span className="block font-semibold">{p.title}</span><SourceTag source={p.source} /></span>
-                <Chip tone={p.status === "in_progress" ? "warn" : "risk"}>{p.detail}</Chip>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </Section>
+      <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Link href="/trainee/licence" className="card flex flex-col items-start gap-2 p-4 sm:flex-row sm:items-center sm:gap-4">
+          <Ring done={done} total={passport.length} />
+          <span><span className="block text-[13px] font-semibold text-ink-2">متطلبات الرخصة</span><span className="block text-[11.5px] text-ink-3">المصدر: الهيئة وناجز ووزارة العدل</span></span>
+        </Link>
+        <Stat icon={CalendarClock} label="مدة التدريب" value={<>{month}<span className="text-[15px] text-ink-3">/24</span></>} source="المصدر: ناجز (تاريخ التسجيل)" />
+        <Stat icon={Gavel} tone="ok" label="جلسات مؤكدة" value={confirmed} source={`من ${sessions.length} جلسة · ناجز`} />
+        <Stat icon={ListTodo} tone={openTasks ? "info" : undefined} label="مهام مفتوحة" value={openTasks} source="المصدر: خطة التدريب" />
+      </div>
 
-      <Section title="مهامك" hint={`من خطة: ${plan?.title ?? "—"}`}>
-        <ul className="card divide-y divide-line">
-          {monthTasks.map((k) => {
-            const item = plan?.items.find((i) => i.id === k.planItemId);
-            return (
-              <li key={k.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
-                <span>
-                  <span className="block font-semibold">{k.title}</span>
-                  <span className="text-[13px] text-ink-3">يُحتسب في: {item?.title} · الموعد {dateLabel(k.due)}</span>
-                </span>
-                <Chip tone={k.status === "assigned" ? "info" : "ok"}>{TASK_STATUS_LABEL[k.status]}</Chip>
-              </li>
-            );
-          })}
-        </ul>
-      </Section>
-
-      {year === 1 && plan && office && (
-        <section id="coverage" className="mt-8 scroll-mt-24">
-          <div className="mb-3">
-            <h2 className="text-[18px] font-bold">التأسيس الشامل: كل أنواع القضايا عمليًا</h2>
-            <p className="text-[14px] text-ink-2">تشترط الهيئة في السنة الأولى أن تحضر كل أنواع القضايا في الخطة. ما لا يتعامل معه مكتبك تحضره بتدريب تكميلي لدى مكتب مضيف في مدينتك، باتفاقية ثلاثية تعتمدها الهيئة. تبقى موظفًا في مكتبك وتستمر مكافأتك.</p>
-          </div>
-          {toSign.map((p) => (
-            <div key={p.id} className="card mb-3 flex flex-wrap items-center justify-between gap-3 border-warn p-4">
-              <p className="text-[14px]"><span className="block font-bold">اتفاقية تدريب تكميلي بانتظار موافقتك</span>
-                {AREA_LABEL[p.caseType]} لدى {hostName(p, OFFICES)} · {dateLabel(p.from)} إلى {dateLabel(p.to)}. تتعهد فيها بسرية ما تطّلع عليه لدى المكتب المضيف.</p>
-              <button type="button" className="btn btn-primary" onClick={() => {
-                updatePlacement(p.id, { agreement: { ...p.agreement!, trainee: true } });
-                void log({ actor: t.name, role: "trainee", action: "موافقة المتدرب على اتفاقية تدريب تكميلي", refId: p.id, payload: { caseType: p.caseType } });
-              }}>أوافق وأتعهد بالسرية</button>
+      <div className="mt-2 grid gap-x-6 xl:grid-cols-[1.25fr_1fr]">
+        <div>
+          <Section title="مهام الشهر" count={monthTasks.length} hint={plan ? `من خطة: ${plan.title}` : undefined}>
+            <div className="card overflow-x-auto">
+              <table className="dtable">
+                <thead><tr><th>المهمة</th><th className="hide-sm">بند الخطة</th><th>الموعد</th><th>الحالة</th></tr></thead>
+                <tbody>
+                  {monthTasks.map((k) => (
+                    <tr key={k.id}>
+                      <td className="font-semibold">{k.title}</td>
+                      <td className="hide-sm text-ink-2">{plan?.items.find((i) => i.id === k.planItemId)?.title}</td>
+                      <td className="num whitespace-nowrap text-ink-2">{dateLabel(k.due)}</td>
+                      <td><Chip tone={k.status === "assigned" ? "info" : "ok"}>{TASK_STATUS_LABEL[k.status]}</Chip></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          ))}
-          <CoverageList t={t} plan={plan} office={office} placements={placements} tasks={tasks} reports={reports} />
-          <p className="mt-2 text-[13px] text-ink-3">المصدر: بُنيان (الخطة والتكليف) وناجز (الجلسات).</p>
-        </section>
-      )}
+          </Section>
 
-      <Section title={year === 1 ? "تخصص السنة الثانية" : `تخصصك: ${t.specialization ? AREA_LABEL[t.specialization] : "لم يُختر"}`}
-        hint={year === 1 ? `تبدأ السنة الثانية بعد الشهر ${YEAR_ONE_MONTHS}. تتعمق فيها في نوع واحد من القضايا.` : "بنود السنة الثانية تُحتسب في تخصصك."}>
-        <div className="card flex flex-wrap items-center justify-between gap-4 p-5">
-          <p>{t.specialization ? <>اخترت <b>{AREA_LABEL[t.specialization]}</b>. {year === 1 ? "يبدأ مسارك المتخصص مع السنة الثانية." : "قضاياك ومرافعاتك ومذكراتك هذه السنة في هذا المجال."}</>
-            : month >= SPECIALIZATION_PICK_MONTH ? "حان وقت اختيار تخصص سنتك الثانية بعد أن رأيت كل أنواع القضايا." : `يُتاح الاختيار من الشهر ${SPECIALIZATION_PICK_MONTH}.`}</p>
-          {!t.specialization && month >= SPECIALIZATION_PICK_MONTH && isReady("/trainee/profile") && <Link href="/trainee/profile#specialization" className="btn btn-secondary">اختر التخصص</Link>}
+          <Section title="تقدّم الخطة" count={gaps} hint={`${plan?.basis ?? ""} اعتمدتها ${plan?.approvedBy ?? ""}`}>
+            <ul className="card grid gap-x-6 gap-y-3 p-4 sm:grid-cols-2">
+              {progress.filter(({ item }) => !item.year || item.year === year).map(({ item, done: d, pct }) => (
+                <li key={item.id}>
+                  <span className="mb-1 flex items-baseline justify-between gap-2 text-[13px]">
+                    <span className="truncate font-semibold">{item.title}{item.specialization && t.specialization ? ` (${AREA_LABEL[t.specialization]})` : ""}</span>
+                    <span className="num shrink-0 text-ink-3" dir="ltr">{d}/{item.requiredCount}</span>
+                  </span>
+                  <Meter pct={pct} tone={pct >= 100 ? "ok" : "primary"} />
+                </li>
+              ))}
+            </ul>
+          </Section>
         </div>
-      </Section>
 
-      <Section title="تقدّم الخطة" hint={`${YEAR_LABEL[year]} · الشهر ${month} من 24`}>
-        <ul className="card divide-y divide-line">
-          {progress.filter(({ item }) => !item.year || item.year === year).map(({ item, done: d, pct }) => (
-            <li key={item.id} className="grid grid-cols-[1fr_auto] items-center gap-3 p-4">
-              <span className="font-semibold">{item.title}{item.specialization && t.specialization ? ` (${AREA_LABEL[t.specialization]})` : ""}</span>
-              <span className="num text-[14px] text-ink-2">{d} / {item.requiredCount} {item.unit}</span>
-              <span className="col-span-2 h-1.5 overflow-hidden rounded-full bg-line-soft"><span className="block h-full rounded-full bg-primary bar-grow" style={{ width: `${pct}%` }} /></span>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-2 text-[13px] text-ink-3">الخطة {plan?.basis}. اعتمدتها {plan?.approvedBy}.</p>
-      </Section>
+        <div>
+          {year === 1 && plan && office && (
+            <Section title="التأسيس الشامل" hint="تشترط الهيئة في السنة الأولى حضور كل أنواع القضايا في الخطة. ما لا يغطيه مكتبك يُغطّى بتدريب تكميلي. المصدر: بُنيان وناجز.">
+              {toSign.map((p) => (
+                <div key={p.id} className="card mb-3 flex flex-wrap items-center justify-between gap-3 border-warn bg-warn-wash/40 p-3">
+                  <p className="text-[13px]"><span className="block text-[14px] font-bold">اتفاقية تدريب تكميلي بانتظار موافقتك</span>
+                    {AREA_LABEL[p.caseType]} · {hostName(p, OFFICES)} · <span className="num">{dateLabel(p.from)}</span> إلى <span className="num">{dateLabel(p.to)}</span> · تعهد بالسرية</p>
+                  <button type="button" className="btn btn-primary btn-sm" onClick={() => {
+                    updatePlacement(p.id, { agreement: { ...p.agreement!, trainee: true } });
+                    void log({ actor: t.name, role: "trainee", action: "موافقة المتدرب على اتفاقية تدريب تكميلي", refId: p.id, payload: { caseType: p.caseType } });
+                  }}>أوافق وأتعهد بالسرية</button>
+                </div>
+              ))}
+              <div id="coverage" className="scroll-mt-24"><CoverageList t={t} plan={plan} office={office} placements={placements} tasks={tasks} reports={reports} /></div>
+            </Section>
+          )}
+
+          <Section title={year === 1 ? "تخصص السنة الثانية" : "التخصص"} hint={`يُتاح الاختيار من الشهر ${SPECIALIZATION_PICK_MONTH}، وتبدأ السنة الثانية بعد الشهر ${YEAR_ONE_MONTHS}.`}>
+            <div className="card flex flex-wrap items-center justify-between gap-3 p-4">
+              <span className="flex items-center gap-3">
+                <span className="grid size-10 place-items-center rounded-ui bg-brick-wash text-brick"><Target size={18} aria-hidden="true" /></span>
+                <span>
+                  <span className="block font-bold">{t.specialization ? AREA_LABEL[t.specialization] : "لم يُختر"}</span>
+                  <span className="block text-[12px] text-ink-3">{t.specialization ? (year === 1 ? "يبدأ مع السنة الثانية" : "مسارك الحالي") : month >= SPECIALIZATION_PICK_MONTH ? "الاختيار متاح الآن" : `من الشهر ${SPECIALIZATION_PICK_MONTH}`}</span>
+                </span>
+              </span>
+              {!t.specialization && month >= SPECIALIZATION_PICK_MONTH && isReady("/trainee/profile") && <Link href="/trainee/profile#specialization" className="btn btn-secondary btn-sm">اختر التخصص</Link>}
+            </div>
+          </Section>
+        </div>
+      </div>
     </div>
   );
 }
@@ -152,8 +158,16 @@ function GraduateHome({ t }: { t: Trainee }) {
 
   return (
     <div>
-      <p className="text-ink-2">مرحبًا {t.name.split(" ")[0]}</p>
-      <h1 className="text-[26px] font-bold tracking-tight sm:text-[30px]">خطوتك التالية</h1>
+      <PageHeader title={`مرحبًا ${t.name.split(" ")[0]}`}
+        meta={<><Chip tone="brick">خريج</Chip><Chip dot={false}>{t.city}</Chip><Chip tone={t.registryVisible ? "ok" : "neutral"}>{t.registryVisible ? "ظاهر في السجل" : "مخفي من السجل"}</Chip></>}
+        action={isReady("/trainee/opportunities") ? <Link href="/trainee/opportunities" className="btn btn-primary"><Briefcase size={16} aria-hidden="true" /> تصفّح المقاعد</Link> : undefined} />
+
+      <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat icon={Shuffle} label="مقاعد في ترتيبك" value={ranks.length} source={round ? `يُغلق ${dateLabel(round.closesAt)}` : "لا دورة مفتوحة"} />
+        <Stat icon={Mail} tone={mine.some((i) => i.status === "sent") ? "info" : undefined} label="دعوات مقابلة" value={mine.length} source="من المكاتب عبر السجل" />
+        <Stat icon={BookOpen} label="التدريب النظري" value={`${t.theoretical.progressPct}%`} source="المصدر: الهيئة" />
+        <Stat icon={Landmark} label="متطلبات الرخصة" value={<>{done}<span className="text-[15px] text-ink-3">/{passport.length}</span></>} source="جواز الرخصة" />
+      </div>
 
       <NextStep
         status="دورة المطابقة"

@@ -65,7 +65,7 @@ export default function VisitPage() {
 
   return (
     <div className="pb-24">
-      <PageHeader title={office.name} purpose="أجب عن كل بند بما تراه في المكتب، ثم اكتب النتيجة. تصل إلى الهيئة فور الإرسال." back={{ href: "/inspector", label: "زيارات اليوم" }} />
+      <PageHeader title={office.name} purpose="قائمة التحقق الميداني" back={{ href: "/inspector", label: "زيارات اليوم" }} />
 
       <div className="card p-4">
         <p className="flex items-center gap-1 text-[14px] text-ink-2"><MapPin size={14} aria-hidden="true" /> {office.city} · ترخيص <span className="num" dir="ltr">{office.licenceNo}</span> · {dateLabel(v.date)}</p>

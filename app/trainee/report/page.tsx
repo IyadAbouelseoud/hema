@@ -146,7 +146,6 @@ function TasksStep({ draft, setDraft, tasks, plan }: StepProps & { tasks: Return
   return (
     <section aria-labelledby="s1">
       <h2 id="s1" className="text-[18px] font-bold">ما المهام التي أنجزتها؟</h2>
-      <p className="text-ink-2">هذه مهام أسندها المشرف من خطتك. كل مهمة منجزة تُحتسب في بندها بعد الاعتماد.</p>
       {tasks.length === 0 ? (
         <div className="mt-4"><EmptyState title="لا مهام مسندة لهذا الشهر" body="إن أنجزت عملًا من الخطة، اطلب من المشرف إسناده لك ليُحتسب." /></div>
       ) : (
@@ -210,7 +209,6 @@ function SessionsStep({ draft, setDraft, t, month, plan, year, placements }: Ste
   return (
     <section aria-labelledby="s2">
       <h2 id="s2" className="flex flex-wrap items-center gap-x-3 text-[18px] font-bold">الجلسات التي حضرتها <Explain term="حضور مؤكَّد">نطابق رقم الجلسة وتاريخها مع سجلات ناجز. «حضور مؤكَّد» يعني سجلًا مطابقًا. «تحتاج مراجعة» يعني اختلافًا تراجعه الهيئة. «بيانات التحقق غير متاحة» لا يعني رفضًا: أضف توضيحًا قصيرًا.</Explain></h2>
-      <p className="text-ink-2">نتحقق من كل جلسة مع ناجز فور إضافتها.</p>
 
       {found.some((r) => !added.has(r.ref)) && (
         <div className="card mt-4 p-4">
@@ -328,14 +326,14 @@ function StudyStep({ draft, setDraft, plan, office, tasks, t, placements, report
     <section aria-labelledby="s3">
       {year === 1 ? (
         <>
-          <h2 id="s3" className="flex flex-wrap items-center gap-x-3 text-[18px] font-bold">التأسيس الشامل <Explain term="التدريب التكميلي">في السنة الأولى تحضر كل أنواع القضايا في الخطة عمليًا. ما لا يتعامل معه مكتبك تحضره لدى مكتب مضيف باتفاقية ثلاثية تعتمدها الهيئة في مدينتك لفترة محددة، وتُحتسب جلساته في البند نفسه.</Explain></h2>
-          <p className="text-ink-2">أين وصلت في كل نوع من القضايا، مع جلسات هذا التقرير.</p>
+          <h2 id="s3" className="flex flex-wrap items-center gap-x-3 text-[18px] font-bold">التأسيس الشامل <Explain term="التدريب التكميلي">في السنة الأولى تحضر كل أنواع القضايا في الخطة عمليًا. ما لا يتعامل معه مكتبك تسند لك الهيئة حضوره لدى مكتب آخر في مدينتك لفترة محددة، وتُحتسب جلساته في البند نفسه.</Explain></h2>
+          
           <div className="mt-4"><CoverageList t={t} plan={plan} office={office} placements={placements} tasks={tasks} reports={withDraft} /></div>
         </>
       ) : (
         <>
           <h2 id="s3" className="text-[18px] font-bold">السنة الثانية: {t.specialization ? AREA_LABEL[t.specialization] : "التخصص"}</h2>
-          <p className="text-ink-2">جلسات التخصص تُحتسب في بنود السنة الثانية.</p>
+          
         </>
       )}
 

@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type {
-  AuditEntry, Contact, Inspection, Invitation, Justification, LicenceApplication, MatchRound, MonthlyReport, Placement,
+  AuditEntry, Contact, Inspection, Invitation, Justification, LicenceApplication, MatchRound, Message, MonthlyReport, Placement, Thread,
   Role, Seat, SessionClaim, Task, Trainee,
 } from "@/lib/domain/types";
 import * as seed from "@/lib/data/seed";
@@ -25,13 +25,15 @@ export interface DataState {
   /** Offices the authority asked to publish seats from the capacity map. */
   seatCalls: { region: string; at: string; offices: number }[];
   audit: AuditEntry[];
+  threads: Thread[];
+  messages: Message[];
 }
 
 const initial = (): DataState => structuredClone({
   trainees: seed.TRAINEES, seats: seed.SEATS, tasks: seed.TASKS, reports: seed.REPORTS,
   justifications: seed.JUSTIFICATIONS, contacts: seed.CONTACTS,
   inspections: seed.INSPECTIONS, placements: seed.PLACEMENTS, invitations: seed.INVITATIONS, matchRounds: seed.MATCH_ROUNDS,
-  savedSeats: {}, licenceApps: seed.LICENCE_APPS, seatCalls: [], audit: [],
+  savedSeats: {}, licenceApps: seed.LICENCE_APPS, seatCalls: [], audit: [], threads: seed.THREADS, messages: seed.MESSAGES,
 });
 
 interface Actions {
@@ -57,6 +59,10 @@ interface Actions {
   setTraineeRanks: (roundId: string, traineeId: string, seatIds: string[]) => void;
   setSeatRanks: (roundId: string, seatId: string, traineeIds: string[]) => void;
   setMatchResult: (roundId: string, result: Record<string, string | null>) => void;
+  addThread: (t: Thread, first?: Message) => void;
+  updateThread: (id: string, patch: Partial<Thread>) => void;
+  addMessage: (m: Message) => void;
+  updateSessions: (patches: { reportId: string; sessionId: string; patch: Partial<SessionClaim> }[]) => void;
   log: (x: { actor: string; role: Role; action: string; refId: string; payload: unknown }) => Promise<void>;
 }
 
@@ -102,10 +108,20 @@ export const useStore = create<DataState & Actions>()(persist((set, get) => ({
   setMatchResult: (roundId, result) => set((s) => ({
     matchRounds: s.matchRounds.map((m) => m.id !== roundId ? m : { ...m, result, status: "matched" }),
   })),
+  addThread: (t, first) => set((s) => ({ threads: [...s.threads, t], messages: first ? [...s.messages, first] : s.messages })),
+  updateThread: (id, patch) => set((s) => ({ threads: s.threads.map((t) => t.id === id ? { ...t, ...patch } : t) })),
+  addMessage: (m) => set((s) => ({ messages: [...s.messages, m] })),
+  updateSessions: (patches) => set((s) => ({
+    reports: s.reports.map((r) => {
+      const mine = patches.filter((p) => p.reportId === r.id);
+      if (!mine.length) return r;
+      return { ...r, sessions: r.sessions.map((x) => { const p = mine.find((y) => y.sessionId === x.id); return p ? { ...x, ...p.patch } : x; }) };
+    }),
+  })),
   log: async (x) => {
     const audit = await appendEntry(get().audit, { ...x, at: new Date().toISOString() });
     set({ audit });
   },
-}), { name: "bunyan-data-v6" }));
+}), { name: "bunyan-data-v8" }));
 
 export const initialData = initial;

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { AlertTriangle, ArrowDown, ArrowUp, Check, Lock, Pencil, Plus, Users, X } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowUp, Check, Lock, Pencil, Plus, X } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { appNow, useAccount } from "@/lib/session";
 import { OFFICES, SUPERVISORS } from "@/lib/data/seed";
@@ -57,11 +57,29 @@ export default function SeatsPage() {
   return (
     <div>
       <PageHeader title="المقاعد والمطابقة" purpose="الشروط تُعلن قبل المقابلة، ولا تتغير بعد المطابقة"
-        meta={<><Chip tone={current + mySeats.reduce((a, s) => a + s.openings, 0) > supervisor.traineeCap ? "warn" : "neutral"}><Users size={13} aria-hidden="true" /> طاقة المشرف <span className="num">{current}</span> من <span className="num">{supervisor.traineeCap}</span></Chip>{round && <Chip tone={locked ? "neutral" : "primary"}>{round.title}</Chip>}</>}
         action={!editing && !locked ? <button type="button" className="btn btn-primary" onClick={() => { setEditing(fresh()); setTab("seats"); setFlash(""); }}><Plus size={16} aria-hidden="true" /> مقعد جديد</button> : undefined} />
 
       {flash && <p role="status" className="mb-4 flex items-center gap-2 rounded-ui bg-ok-wash p-3 font-semibold text-ok"><Check size={18} aria-hidden="true" /> {flash}</p>}
       {editing && <Editor seat={editing} applicants={applicants(editing.id)} free={supervisor.traineeCap - current} onCancel={() => setEditing(null)} onSave={save} />}
+
+      <div className="mb-5 grid gap-3 lg:grid-cols-[minmax(0,1fr)_300px]">
+        {round && <RoundStrip round={round} today={isoDay(now)} />}
+        <div className="card p-4">
+          <p className="flex items-baseline justify-between text-[13px]"><span className="font-bold">طاقة المشرف</span><span className="text-ink-3">المادة 30</span></p>
+          <div className="mt-2 flex gap-1" aria-hidden="true">
+            {Array.from({ length: supervisor.traineeCap }, (_, i) => {
+              const open = mySeats.filter((x) => x.state !== "draft").reduce((a, x) => a + x.openings, 0);
+              const cls = i < current ? "bg-deep" : i < current + open ? "bg-brick" : "border border-dashed border-line bg-surface";
+              return <span key={i} className={`h-6 flex-1 rounded-[4px] ${cls}`} />;
+            })}
+          </div>
+          <p className="mt-2 flex flex-wrap gap-x-3 text-[12px] text-ink-2">
+            <span className="flex items-center gap-1"><span className="size-2.5 rounded-[2px] bg-deep" aria-hidden="true" />متدربون <span className="num">{current}</span></span>
+            <span className="flex items-center gap-1"><span className="size-2.5 rounded-[2px] bg-brick" aria-hidden="true" />مقاعد منشورة <span className="num">{mySeats.filter((x) => x.state !== "draft").reduce((a, x) => a + x.openings, 0)}</span></span>
+            <span>الحد <span className="num">{supervisor.traineeCap}</span></span>
+          </p>
+        </div>
+      </div>
 
       <div className="tabs mb-4" role="tablist">
         <button type="button" role="tab" aria-selected={tab === "seats"} onClick={() => setTab("seats")}>مقاعدك <span className="num text-ink-3">{mySeats.length}</span></button>
@@ -85,6 +103,16 @@ export default function SeatsPage() {
                 <div><dt className="text-ink-3">المقاعد</dt><dd className="num font-bold">{s.openings}</dd></div>
                 <div><dt className="text-ink-3">المتقدمون</dt><dd className="num font-bold">{applicants(s.id)}</dd></div>
               </dl>
+              {s.requirements.length > 0 && <ul className="mt-3 flex flex-wrap gap-1.5">{s.requirements.map((r) => <li key={r}><Chip dot={false}>{r}</Chip></li>)}</ul>}
+              {round && applicants(s.id) > 0 && (
+                <button type="button" onClick={() => setTab("rank")} className="mt-3 flex w-full items-center gap-2 rounded-ui bg-bg px-3 py-2 text-start text-[13px] hover:bg-line-soft">
+                  <span className="flex -space-x-2 rtl:space-x-reverse">
+                    {Object.entries(round.traineeRanks).filter(([, l]) => l.includes(s.id)).slice(0, 4).map(([id]) => { const t = trainees.find((x) => x.id === id); return t ? <span key={id} className="rounded-full ring-2 ring-bg"><Avatar name={t.name} size={24} /></span> : null; })}
+                  </span>
+                  <span className="flex-1"><span className="num font-semibold">{applicants(s.id)}</span> متقدمين أضافوا المقعد إلى ترتيبهم</span>
+                  <span className="font-semibold text-primary">رتّبهم</span>
+                </button>
+              )}
               {!!s.revisions?.length && <p className="mt-2 text-[12px] text-warn">آخر تعديل منشور: {s.revisions.at(-1)!.change}</p>}
               <div className="mt-3 flex items-center justify-between gap-2 border-t border-line-soft pt-3">
                 <span className="text-[12px] text-ink-3">{s.state === "draft" ? "غير ظاهر للخريجين" : <>منشور منذ <span className="num">{dateLabel(s.publishedAt)}</span> · يُغلق <span className="num">{dateLabel(s.closesAt)}</span></>}</span>
@@ -93,6 +121,14 @@ export default function SeatsPage() {
               </div>
             </li>
           ))}
+          {!locked && !editing && (
+            <li>
+              <button type="button" onClick={() => { setEditing(fresh()); setFlash(""); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+                className="grid h-full min-h-40 w-full place-items-center rounded-card border-2 border-dashed border-line p-4 text-center text-ink-2 hover:border-primary hover:text-primary">
+                <span><Plus size={22} className="mx-auto" aria-hidden="true" /><span className="mt-1 block font-semibold">أضف مقعدًا آخر</span><span className="text-[12.5px] text-ink-3">يُنشر بشروطه قبل إغلاق الدورة</span></span>
+              </button>
+            </li>
+          )}
         </ul>
       ))}
 
@@ -147,6 +183,34 @@ export default function SeatsPage() {
       </Section>
 
       )}
+    </div>
+  );
+}
+
+function RoundStrip({ round, today }: { round: { title: string; opensAt: string; closesAt: string; status: string }; today: string }) {
+  const steps = [
+    { label: "نشر الشروط", at: round.opensAt },
+    { label: "الترتيب من الطرفين", at: round.opensAt },
+    { label: "إغلاق الترتيب", at: round.closesAt },
+    { label: "إعلان النتائج", at: "" },
+  ];
+  const cur = round.status === "matched" ? 3 : today > round.closesAt ? 2 : 1;
+  const days = Math.max(0, Math.round((Date.parse(round.closesAt) - Date.parse(today)) / 864e5));
+  return (
+    <div className="card p-4">
+      <p className="flex flex-wrap items-baseline justify-between gap-2 text-[13px]">
+        <span className="font-bold">{round.title}</span>
+        {cur < 2 && <span className="text-ink-2">يُغلق الترتيب بعد <span className="num font-bold text-ink">{days}</span> يومًا</span>}
+      </p>
+      <ol className="mt-3 grid grid-cols-4 gap-2">
+        {steps.map((st, i) => (
+          <li key={st.label} aria-current={i === cur ? "step" : undefined}>
+            <span className={`block h-1.5 rounded-[2px] ${i < cur ? "bg-primary" : i === cur ? "bg-brick" : "bg-line"}`} />
+            <span className={`mt-1.5 block text-[12.5px] ${i === cur ? "font-bold" : "text-ink-3"}`}>{st.label}</span>
+            {st.at && <span className="num block text-[11.5px] text-ink-3">{dateLabel(st.at)}</span>}
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }

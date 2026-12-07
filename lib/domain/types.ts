@@ -148,6 +148,39 @@ export interface Placement {
   /** Tripartite agreement (added 6 Dec, upgrade): each party's consent and the host's conflict check. */
   agreement?: { home: boolean; host: boolean; trainee: boolean; conflictCleared: boolean };
   hostSupervisor?: string;
+  /** Electronic signatures (via Nafath) behind each consent flag. Added 7 Dec (UX pass 2). */
+  signatures?: { home?: Signature; host?: Signature; trainee?: Signature };
+  /** The host office's conflict register, checked against the home office's clients. Added 7 Dec (UX pass 2). */
+  conflict?: ConflictRegister;
+}
+
+/** An electronic signature on a document. `ref` is the Nafath request number. Added 7 Dec. */
+export interface Signature { by: string; title: string; at: string; ref: string }
+
+/** One of the host office's open matters, cross-checked against the trainee's home office. Added 7 Dec. */
+export interface ConflictEntry {
+  id: string;
+  caseRef: string;
+  court: string;
+  caseType: PracticeArea;
+  hostClient: string;
+  opponent: string;
+  match: "none" | "potential";
+  /** Why it was flagged, e.g. «الخصم عميل لدى المكتب الأصلي». */
+  reason?: string;
+  /** How the host resolved a potential conflict: the trainee is kept away from the matter, or it is cleared with a note. */
+  resolution?: "excluded" | "cleared";
+  note?: string;
+}
+
+export interface ConflictRegister {
+  submittedBy: string;
+  submittedAt: string;
+  /** Whose client list the matters were checked against. */
+  checkedAgainst: string;
+  entries: ConflictEntry[];
+  reviewedBy?: string;
+  reviewedAt?: string;
 }
 
 /** «in_progress» added 7 Dec. done = submitted by the trainee, approved = confirmed by the supervisor. */
@@ -194,6 +227,8 @@ export interface SessionClaim {
   clarification?: string;
   /** Supervisor attests attendance when Najiz has no record (e.g. listener). The check state never changes. Added 7 Dec. */
   attestedBy?: string;
+  /** The evidence request (message thread) that covers this session. Added 7 Dec (UX pass 2). */
+  evidenceThreadId?: string;
 }
 
 export type ReportStatus = "draft" | "submitted" | "approved" | "returned";
@@ -341,6 +376,10 @@ export interface LicenceApplication {
   licenceNo?: string;
   issuedAt?: string;
   expiresAt?: string;
+  /** Supervisor's review before certifying completion. Added 7 Dec (UX pass 2). */
+  supervisorReview?: { sections: string[]; note?: string };
+  /** Set when the supervisor sends the request back to the trainee with a note. */
+  returnedNote?: string;
 }
 
 /** A theoretical-track module (readiness track). Added 7 Dec. */
@@ -353,3 +392,40 @@ export interface TrackModule {
 
 /** Derived, never stored. */
 export type EscalationStage = "on_track" | "late" | "justification_requested" | "paused" | "referred";
+
+/**
+ * Correspondence between the authority, the trainee and the office (added 7 Dec, UX pass 2).
+ * A thread carries one request: a justification for missing reports, evidence for unverified sessions, an agreement, or a plain message.
+ */
+export type ThreadKind = "justification" | "evidence" | "agreement" | "general";
+export interface Thread {
+  id: string;
+  kind: ThreadKind;
+  subject: string;
+  traineeId?: string;
+  officeId?: string;
+  /** Who is asked to answer. */
+  parties: ("trainee" | "office")[];
+  createdAt: string;
+  createdBy: string;
+  /** Reply requested by this date. */
+  dueAt?: string;
+  /** Sessions covered by an evidence request; the placement for an agreement thread. */
+  refIds?: string[];
+  status: "open" | "answered" | "closed";
+  /** The authority's decision on what it received (a human decision). */
+  decision?: { by: string; at: string; action: "accept" | "visit" | "more_info" | "close"; note?: string };
+}
+
+export interface Message {
+  id: string;
+  threadId: string;
+  from: string;
+  role: Role;
+  at: string;
+  body: string;
+  kind: "message" | "request" | "justification" | "statement" | "evidence" | "call" | "decision";
+  /** Justification reason or evidence type, as picked from a fixed list. */
+  reason?: string;
+  attachment?: string;
+}

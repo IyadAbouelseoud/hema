@@ -4,6 +4,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { ArrowLeft, BadgeCheck, Building2, Check, CreditCard, Loader2, RefreshCw, Send, ShieldCheck } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { appNow, useAccount } from "@/lib/session";
+import { Attachments } from "@/components/attachments";
 import { passportFor } from "@/lib/passport";
 import { SUPERVISORS } from "@/lib/data/seed";
 import { LICENCE_FEE, LICENCE_STEPS, LICENCE_YEARS, dateLabel, isoDay, licenceStepIndex } from "@/lib/domain/rules";
@@ -85,6 +86,7 @@ export default function LicencePage() {
                 }} />
               <p className="mt-2 text-[12.5px] text-ink-3">وفق اللائحة التنفيذية لنظام المحاماة، المواد 28–34. افتح أي متطلب لترى ما أعادته الجهة.</p>
             </Section>
+            {account && <div className="card mt-4 p-4"><Attachments refId={`licence:${t.id}`} account={account} canUpload title="مستندات الطلب" hint="شهادة البكالوريوس، الهوية، أو أي مستند تطلبه الهيئة. PDF أو صورة حتى 15 MB" /></div>}
           </div>
 
           <aside className="space-y-4 xl:sticky xl:top-20">

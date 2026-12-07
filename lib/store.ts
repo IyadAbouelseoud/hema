@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type {
-  AuditEntry, Circular, Contact, OfficeHearing, SupportRequest, Inspection, Invitation, Justification, LicenceApplication, MatchRound, MonthlyReport, Placement, Message, Thread,
+  Attachment, AttachmentStatus, AuditEntry, Circular, Contact, OfficeHearing, SupportRequest, Inspection, Invitation, Justification, LicenceApplication, MatchRound, MonthlyReport, Placement, Message, Thread,
   Role, Seat, SessionClaim, Task, Trainee,
 } from "@/lib/domain/types";
 import * as seed from "@/lib/data/seed";
@@ -30,6 +30,7 @@ export interface DataState {
   circulars: Circular[];
   requests: SupportRequest[];
   hearings: OfficeHearing[];
+  attachments: Attachment[];
 }
 
 const initial = (): DataState => structuredClone({
@@ -37,7 +38,7 @@ const initial = (): DataState => structuredClone({
   justifications: seed.JUSTIFICATIONS, contacts: seed.CONTACTS,
   inspections: seed.INSPECTIONS, placements: seed.PLACEMENTS, invitations: seed.INVITATIONS, matchRounds: seed.MATCH_ROUNDS,
   savedSeats: {}, licenceApps: seed.LICENCE_APPS, seatCalls: [], audit: [], threads: seed.THREADS, messages: seed.MESSAGES,
-  circulars: seed.CIRCULARS, requests: seed.REQUESTS, hearings: seed.OFFICE_HEARINGS,
+  circulars: seed.CIRCULARS, requests: seed.REQUESTS, hearings: seed.OFFICE_HEARINGS, attachments: seed.ATTACHMENTS,
 });
 
 interface Actions {
@@ -72,6 +73,8 @@ interface Actions {
   addRequest: (r: SupportRequest) => void;
   addRequestEvent: (id: string, e: SupportRequest["events"][number]) => void;
   setHearingTrainees: (ref: string, traineeIds: string[]) => void;
+  addAttachment: (a: Attachment) => void;
+  reviewAttachment: (id: string, status: AttachmentStatus, by: string, at: string, note?: string) => void;
   log: (x: { actor: string; role: Role; action: string; refId: string; payload: unknown }) => Promise<void>;
 }
 
@@ -132,10 +135,12 @@ export const useStore = create<DataState & Actions>()(persist((set, get) => ({
   addRequest: (r) => set((s) => ({ requests: [r, ...s.requests] })),
   addRequestEvent: (id, e) => set((s) => ({ requests: s.requests.map((r) => r.id !== id ? r : { ...r, events: [...r.events, e], status: e.status ?? r.status }) })),
   setHearingTrainees: (ref, traineeIds) => set((s) => ({ hearings: s.hearings.map((h) => h.ref === ref ? { ...h, traineeIds } : h) })),
+  addAttachment: (a) => set((s) => ({ attachments: [...s.attachments, a] })),
+  reviewAttachment: (id, status, by, at, note) => set((s) => ({ attachments: s.attachments.map((a) => a.id === id ? { ...a, status, reviewedBy: by, reviewedAt: at, reviewNote: note } : a) })),
   log: async (x) => {
     const audit = await appendEntry(get().audit, { ...x, at: new Date().toISOString() });
     set({ audit });
   },
-}), { name: "bunyan-data-v9" }));
+}), { name: "bunyan-data-v10" }));
 
 export const initialData = initial;

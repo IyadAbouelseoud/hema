@@ -5,6 +5,7 @@ import { useState } from "react";
 import { AlertTriangle, Check, ClipboardList, FileText, MapPin, MessageSquare, Play, Users } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { appNow, useAccount } from "@/lib/session";
+import { Attachments } from "@/components/attachments";
 import { INSPECTION_CHECKLIST, INSPECTION_SECTIONS, OFFICES, PLANS, SUPERVISORS } from "@/lib/data/seed";
 import { AREA_LABEL, OUTCOME_LABEL, REPORT_STATUS_LABEL, dateLabel, monthLabel, riskScore } from "@/lib/domain/rules";
 import type { ChecklistItem, InspectionOutcome } from "@/lib/domain/types";
@@ -65,6 +66,7 @@ export default function VisitPage() {
         <div className="card-edge card p-5" style={{ ["--edge" as string]: "var(--color-info)" }}>
           <Chip tone={v.outcome === "compliant" ? "ok" : v.outcome === "notes" ? "warn" : "risk"}>{OUTCOME_LABEL[v.outcome!]}</Chip>
           <p className="mt-3">{v.findings}</p>
+          <div className="mt-4"><Attachments refId={`inspection:${v.id}`} account={account} title="ملفات المحضر" /></div>
           <dl className="mt-4 grid gap-3 text-[13.5px] sm:grid-cols-3">
             <div><dt className="text-ink-3">البنود</dt><dd><b className="num">{v.checklist.filter((c) => c.answer === "yes").length}</b> نعم · <b className="num">{v.checklist.filter((c) => c.answer === "no").length}</b> لا</dd></div>
             <div><dt className="text-ink-3">مقابلات المتدربين</dt><dd className="num font-semibold">{v.interviews?.length ?? 0}</dd></div>
@@ -173,6 +175,10 @@ export default function VisitPage() {
                   <FileText size={14} aria-hidden="true" /> {d}</button>
               ))}
             </div>
+          </Section>
+
+          <Section title="مرفقات الزيارة" hint="صور المستندات أو المحضر الموقّع. لا صور للأشخاص.">
+            <div className="card p-4"><Attachments refId={`inspection:${v.id}`} account={account} canUpload title="ملفات المحضر" hint="محضر موقّع، صورة سجل المشرف، أو عقد. PDF أو صورة حتى 15 MB" /></div>
           </Section>
 
           <Section title="الخلاصة">

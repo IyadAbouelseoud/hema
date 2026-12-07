@@ -107,7 +107,7 @@ export default function AuthorityHome() {
             {risk.slice(0, 3).map(({ office, score, factors }) => (
               <li key={office.id} className="grid grid-cols-[1fr_120px] items-center gap-3 p-3">
                 <span className="min-w-0"><span className="block font-semibold">{office.name}</span><span className="block truncate text-[12px] text-ink-3">{office.city} · {factors.length ? factors.map((f) => f.label).join("، ") : "لا مؤشرات"}</span></span>
-                <span className="flex items-center gap-2"><b className="num w-7">{score}</b><span className="flex-1"><Meter pct={score} tone={score >= RISK_INSPECT_AT ? "risk" : score >= 30 ? "warn" : "ok"} /></span></span>
+                <span className="flex items-center gap-2"><b className="num w-7">{score}</b><span className="flex-1"><Meter pct={score} tone={score >= RISK_INSPECT_AT ? "risk" : score >= 30 ? "warn" : "ok"} marker={RISK_INSPECT_AT} markerLabel={`حدّ اقتراح الزيارة: ${RISK_INSPECT_AT}`} /></span></span>
               </li>
             ))}
           </ul>

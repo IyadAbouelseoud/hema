@@ -5,6 +5,14 @@ The pre-pivot log («إنصاف», 4–5 Dec 2026) is in git history at commit `
 
 ---
 
+### [2026-12-07 06:20 Riyadh] Claude (Opus 5.5) — Real attachments and interactive progress
+- Branch/PR: claude/project-thread-be7lcj / see PR
+- Done: `components/attachments.tsx` (upload with drag and drop, viewer for PDF/image/text, approve or return with note, version history) used on tasks, monthly reports, messages and evidence, licence documents, inspector visits, agreements. Bytes in IndexedDB (`lib/files.ts`), metadata in store `attachments`. `components/progress.tsx` (segmented tracks with hover/tap detail per unit, ledger, period strip, ring) used in CoverageList, trainee home, plan, office licence. Meter gains a threshold marker for risk scores.
+- Contract: added `Attachment`, `AttachmentStatus` types (additive). Store key bunyan-data-v10. Rule helper `planItemEvidence`.
+- Checks: typecheck ✓ · lint ✓ · test ✓ (44 passed) · build ✓
+- Next: BUNYAN review on phone.
+- Open questions for BUNYAN: none
+
 ### [2026-12-07 03:20 Riyadh] Claude for BUNYAN — Merge PRs 27 and 26 into one product
 - Branch/PR: `claude/project-thread-c4936u` / see PR "Merge hearings calendar, circulars and requests into the new shell"
 - Done: PR 27 merged to main; PR 26 merged on top with conflicts resolved (types, seed, store, nav, shell). Requests and messages are one page per role («الرسائل والطلبات», tabs «من الهيئة» / «طلباتي»; authority «المراسلات والطلبات»); old `/…/requests` URLs redirect there. Calendar and circulars are rail items with unread counts. The trainee home two-week strip now reads the same store hearings as the sessions calendar (office registration shows on both) and links to «التقويم الكامل». Store key `bunyan-data-v9`.

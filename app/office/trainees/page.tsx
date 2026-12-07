@@ -5,6 +5,7 @@ import { useStore } from "@/lib/store";
 import { appNow, useAccount } from "@/lib/session";
 import { MODULES, OFFICES, PLANS, SUPERVISORS } from "@/lib/data/seed";
 import { CoverageList } from "@/components/coverage";
+import { Attachments } from "@/components/attachments";
 import {
   AREA_LABEL, ESCALATION_LABEL, YEAR_LABEL, hostName, trainingMonth, trainingYear, REPORT_STATUS_LABEL, SESSION_CHECK_LABEL, SESSION_ROLE_LABEL, dateLabel, escalation, monthLabel, planProgress,
 } from "@/lib/domain/rules";
@@ -88,6 +89,7 @@ function ReviewCard({ report, onDone }: { report: MonthlyReport; onDone: (approv
   const act = (approved: boolean) => {
     const at = appNow().toISOString();
     setReportStatus(report.id, approved ? "approved" : "returned", approved ? undefined : note.trim(), at);
+    for (const f of useStore.getState().attachments) if (f.refId === `report:${report.id}` && f.status === "submitted") useStore.getState().reviewAttachment(f.id, approved ? "approved" : "returned", account.name, at, approved ? undefined : note.trim());
     void log({ actor: account.name, role: "office", action: approved ? "اعتماد تقرير شهري" : "إعادة تقرير بملاحظة", refId: report.id, payload: { note } });
     onDone(approved);
   };
@@ -119,6 +121,7 @@ function ReviewCard({ report, onDone }: { report: MonthlyReport; onDone: (approv
             </ul>
           </>}
           {report.summary && <><h3 className="eyebrow mt-5">ملخص المتدرب</h3><p className="mt-1">{report.summary}</p></>}
+          <div className="mt-5"><Attachments refId={`report:${report.id}`} account={account} canReview title="مستندات داعمة" emptyText="لم يرفق المتدرب مستندات هذا الشهر." /></div>
         </div>
         <div>
           <h3 className="eyebrow flex flex-wrap items-center gap-2">الجلسات والتحقق من ناجز <Explain term="بيانات التحقق غير متاحة">لا يوجد سجل يثبت الحضور، كحضور المستمع غير المسجل بالاسم. ليس رفضًا: إن كنت حاضرًا فاعتمادك يؤكده.</Explain></h3>

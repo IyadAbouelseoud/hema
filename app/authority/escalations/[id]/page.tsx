@@ -117,7 +117,7 @@ export default function CaseFile() {
               <p className="flex items-center gap-2 font-bold">{sup && <Avatar name={sup.name} size={28} />}{office.name}</p>
               <p className="mt-0.5 text-[12.5px] text-ink-3">المشرف {sup?.name} · {office.city}</p>
               <p className="mt-3 flex items-baseline justify-between text-[13px]"><span className="text-ink-2">مؤشرات المتابعة</span><span className={`num font-bold ${risk.score >= RISK_INSPECT_AT ? "text-risk" : "text-ink"}`}>{risk.score}</span></p>
-              <div className="mt-1"><Meter pct={risk.score} tone={risk.score >= RISK_INSPECT_AT ? "risk" : risk.score >= 30 ? "warn" : "primary"} /></div>
+              <div className="mt-1"><Meter pct={risk.score} tone={risk.score >= RISK_INSPECT_AT ? "risk" : risk.score >= 30 ? "warn" : "primary"} marker={RISK_INSPECT_AT} markerLabel={`حدّ اقتراح الزيارة: ${RISK_INSPECT_AT}`} /></div>
               <ul className="mt-2 space-y-1 text-[12.5px] text-ink-2">{risk.factors.map((f) => <li key={f.label}>· {f.label}</li>)}</ul>
               <p className="mt-3 border-t border-line-soft pt-2 text-[12.5px] text-ink-3">آخر زيارة: {last ? `${dateLabel(last.date)} · ${OUTCOME_LABEL[last.outcome!]}` : "لم يُزر بعد"}</p>
               {sched && <p className="mt-2"><Chip tone="info"><MapPinned size={14} aria-hidden="true" /> زيارة مجدولة {dateLabel(sched.date)}</Chip></p>}

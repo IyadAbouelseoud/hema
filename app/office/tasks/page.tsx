@@ -1,9 +1,10 @@
 "use client";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Check, CornerDownLeft, Gavel, Paperclip, Plus } from "lucide-react";
+import { Check, CornerDownLeft, Gavel, Plus } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { appNow, useAccount } from "@/lib/session";
+import { Attachments } from "@/components/attachments";
 import { OFFICES, PLANS, SUPERVISORS } from "@/lib/data/seed";
 import { najiz } from "@/lib/integrations";
 import { AREA_LABEL, DUE_SOON_HOURS, TASK_STATUS_LABEL, YEAR_LABEL, dateLabel, deadline, isoDay, taskDeadline, trainingYear } from "@/lib/domain/rules";
@@ -59,8 +60,12 @@ export default function OfficeTasks() {
     setCreating(false);
     setTab("open");
   };
-  const approve = (k: Task) => { updateTask(k.id, { status: "approved" }); void log({ actor: account.name, role: "office", action: "اعتماد مهمة", refId: k.id, payload: {} }); };
-  const sendBack = (k: Task, note: string) => { updateTask(k.id, { status: "in_progress", feedback: note }); void log({ actor: account.name, role: "office", action: "إعادة مهمة بملاحظة", refId: k.id, payload: { note } }); };
+  const settleFiles = (k: Task, status: "approved" | "returned", note?: string) => {
+    const at = appNow().toISOString();
+    for (const a of useStore.getState().attachments) if (a.refId === `task:${k.id}` && a.status === "submitted") useStore.getState().reviewAttachment(a.id, status, account.name, at, note);
+  };
+  const approve = (k: Task) => { updateTask(k.id, { status: "approved" }); settleFiles(k, "approved"); void log({ actor: account.name, role: "office", action: "اعتماد مهمة", refId: k.id, payload: {} }); };
+  const sendBack = (k: Task, note: string) => { updateTask(k.id, { status: "in_progress", feedback: note }); settleFiles(k, "returned", note); void log({ actor: account.name, role: "office", action: "إعادة مهمة بملاحظة", refId: k.id, payload: { note } }); };
 
   return (
     <div>
@@ -184,6 +189,7 @@ export default function OfficeTasks() {
 }
 
 function ReviewTask({ k, approve, sendBack }: { k: Task; approve: () => void; sendBack: (note: string) => void }) {
+  const account = useAccount();
   const { trainees } = useStore();
   const t = trainees.find((x) => x.id === k.traineeId)!;
   const item = PLANS[0].items.find((i) => i.id === k.planItemId);
@@ -204,10 +210,10 @@ function ReviewTask({ k, approve, sendBack }: { k: Task; approve: () => void; se
       {k.submission && (
         <div className="mt-3 rounded-ui bg-bg p-3 text-[13.5px]">
           <p>{k.submission.note}</p>
-          {k.submission.file && <p className="mt-1.5 flex items-center gap-1.5 text-[12.5px] font-semibold text-info"><Paperclip size={13} aria-hidden="true" />{k.submission.file}</p>}
           <p className="num mt-1.5 text-[11.5px] text-ink-3">سُلّمت {k.submittedAt && dateLabel(k.submittedAt)} · الموعد {dueText(k)}</p>
         </div>
       )}
+      {account && <div className="mt-3"><Attachments refId={`task:${k.id}`} account={account} canReview title="ملفات التسليم" emptyText="سُلّمت دون ملف مرفق." /></div>}
       {back ? (
         <div className="mt-3">
           <textarea className="field min-h-16 py-2 text-[13.5px]" placeholder="ما الذي يحتاج تعديلًا؟" value={note} onChange={(e) => setNote(e.target.value)} />

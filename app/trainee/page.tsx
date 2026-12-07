@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, Briefcase, Compass, FileText, Landmark, ListTodo, Mail } from "lucide-react";
 import { najiz } from "@/lib/integrations";
 import { DeadlineChip, TimeBar, WeekStrip, dueText } from "@/components/deadlines";
+import { PlanTrack } from "@/components/progress";
 import { useStore } from "@/lib/store";
 import { appNow, useAccount } from "@/lib/session";
 import { OFFICES, PLANS, SUPERVISORS } from "@/lib/data/seed";
@@ -165,7 +166,7 @@ function TrainingHome({ t }: { t: Trainee }) {
                     <span className="truncate font-semibold">{item.title}{item.specialization && t.specialization ? ` (${AREA_LABEL[t.specialization]})` : ""}</span>
                     <span className="num shrink-0 text-ink-3" dir="ltr">{d}/{item.requiredCount}</span>
                   </span>
-                  <Meter pct={pct} tone={pct >= 100 ? "ok" : "primary"} />
+                  <PlanTrack item={item} tasks={myTasks} reports={mine} tone={pct >= 100 ? "ok" : "primary"} />
                 </li>
               ))}
             </ul>

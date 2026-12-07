@@ -429,3 +429,30 @@ export function toIcs(events: CalendarEvent[], stamp: Date): string {
   lines.push("END:VCALENDAR");
   return lines.join("\r\n");
 }
+
+/* ---------- Progress evidence (attachments pass, 7 Dec) ---------- */
+
+export interface EvidenceUnit {
+  kind: "task" | "session" | "study";
+  title: string;
+  date: string;
+  detail?: string;
+  ref?: string;
+}
+
+/** What counted toward one plan item, oldest first: approved or handed-in tasks, confirmed sessions, study hours. */
+export function planItemEvidence(item: PlanItem, tasks: Task[], reports: MonthlyReport[]): EvidenceUnit[] {
+  const fromTasks: EvidenceUnit[] = tasks
+    .filter((t) => t.planItemId === item.id && (t.status === "done" || t.status === "approved"))
+    .map((t) => ({ kind: "task", title: t.title, date: (t.submittedAt ?? t.due).slice(0, 10), detail: t.status === "approved" ? "معتمدة" : "مسلّمة", ref: t.id }));
+  const fromSessions: EvidenceUnit[] = reports.flatMap((r) => r.sessions)
+    .filter((s) => s.planItemId === item.id && s.check === "confirmed")
+    .map((s) => ({ kind: "session", title: `جلسة في ${s.court}`, date: s.date.slice(0, 10), detail: "حضور مؤكَّد", ref: s.najizRef }));
+  const fromStudy: EvidenceUnit[] = item.unit === "ساعة"
+    ? reports.flatMap((r) => r.study).filter((s) => s.planItemId === item.id)
+        .flatMap((s) => Array.from({ length: s.hours }, () => ({ kind: "study" as const, title: s.note || "ساعة دراسة", date: "", detail: "ساعة دراسة" })))
+    : [];
+  return [...fromTasks, ...fromSessions, ...fromStudy]
+    .sort((a, b) => (a.date || "9").localeCompare(b.date || "9"))
+    .slice(0, item.requiredCount);
+}

@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Check, FileSignature, Loader2, ShieldCheck, Smartphone, Stamp } from "lucide-react";
+import { Attachments } from "@/components/attachments";
 import type { Account, ConflictEntry, Placement, Signature } from "@/lib/domain/types";
 import { useStore } from "@/lib/store";
 import { appNow } from "@/lib/session";
@@ -101,6 +102,9 @@ export function AgreementDoc({ p, account }: { p: Placement; account: Account })
         </section>
 
         <ConflictSection p={p} account={account} isHost={me === "host"} homeName={home.name} clinic={clinic} />
+        <section className="border-t border-line px-6 py-5" aria-label="ملفات الاتفاقية">
+          <Attachments refId={`placement:${p.id}`} account={account} canUpload={!!me || account.role === "authority"} canReview={account.role === "authority"} title="ملفات الاتفاقية" hint="النسخة الموقّعة، أو خطاب الموافقة. PDF حتى 15 MB" emptyText="لا ملفات بعد." />
+        </section>
       </article>
 
       <aside className="flex flex-col gap-3 xl:sticky xl:top-20">

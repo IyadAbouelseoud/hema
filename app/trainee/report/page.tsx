@@ -1,19 +1,20 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CheckCheck, Paperclip, Plus, Trash2 } from "lucide-react";
+import { CATEGORY } from "@/components/plan-icons";
 import { useStore } from "@/lib/store";
 import { appNow, useAccount } from "@/lib/session";
 import { MODULES, OFFICES, PLANS, SUPERVISORS } from "@/lib/data/seed";
 import { najiz } from "@/lib/integrations";
 import {
   AREA_LABEL, REPORT_DUE_DAY, REPORT_STATUS_LABEL, SESSION_CHECK_LABEL, SESSION_ROLE_LABEL, SOURCE_LABEL, addMonths, checkSession, dateLabel,
-  hostName, monthKey, monthLabel, monthName, planGaps, recommendModules, trainingYear,
+  TASK_STATUS_LABEL, hostName, monthKey, monthLabel, monthName, planGaps, recommendModules, trainingYear,
 } from "@/lib/domain/rules";
 import { CoverageList } from "@/components/coverage";
 import type { MonthlyReport, Placement, SessionClaim, SessionRole, Trainee } from "@/lib/domain/types";
 import type { AssistResponse } from "@/lib/ai/assist";
-import { BrickBar, CHECK_TONE, Chip, EmptyState, Explain, PageHeader, SourceTag } from "@/components/ui";
+import { BrickBar, CHECK_TONE, Chip, EmptyState, Explain, IconBadge, PageHeader, SourceTag } from "@/components/ui";
 
 const STEPS = ["المهام", "الجلسات", "التغطية والإرسال"];
 const uid = () => Math.random().toString(36).slice(2, 9);
@@ -87,11 +88,16 @@ export default function MonthlyReportPage() {
         ))}
       </ol>
 
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_288px]">
+      <div className="min-w-0">
       {step === 0 && <TasksStep draft={draft} setDraft={setDraft} tasks={tasks.filter((k) => k.traineeId === t.id && k.month === month)} plan={plan} />}
       {step === 1 && <SessionsStep draft={draft} setDraft={setDraft} t={t} month={month} plan={plan} year={trainingYear(t, now)} placements={placements.filter((p) => p.traineeId === t.id)} />}
       {step === 2 && <StudyStep draft={draft} setDraft={setDraft} plan={plan} office={office} tasks={tasks} t={t} placements={placements} reports={reports} year={trainingYear(t, now)} />}
 
       {error && <p role="alert" className="mt-4 rounded-ui bg-risk-wash p-3 font-semibold text-risk">{error}</p>}
+      </div>
+      <ReportSide draft={draft} month={month} now={now} supervisor={supervisor?.name ?? "المشرف"} tasks={tasks.filter((k) => k.traineeId === t.id && k.month === month)} reports={reports.filter((r) => r.traineeId === t.id)} start={t.startDate ?? month} />
+      </div>
 
       <div className="fixed inset-x-0 bottom-16 z-20 border-t border-line bg-surface/95 backdrop-blur lg:bottom-0">
         <div className="gutter flex items-center justify-between gap-3 py-3 lg:ps-[calc(14rem+2rem)]">
@@ -143,24 +149,53 @@ type StepProps = { draft: MonthlyReport; setDraft: (r: MonthlyReport) => void };
 
 function TasksStep({ draft, setDraft, tasks, plan }: StepProps & { tasks: ReturnType<typeof useStore.getState>["tasks"]; plan: (typeof PLANS)[number] }) {
   const toggle = (id: string) => setDraft({ ...draft, taskIds: draft.taskIds.includes(id) ? draft.taskIds.filter((x) => x !== id) : [...draft.taskIds, id] });
+  const handed = tasks.filter((k) => k.status === "done" || k.status === "approved").map((k) => k.id);
+  const allHanded = handed.length > 0 && handed.every((id) => draft.taskIds.includes(id));
   return (
     <section aria-labelledby="s1">
-      <h2 id="s1" className="text-[18px] font-bold">ما المهام التي أنجزتها؟</h2>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 id="s1" className="text-[18px] font-bold">ما المهام التي أنجزتها؟</h2>
+          <p className="text-[14px] text-ink-2">مهام هذا الشهر من خطتك. المسلَّمة تُحتسب في بندها بعد اعتماد المشرف.</p>
+        </div>
+        {handed.length > 0 && (
+          <button type="button" className="btn btn-secondary btn-sm" disabled={allHanded}
+            onClick={() => setDraft({ ...draft, taskIds: Array.from(new Set([...draft.taskIds, ...handed])) })}>
+            <CheckCheck size={16} aria-hidden="true" /> {allHanded ? "حُدّدت كل المسلَّمة" : `حدّد المسلَّمة (${handed.length})`}
+          </button>
+        )}
+      </div>
       {tasks.length === 0 ? (
         <div className="mt-4"><EmptyState title="لا مهام مسندة لهذا الشهر" body="إن أنجزت عملًا من الخطة، اطلب من المشرف إسناده لك ليُحتسب." /></div>
       ) : (
-        <ul className="mt-4 flex flex-col gap-2">
+        <ul className="mt-4 grid gap-3 md:grid-cols-2">
           {tasks.map((k) => {
             const on = draft.taskIds.includes(k.id);
             const item = plan.items.find((i) => i.id === k.planItemId);
+            const cat = item ? CATEGORY[item.category] : CATEGORY.sessions;
+            const open = k.status === "assigned" || k.status === "in_progress";
             return (
               <li key={k.id}>
-                <label className={`card flex min-h-11 cursor-pointer items-start gap-3 p-4 ${on ? "border-primary bg-primary-wash" : ""}`}>
-                  <input type="checkbox" className="mt-1 size-5 shrink-0" checked={on} onChange={() => toggle(k.id)} />
-                  <span>
-                    <span className="block font-semibold">{k.title}</span>
-                    <span className="text-[13px] text-ink-2">يُحتسب في: {item?.title} · الموعد {dateLabel(k.due)}</span>
+                <label className={`card flex h-full cursor-pointer flex-col gap-3 p-4 transition-colors ${on ? "border-primary bg-primary-wash/60 shadow-[inset_0_0_0_1px_var(--color-primary)]" : "hover:border-ink-3/40"}`}>
+                  <span className="flex items-start gap-3">
+                    <IconBadge icon={cat.icon} tone={cat.tone} size={32} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold leading-snug">{k.title}</span>
+                      <span className="text-[13px] text-ink-2">{item?.title}</span>
+                    </span>
+                    <input type="checkbox" className="mt-1 size-5 shrink-0 accent-[var(--color-primary)]" checked={on} onChange={() => toggle(k.id)} aria-label={`أنجزت: ${k.title}`} />
                   </span>
+                  {k.submission?.note && (
+                    <span className="rounded-ui bg-bg px-3 py-2 text-[13px] text-ink-2">
+                      {k.submission.note}
+                      {k.submission.file && <span className="mt-1 flex items-center gap-1 text-ink-3"><Paperclip size={13} aria-hidden="true" /><span dir="ltr">{k.submission.file}</span></span>}
+                    </span>
+                  )}
+                  <span className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line-soft pt-2 text-[12.5px] text-ink-3">
+                    <span>الموعد <span className="num">{dateLabel(k.due)}</span></span>
+                    <Chip tone={k.status === "approved" ? "ok" : k.status === "done" ? "info" : "warn"}>{TASK_STATUS_LABEL[k.status]}</Chip>
+                  </span>
+                  {open && on && <span className="text-[12.5px] text-warn">لم تسلّمها بعد في «خططي ومهامي». سلّمها ليراها المشرف مع التقرير.</span>}
                 </label>
               </li>
             );
@@ -168,6 +203,80 @@ function TasksStep({ draft, setDraft, tasks, plan }: StepProps & { tasks: Return
         </ul>
       )}
     </section>
+  );
+}
+
+const STATE_TILE: Record<string, { cls: string; word: string }> = {
+  approved: { cls: "bg-primary text-white", word: "معتمد" },
+  submitted: { cls: "bg-info-wash text-info border border-info/30", word: "مرسل" },
+  returned: { cls: "bg-warn-wash text-warn border border-warn/30", word: "أُعيد" },
+  draft: { cls: "bg-bg text-ink-2 border border-dashed border-line", word: "مسودة" },
+  missing: { cls: "bg-risk-wash text-risk border border-risk/30", word: "لم يُرسل" },
+};
+
+function ReportSide({ draft, month, now, supervisor, tasks, reports, start }: {
+  draft: MonthlyReport; month: string; now: Date; supervisor: string; tasks: { id: string }[]; reports: MonthlyReport[]; start: string;
+}) {
+  const day = now.getUTCDate();
+  const by = { confirmed: 0, review: 0, unavailable: 0 } as Record<string, number>;
+  draft.sessions.forEach((s) => { if (s.check) by[s.check] = (by[s.check] ?? 0) + 1; });
+  const hours = draft.study.reduce((a, s) => a + s.hours, 0);
+  const firstMonth = start.slice(0, 7);
+  const months = Array.from({ length: 6 }, (_, i) => addMonths(month, i - 5)).filter((m) => m >= firstMonth);
+  const total = draft.sessions.length || 1;
+  return (
+    <aside className="lg:sticky lg:top-4 lg:self-start" aria-label="ملخص التقرير">
+      <div className="card overflow-hidden">
+        <div className="border-b border-line bg-sand px-4 py-3">
+          <p className="text-[12px] text-ink-3">يُرسل قبل</p>
+          <p className="font-bold"><span className="num">{REPORT_DUE_DAY}</span> {monthName(addMonths(month, 1))}</p>
+          <div className="mt-2 flex gap-[3px]" aria-hidden="true">
+            {Array.from({ length: REPORT_DUE_DAY }, (_, i) => (
+              <span key={i} className={`h-1.5 flex-1 rounded-[2px] ${i < day ? (REPORT_DUE_DAY - day <= 2 ? "bg-warn" : "bg-brick") : "bg-line"}`} />
+            ))}
+          </div>
+          <p className="mt-1 text-[12px] text-ink-2">مضى <span className="num">{Math.min(day, REPORT_DUE_DAY)}</span> من <span className="num">{REPORT_DUE_DAY}</span> أيام</p>
+        </div>
+        <dl className="divide-y divide-line-soft text-[14px]">
+          <div className="flex items-center justify-between px-4 py-2.5"><dt className="text-ink-2">المهام المحددة</dt><dd className="num font-bold">{draft.taskIds.length}<span className="font-normal text-ink-3"> / {tasks.length}</span></dd></div>
+          <div className="px-4 py-2.5">
+            <div className="flex items-center justify-between"><dt className="text-ink-2">الجلسات</dt><dd className="num font-bold">{draft.sessions.length}</dd></div>
+            {draft.sessions.length > 0 && (
+              <>
+                <div className="mt-2 flex h-2 overflow-hidden rounded-full bg-line" aria-hidden="true">
+                  <span className="bg-ok" style={{ width: `${(by.confirmed / total) * 100}%` }} />
+                  <span className="bg-warn" style={{ width: `${(by.review / total) * 100}%` }} />
+                  <span className="bg-ink-3/50" style={{ width: `${(by.unavailable / total) * 100}%` }} />
+                </div>
+                <p className="mt-1.5 text-[12px] text-ink-3">مؤكَّد <span className="num">{by.confirmed}</span> · مراجعة <span className="num">{by.review}</span> · غير متاحة <span className="num">{by.unavailable}</span></p>
+              </>
+            )}
+          </div>
+          <div className="flex items-center justify-between px-4 py-2.5"><dt className="text-ink-2">ساعات الدراسة</dt><dd className="num font-bold">{hours}</dd></div>
+          <div className="px-4 py-2.5"><dt className="text-ink-2">يذهب إلى</dt><dd className="font-semibold">{supervisor} <span className="font-normal text-ink-3">ثم تطّلع الهيئة على التحقق</span></dd></div>
+        </dl>
+      </div>
+      {months.length > 1 && (
+        <div className="card mt-3 p-4">
+          <p className="mb-2 text-[13px] font-bold">تقاريرك السابقة</p>
+          <ol className="grid grid-cols-3 gap-1.5">
+            {months.map((m) => {
+              const r = m === month ? draft : reports.find((x) => x.month === m);
+              const key = r ? r.status : m === month ? "draft" : "missing";
+              const st = STATE_TILE[key];
+              return (
+                <li key={m} title={`${monthLabel(m)}: ${st.word}`} className={`rounded-[6px] px-2 py-1.5 text-center ${st.cls} ${m === month ? "ring-2 ring-brick ring-offset-1" : ""}`}>
+                  <span className="block text-[12px] font-semibold">{monthName(m)}</span>
+                  <span className="block text-[10.5px] opacity-80">{st.word}</span>
+                </li>
+              );
+            })}
+          </ol>
+          <p className="mt-2 text-[12px] text-ink-3">المحاط بإطار هو هذا التقرير.</p>
+        </div>
+      )}
+      <SourceTag source="najiz" />
+    </aside>
   );
 }
 

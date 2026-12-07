@@ -90,8 +90,11 @@ describe("two-year curriculum", () => {
     expect(cov.complete).toBe(false);
   });
   it("suggests only opted-in host offices in the same city with a free hosting place", () => {
-    expect(hostOffices("criminal", "جدة", OFFICES, "o1", PLACEMENTS).map((o) => o.id)).toEqual(["o2", "o5"]);
-    const full = [...PLACEMENTS, { ...PLACEMENTS[1], id: "x1" }, { ...PLACEMENTS[1], id: "x2" }];
+    // pl4 (seed, 7 Dec) fills o5's third place; without it o5 has one free place.
+    const base = PLACEMENTS.filter((p) => p.id !== "pl4");
+    expect(hostOffices("criminal", "جدة", OFFICES, "o1", base).map((o) => o.id)).toEqual(["o2", "o5"]);
+    expect(hostOffices("criminal", "جدة", OFFICES, "o1", PLACEMENTS).map((o) => o.id)).toEqual(["o2"]);
+    const full = [...base, { ...PLACEMENTS[1], id: "x1" }, { ...PLACEMENTS[1], id: "x2" }];
     expect(hostOffices("criminal", "جدة", OFFICES, "o1", full).map((o) => o.id)).toEqual(["o2"]);
     const notOptedIn = OFFICES.map((o) => ({ ...o, hosting: undefined }));
     expect(hostOffices("criminal", "جدة", notOptedIn, "o1")).toEqual([]);

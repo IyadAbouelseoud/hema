@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type {
-  AuditEntry, Contact, Inspection, Invitation, Justification, LicenceApplication, MatchRound, Message, MonthlyReport, Placement, Thread,
+  AuditEntry, Circular, Contact, OfficeHearing, SupportRequest, Inspection, Invitation, Justification, LicenceApplication, MatchRound, MonthlyReport, Placement, Message, Thread,
   Role, Seat, SessionClaim, Task, Trainee,
 } from "@/lib/domain/types";
 import * as seed from "@/lib/data/seed";
@@ -27,6 +27,9 @@ export interface DataState {
   audit: AuditEntry[];
   threads: Thread[];
   messages: Message[];
+  circulars: Circular[];
+  requests: SupportRequest[];
+  hearings: OfficeHearing[];
 }
 
 const initial = (): DataState => structuredClone({
@@ -34,6 +37,7 @@ const initial = (): DataState => structuredClone({
   justifications: seed.JUSTIFICATIONS, contacts: seed.CONTACTS,
   inspections: seed.INSPECTIONS, placements: seed.PLACEMENTS, invitations: seed.INVITATIONS, matchRounds: seed.MATCH_ROUNDS,
   savedSeats: {}, licenceApps: seed.LICENCE_APPS, seatCalls: [], audit: [], threads: seed.THREADS, messages: seed.MESSAGES,
+  circulars: seed.CIRCULARS, requests: seed.REQUESTS, hearings: seed.OFFICE_HEARINGS,
 });
 
 interface Actions {
@@ -63,6 +67,11 @@ interface Actions {
   updateThread: (id: string, patch: Partial<Thread>) => void;
   addMessage: (m: Message) => void;
   updateSessions: (patches: { reportId: string; sessionId: string; patch: Partial<SessionClaim> }[]) => void;
+  markCircularRead: (id: string, accountId: string, at: string) => void;
+  addCircular: (c: Circular) => void;
+  addRequest: (r: SupportRequest) => void;
+  addRequestEvent: (id: string, e: SupportRequest["events"][number]) => void;
+  setHearingTrainees: (ref: string, traineeIds: string[]) => void;
   log: (x: { actor: string; role: Role; action: string; refId: string; payload: unknown }) => Promise<void>;
 }
 
@@ -118,10 +127,15 @@ export const useStore = create<DataState & Actions>()(persist((set, get) => ({
       return { ...r, sessions: r.sessions.map((x) => { const p = mine.find((y) => y.sessionId === x.id); return p ? { ...x, ...p.patch } : x; }) };
     }),
   })),
+  markCircularRead: (id, accountId, at) => set((s) => ({ circulars: s.circulars.map((c) => c.id === id && !c.readBy[accountId] ? { ...c, readBy: { ...c.readBy, [accountId]: at } } : c) })),
+  addCircular: (c) => set((s) => ({ circulars: [c, ...s.circulars] })),
+  addRequest: (r) => set((s) => ({ requests: [r, ...s.requests] })),
+  addRequestEvent: (id, e) => set((s) => ({ requests: s.requests.map((r) => r.id !== id ? r : { ...r, events: [...r.events, e], status: e.status ?? r.status }) })),
+  setHearingTrainees: (ref, traineeIds) => set((s) => ({ hearings: s.hearings.map((h) => h.ref === ref ? { ...h, traineeIds } : h) })),
   log: async (x) => {
     const audit = await appendEntry(get().audit, { ...x, at: new Date().toISOString() });
     set({ audit });
   },
-}), { name: "bunyan-data-v8" }));
+}), { name: "bunyan-data-v9" }));
 
 export const initialData = initial;

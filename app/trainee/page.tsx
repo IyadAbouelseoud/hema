@@ -11,6 +11,7 @@ import { passportFor } from "@/lib/passport";
 import { CoverageList } from "@/components/coverage";
 import type { Trainee } from "@/lib/domain/types";
 import { Avatar, BrickBar, Chip, EmptyState, IconBadge, Meter, NextStep, PageHeader, Ring, Section, SourceTag, Stat } from "@/components/ui";
+import { CircularStrip } from "@/components/center";
 import { isReady } from "@/components/shell/nav";
 
 export default function TraineeHome() {
@@ -22,7 +23,7 @@ export default function TraineeHome() {
 }
 
 function TrainingHome({ t }: { t: Trainee }) {
-  const { reports, tasks, placements, licenceApps } = useStore();
+  const { reports, tasks, placements, licenceApps, hearings: allHearings } = useStore();
   const toSign = placements.filter((p) => p.traineeId === t.id && p.status === "proposed" && !p.agreement?.trainee);
   const now = appNow();
   const office = OFFICES.find((o) => o.id === t.officeId);
@@ -41,7 +42,11 @@ function TrainingHome({ t }: { t: Trainee }) {
   const progress = plan ? planProgress(plan, myTasks, mine) : [];
   const open = myTasks.filter((k) => k.status === "assigned" || k.status === "in_progress").sort((a, b) => taskDeadline(a).getTime() - taskDeadline(b).getTime());
   const waiting = myTasks.filter((k) => k.status === "done");
-  const hearings = najiz.upcoming(t.id, isoDay(now));
+  // One source for hearings: the office registers the trainee on the sessions calendar, and that feeds this page too.
+  const fromNajiz = najiz.upcoming(t.id, isoDay(now));
+  const hearings = allHearings.filter((h) => h.traineeIds.includes(t.id) && h.date >= isoDay(now))
+    .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))
+    .map((h) => fromNajiz.find((x) => x.ref === h.ref) ?? { ...h, traineeId: t.id, role: "assisting" as const, planItemId: "" });
   const overdue = open.filter((k) => deadline(k, now).state === "overdue").length;
 
   const reportSent = openReport && (openReport.status === "submitted" || openReport.status === "approved");
@@ -60,6 +65,7 @@ function TrainingHome({ t }: { t: Trainee }) {
           {licensing ? <Link href="/trainee/licence" className="btn btn-accent"><Landmark size={16} aria-hidden="true" /> طلب الرخصة</Link>
             : !reportSent && isReady("/trainee/report") && <Link href="/trainee/report" className="btn btn-primary"><FileText size={16} aria-hidden="true" /> {returned ? "عدّل التقرير" : "رفع التقرير"}</Link>}
         </>} />
+      <CircularStrip />
 
       {licensing && (
         <div className="panel-deep mb-4 flex flex-wrap items-center gap-5 p-5">
@@ -80,7 +86,7 @@ function TrainingHome({ t }: { t: Trainee }) {
               <h2 id="week" className="text-[17px] font-bold">أسبوعان أمامك</h2>
               <p className="text-[13px] text-white/65"><span className="num">{open.length}</span> مهام مفتوحة · <span className="num">{hearings.length}</span> جلسات في ناجز{overdue ? <> · <span className="font-semibold text-[#F3A79F]"><span className="num">{overdue}</span> متأخرة</span></> : null}</p>
             </div>
-            <Link href="/trainee/plan" className="btn btn-ghost-light btn-sm">كل المهام <ArrowLeft size={14} aria-hidden="true" /></Link>
+            <div className="flex gap-1.5"><Link href="/trainee/calendar" className="btn btn-ghost-light btn-sm">التقويم الكامل</Link><Link href="/trainee/plan" className="btn btn-ghost-light btn-sm">كل المهام <ArrowLeft size={14} aria-hidden="true" /></Link></div>
           </div>
           <WeekStrip tasks={myTasks} hearings={hearings} now={now} dark />
         </section>

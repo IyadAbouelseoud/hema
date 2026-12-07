@@ -393,6 +393,54 @@ export interface TrackModule {
 /** Derived, never stored. */
 export type EscalationStage = "on_track" | "late" | "justification_requested" | "paused" | "referred";
 
+/** A circular the authority publishes to trainees, offices or both. Recipients confirm they have read it. */
+export type CircularAudience = "trainee" | "office" | "all";
+export interface Circular {
+  id: string;
+  no: string;
+  title: string;
+  body: string;
+  audience: CircularAudience;
+  publishedAt: string;
+  /** Article or decision the circular rests on, quoted as a fact. */
+  basis?: string;
+  /** What the recipient has to do, if anything, and by when. */
+  action?: { text: string; by?: string };
+  /** accountId → ISO time the account confirmed reading. */
+  readBy: Record<string, string>;
+}
+
+/** A request or inquiry a trainee or office sends to the authority. Not a complaint channel about a person. */
+export type RequestCategory = "plan" | "report" | "placement" | "licence" | "account" | "other";
+export type RequestStatus = "open" | "in_review" | "needs_info" | "closed";
+export interface RequestEvent { at: string; by: string; role: Role; text: string; status?: RequestStatus }
+export interface SupportRequest {
+  id: string;
+  no: string;
+  accountId: string;
+  fromName: string;
+  fromRole: Role;
+  category: RequestCategory;
+  subject: string;
+  createdAt: string;
+  /** Response due date (YYYY-MM-DD), from REQUEST_SLA_DAYS in rules. */
+  dueBy: string;
+  status: RequestStatus;
+  events: RequestEvent[];
+}
+
+/** Office hearing on Najiz with the trainees the supervisor registered to attend. */
+export interface OfficeHearing {
+  ref: string;
+  officeId: string;
+  date: string;
+  time: string;
+  court: string;
+  circuit: string;
+  caseType: PracticeArea;
+  traineeIds: string[];
+}
+
 /**
  * Correspondence between the authority, the trainee and the office (added 7 Dec, UX pass 2).
  * A thread carries one request: a justification for missing reports, evidence for unverified sessions, an agreement, or a plain message.

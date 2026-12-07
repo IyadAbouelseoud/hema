@@ -73,6 +73,13 @@ Driver opens https://hema-sigma-one.vercel.app on a laptop, browser zoom 110%, d
 > «نبدأ بمدينة واحدة ودورة مطابقة واحدة. ثم نوسع.
 > ومستقبلًا: نقترح أن تُصرف مكافأة التدريب مباشرة من الهيئة للمتدرب عبر مُدد، لا من المكتب. عندها لا يملك أحد ورقة ضغط على أجر المتدرب.»
 
+### Future plan: AI features (pitch only, not built, never on the site)
+Decided 7 Dec 2026: no new AI features in the build. These ideas came from the «منصة محامي» review and stay in the pitch roadmap. Every one keeps the rule: AI suggests, a person decides.
+- **Circular digest per role:** a short «ما الذي يتغيّر عليك» line under each circular, written for trainees or offices. The authority edits and approves it before it goes out.
+- **Request triage:** sort incoming requests to the right team and draft a reply from past answers. A staff member reads, edits and sends; nothing closes by itself.
+- **Hearing suggestions for the supervisor:** point to the trainee whose plan most needs an unstaffed hearing's case type. The supervisor registers the trainee in Najiz.
+- **Legal library search:** plain-language search over the Advocacy Law, its executive regulation and circulars, with each answer linked to the article it rests on.
+
 ## 7. Close (9:00–10:00)
 
 > «الأنظمة موجودة. ما كان ناقصًا هو البديل. مِراس يجعل الفرصة متاحة، والتأهيل أسرع، والإشراف حقيقيًا، والرخصة في مكان واحد.

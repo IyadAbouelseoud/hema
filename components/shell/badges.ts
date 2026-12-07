@@ -5,6 +5,7 @@ import type { DataState } from "@/lib/store";
 import { OFFICES, PLANS, SUPERVISORS } from "@/lib/data/seed";
 import { REPORT_DUE_DAY, addMonths, agreementReady, deadline, escalation, monthKey, trainingYear, yearOneCoverage } from "@/lib/domain/rules";
 import { awaiting } from "@/lib/threads";
+import { circularsFor } from "@/lib/domain/rules";
 
 export interface Badge { n: number; urgent?: boolean }
 
@@ -22,7 +23,10 @@ export function visibleThreads(account: Account, s: DataState) {
 export function navBadges(account: Account, s: DataState, now: Date): Record<string, Badge> {
   const out: Record<string, Badge> = {};
   const put = (href: string, n: number, urgent = false) => { if (n > 0) out[href] = { n, urgent }; };
-  const msgs = visibleThreads(account, s).filter((t) => awaiting(t, s.messages, account.role)).length;
+  const reqs = account.role === "authority" ? s.requests.filter((r) => r.status === "open").length
+    : s.requests.filter((r) => r.accountId === account.id && r.status === "needs_info").length;
+  const msgs = visibleThreads(account, s).filter((t) => awaiting(t, s.messages, account.role)).length + reqs;
+  if (account.role === "trainee" || account.role === "office") put(`/${account.role}/circulars`, circularsFor(s.circulars, account.role).filter((c) => !c.readBy[account.id]).length);
 
   if (account.role === "trainee") {
     const t = s.trainees.find((x) => x.id === account.refId);

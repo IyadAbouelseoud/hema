@@ -6,6 +6,7 @@ import { appNow, useAccount } from "@/lib/session";
 import { OFFICES, PLANS, SUPERVISORS } from "@/lib/data/seed";
 import { ESCALATION_LABEL, dateLabel, deadline, escalation, hostName, monthLabel, trainingYear, yearOneCoverage, AREA_LABEL } from "@/lib/domain/rules";
 import { Avatar, Chip, IconBadge, Meter, PageHeader, Section, STAGE_TONE, Stat } from "@/components/ui";
+import { CircularStrip } from "@/components/center";
 import { isReady } from "@/components/shell/nav";
 
 
@@ -39,6 +40,7 @@ export default function OfficeHome() {
           {isReady("/office/registry") && <Link href="/office/registry" className="btn btn-secondary"><Search size={16} aria-hidden="true" /> البحث في السجل</Link>}
           <Link href="/office/tasks?new=1" className="btn btn-primary"><ListTodo size={16} aria-hidden="true" /> مهمة جديدة</Link>
         </>} />
+      <CircularStrip />
 
       <div className="kpis">
         <Stat tone={waiting.length ? "warn" : undefined} label="بانتظار اعتمادك" value={waiting.length} source="تقارير شهرية مرسلة" href="/office/trainees" />

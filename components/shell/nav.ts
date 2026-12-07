@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   Briefcase, Layers, ClipboardCheck, FileText, Home, Landmark, LayoutDashboard, ListChecks, ListTodo, MapPinned, Search,
-  Shuffle, UserRound, Users, History, GraduationCap, Stamp, MessagesSquare,
+  Shuffle, UserRound, Users, History, GraduationCap, Stamp, MessagesSquare, Bell, CalendarDays,
 } from "lucide-react";
 import type { Role, TraineeStage } from "@/lib/domain/types";
 
@@ -27,7 +27,9 @@ export const NAV: Record<Role, NavItem[]> = {
     { href: "/trainee/readiness", group: "مسيرتي", label: "مسار الجاهزية", short: "الجاهزية", icon: GraduationCap, ready: true, stages: ["graduate"] },
     { href: "/trainee/plan", group: "عملي", label: "خطتي ومهامي", short: "خطتي", icon: ListTodo, ready: true, stages: ["training", "licensing", "licensed"] },
     { href: "/trainee/report", group: "عملي", label: "التقرير الشهري", short: "التقرير", icon: FileText, ready: true, stages: ["training"] },
-    { href: "/trainee/messages", group: "عملي", label: "الرسائل", icon: MessagesSquare, ready: true, stages: ["training", "licensing"] },
+    { href: "/trainee/calendar", group: "عملي", label: "جدول الجلسات", short: "الجلسات", icon: CalendarDays, ready: true, stages: ["training", "licensing"] },
+    { href: "/trainee/messages", group: "التواصل مع الهيئة", label: "الرسائل والطلبات", short: "الرسائل", icon: MessagesSquare, ready: true },
+    { href: "/trainee/circulars", group: "التواصل مع الهيئة", label: "التعاميم", icon: Bell, ready: true },
     { href: "/trainee/licence", group: "مسيرتي", label: "الرخصة", icon: Landmark, ready: true },
     { href: "/trainee/profile", group: "مسيرتي", label: "سجلّي المهني", short: "سجلّي", icon: UserRound, ready: true },
   ],
@@ -35,18 +37,21 @@ export const NAV: Record<Role, NavItem[]> = {
     { href: "/office", group: "المتابعة", label: "الرئيسية", icon: Home, ready: true },
     { href: "/office/trainees", group: "المتابعة", label: "المتدربون والتقارير", short: "المتدربون", icon: Users, ready: true },
     { href: "/office/tasks", group: "المتابعة", label: "المهام والخطة", short: "المهام", icon: ListTodo, ready: true },
-    { href: "/office/messages", group: "المتابعة", label: "الرسائل", icon: MessagesSquare, ready: true },
+    { href: "/office/calendar", group: "المتابعة", label: "جدول الجلسات", short: "الجلسات", icon: CalendarDays, ready: true },
     { href: "/office/seats", group: "التوظيف", label: "المقاعد والمطابقة", short: "المقاعد", icon: ListChecks, ready: true },
     { href: "/office/registry", group: "التوظيف", label: "البحث في السجل", short: "السجل", icon: Search, ready: true },
+    { href: "/office/messages", group: "التواصل مع الهيئة", label: "الرسائل والطلبات", short: "الرسائل", icon: MessagesSquare, ready: true },
+    { href: "/office/circulars", group: "التواصل مع الهيئة", label: "التعاميم", icon: Bell, ready: true },
   ],
   authority: [
     { href: "/authority", group: "المتابعة اليومية", label: "نظرة عامة", short: "الرئيسية", icon: LayoutDashboard, ready: true },
     { href: "/authority/reports", group: "المتابعة اليومية", label: "التقارير والتحقق", short: "التقارير", icon: ClipboardCheck, ready: true },
     { href: "/authority/escalations", group: "المتابعة اليومية", label: "المتابعة والتفتيش", short: "المتابعة", icon: MapPinned, ready: true },
-    { href: "/authority/messages", group: "المتابعة اليومية", label: "المراسلات", icon: MessagesSquare, ready: true },
+    { href: "/authority/messages", group: "المتابعة اليومية", label: "المراسلات والطلبات", short: "المراسلات", icon: MessagesSquare, ready: true },
     { href: "/authority/match", group: "تنظيم التدريب", label: "المقاعد والطاقة", short: "المقاعد", icon: Shuffle, ready: true },
     { href: "/authority/coverage", group: "تنظيم التدريب", label: "التأسيس الشامل", short: "التأسيس", icon: Layers, ready: true },
     { href: "/authority/licences", group: "تنظيم التدريب", label: "طلبات الرخصة", short: "الرخص", icon: Stamp, ready: true },
+    { href: "/authority/circulars", group: "تنظيم التدريب", label: "التعاميم", icon: Bell, ready: true },
   ],
   inspector: [
     { href: "/inspector", group: "الزيارات", label: "زياراتي", icon: MapPinned, ready: true },

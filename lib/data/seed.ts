@@ -4,6 +4,7 @@ import type {
   MonthlyReport, Office, Placement, Plan, PracticeArea, Seat, SessionClaim, Supervisor, Task, Trainee, TrackModule,
 } from "@/lib/domain/types";
 import type { NajizSessionRecord } from "@/lib/domain/rules";
+import type { Attachment } from "@/lib/domain/types";
 import { addMonths, conflictCheck } from "@/lib/domain/rules";
 
 export const ACCOUNTS: Account[] = [
@@ -442,4 +443,22 @@ export const OFFICE_HEARINGS: OfficeHearing[] = [
   { ref: "JD-4471-22650", officeId: "o1", date: "2026-12-09", time: "09:30", court: "المحكمة التجارية بجدة", circuit: "الدائرة التجارية الأولى", caseType: "commercial", traineeIds: [] },
   { ref: "JD-4471-22777", officeId: "o1", date: "2026-12-15", time: "12:00", court: "المحكمة العامة بجدة", circuit: "الدائرة العقارية", caseType: "real_estate", traineeIds: [] },
   { ref: "JD-4471-23102", officeId: "o1", date: "2026-12-22", time: "10:00", court: "محكمة التنفيذ بجدة", circuit: "دائرة التنفيذ الأولى", caseType: "enforcement", traineeIds: [] },
+];
+
+/** Files already on record. The text is what the viewer shows; the bytes of seeded files are not stored in the browser. */
+export const ATTACHMENTS: Attachment[] = [
+  { id: "at-k1-1", docId: "doc-k1", refId: "task:k1", name: "لائحة-اعتراض.pdf", size: 182_400, mime: "application/pdf", version: 1, by: "نورة القحطاني", role: "trainee", at: "2026-11-15T09:40:00Z", note: "المسودة الأولى", status: "returned", reviewedBy: "خالد المالكي", reviewedAt: "2026-11-16T07:30:00Z", reviewNote: "أضف سوابق الدائرة التجارية الثالثة في الدفع الثاني.",
+    excerpt: "لائحة اعتراض\nعلى الحكم الصادر في الدعوى التجارية المقامة من مؤسسة البناء الحديث\n\nأولًا: الوقائع\nأقامت المدعية دعواها تطالب بقيمة أعمال توريد لم تُنفَّذ وفق العقد...\n\nثانيًا: أسباب الاعتراض\n1. الخطأ في تكييف العلاقة التعاقدية.\n2. عدم الالتفات إلى محضر الاستلام." },
+  { id: "at-k1-2", docId: "doc-k1", refId: "task:k1", name: "لائحة-اعتراض.pdf", size: 214_900, mime: "application/pdf", version: 2, by: "نورة القحطاني", role: "trainee", at: "2026-11-17T11:20:00Z", note: "أضفت سوابق الدائرة التجارية الثالثة.", status: "submitted",
+    excerpt: "لائحة اعتراض\nعلى الحكم الصادر في الدعوى التجارية المقامة من مؤسسة البناء الحديث\n\nأولًا: الوقائع\nأقامت المدعية دعواها تطالب بقيمة أعمال توريد لم تُنفَّذ وفق العقد...\n\nثانيًا: أسباب الاعتراض\n1. الخطأ في تكييف العلاقة التعاقدية.\n2. عدم الالتفات إلى محضر الاستلام.\n3. استقرت الدائرة التجارية الثالثة على أن محضر الاستلام الموقّع قرينة على التنفيذ." },
+  { id: "at-k9-1", docId: "doc-k9", refId: "task:k9", name: "عقد-توريد-v1.docx", size: 48_300, mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", version: 1, by: "نورة القحطاني", role: "trainee", at: "2026-12-05T12:30:00Z", note: "ثلاث نقاط تحتاج قرارك (مذكورة في الصفحة الأخيرة).", status: "submitted",
+    excerpt: "عقد توريد\n\nالمادة 1: محل العقد\nيلتزم المورّد بتوريد المواد المبينة في الملحق (أ) وفق المواصفات المتفق عليها.\n\nالمادة 4: مدة التوريد\n[نقطة للقرار: هل تُحسب المدة من توقيع العقد أم من أمر الشراء؟]\n\nالمادة 9: غرامة التأخير\n[نقطة للقرار: سقف الغرامة 10% أم 15%؟]" },
+  { id: "at-lic-t10-1", docId: "doc-lic-t10-deg", refId: "licence:t10", name: "شهادة-البكالوريوس.pdf", size: 412_000, mime: "application/pdf", version: 1, by: "ماجد الشهراني", role: "trainee", at: "2026-11-20T09:10:00Z", note: "مصدّقة من الجامعة.", status: "submitted",
+    excerpt: "شهادة البكالوريوس\n\nتشهد كلية الحقوق بأن الطالب ماجد الشهراني أتمّ متطلبات درجة البكالوريوس في القانون بتقدير جيد جدًا مرتفع.\n\nتاريخ التخرج: 2024" },
+  { id: "at-m2-1", docId: "doc-m2", refId: "message:m2", name: "خطاب-المكتب-2026-10.pdf", size: 96_100, mime: "application/pdf", version: 1, by: "منيرة الدوسري", role: "office", at: "2026-11-14T11:05:00Z", status: "submitted",
+    excerpt: "خطاب مسجّل\nالتاريخ: 12 أكتوبر 2026\n\nنفيدكم بأنكم لم تحضروا إلى المكتب منذ 18 سبتمبر 2026، ونأمل التواصل معنا خلال سبعة أيام من تاريخه لتنظيم استمرار التدريب." },
+  { id: "at-pl2-1", docId: "doc-pl2", refId: "placement:pl2", name: "اتفاقية-التدريب-التكميلي.pdf", size: 131_000, mime: "application/pdf", version: 1, by: "ريم السبيعي", role: "authority", at: "2026-10-25T10:00:00Z", status: "approved", reviewedBy: "ريم السبيعي", reviewedAt: "2026-10-28T10:00:00Z",
+    excerpt: "اتفاقية تدريب تكميلي ثلاثية\nالمكتب الأصلي، المكتب المضيف، المتدرب\n\nيبقى المكتب الأصلي صاحب العمل ويصرف المكافأة. يوقّع المشرف المضيف على الجلسات المحضورة. يلتزم المتدرب بالسرية." },
+  { id: "at-v-o2-1", docId: "doc-v-o2", refId: "inspection:v-o2", name: "محضر-الزيارة.pdf", size: 77_500, mime: "application/pdf", version: 1, by: "ياسر البقمي", role: "inspector", at: "2026-09-20T13:00:00Z", status: "approved", reviewedBy: "ريم السبيعي", reviewedAt: "2026-09-22T09:00:00Z",
+    excerpt: "محضر زيارة ميدانية\nالمكتب: شركة مِرسال للمحاماة والاستشارات\nالتاريخ: 20 سبتمبر 2026\n\nالملاحظة: سجل المشرف لا يذكر المتدربين بالاسم في جلسات أغسطس." },
 ];

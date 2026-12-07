@@ -2,7 +2,9 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { Check, CornerDownLeft, FileUp, Gavel, Paperclip, Play, Undo2 } from "lucide-react";
+import { Check, CornerDownLeft, FileUp, Gavel, Play, Undo2 } from "lucide-react";
+import { PlanTrack } from "@/components/progress";
+import { Attachments, useAttachmentCount } from "@/components/attachments";
 import { useStore } from "@/lib/store";
 import { appNow, useAccount } from "@/lib/session";
 import { PLANS, SUPERVISORS } from "@/lib/data/seed";
@@ -12,7 +14,7 @@ import {
   planProgress, taskDeadline, trainingYear,
 } from "@/lib/domain/rules";
 import type { Plan, Task, Trainee } from "@/lib/domain/types";
-import { CHECK_TONE, Chip, EmptyState, IconBadge, Meter, PageHeader, Section } from "@/components/ui";
+import { CHECK_TONE, Chip, EmptyState, IconBadge, PageHeader, Section } from "@/components/ui";
 import { DeadlineChip, TimeBar, WeekStrip, dueText } from "@/components/deadlines";
 import { CATEGORY } from "@/components/plan-icons";
 
@@ -93,6 +95,8 @@ function TaskCard({ k, t, plan, highlight }: { k: Task; t: Trainee; plan: Plan; 
   const [handing, setHanding] = useState(false);
   const [note, setNote] = useState("");
   const [file, setFile] = useState("");
+  const account = useAccount();
+  const hasFiles = useAttachmentCount(`task:${k.id}`) > 0;
   const sup = SUPERVISORS.find((s) => s.id === t.supervisorId)?.name ?? "المشرف";
 
   const start = () => { updateTask(k.id, { status: "in_progress", startedAt: now.toISOString() }); void log({ actor: t.name, role: "trainee", action: "بدء العمل على مهمة", refId: k.id, payload: {} }); };
@@ -121,9 +125,10 @@ function TaskCard({ k, t, plan, highlight }: { k: Task; t: Trainee; plan: Plan; 
       {(k.status === "assigned" || k.status === "in_progress") && <div className="mt-2"><TimeBar task={k} now={now} /></div>}
       {k.najizRef && <p className="mt-2 flex items-center gap-1.5 text-[12px] text-primary"><Gavel size={13} aria-hidden="true" /> جلسة في ناجز <span className="num" dir="ltr">{k.najizRef}</span></p>}
       {k.submission && k.status !== "assigned" && k.status !== "in_progress" && (
-        <p className="mt-2 border-t border-line-soft pt-2 text-[12.5px] text-ink-2">{k.submission.note}{k.submission.file && <span className="mt-1 flex items-center gap-1 text-ink-3"><Paperclip size={12} aria-hidden="true" />{k.submission.file}</span>}
+        <p className="mt-2 border-t border-line-soft pt-2 text-[12.5px] text-ink-2">{k.submission.note}
           {late && <span className="mt-1 block text-warn">سُلّمت بعد الموعد</span>}</p>
       )}
+      {account && k.status !== "assigned" && !handing && hasFiles && <div className="mt-2"><Attachments refId={`task:${k.id}`} account={account} canUpload={k.status !== "approved"} title="ملفات التسليم" /></div>}
 
       {k.status === "assigned" && <button type="button" className="btn btn-soft btn-sm mt-3 w-full" onClick={start}><Play size={14} aria-hidden="true" /> ابدأ العمل</button>}
       {k.status === "in_progress" && !handing && <button type="button" className="btn btn-primary btn-sm mt-3 w-full" onClick={() => setHanding(true)}><FileUp size={14} aria-hidden="true" /> سلّم المهمة</button>}
@@ -131,10 +136,7 @@ function TaskCard({ k, t, plan, highlight }: { k: Task; t: Trainee; plan: Plan; 
         <div className="mt-3 space-y-2 border-t border-line-soft pt-3">
           <label className="block text-[12.5px] font-semibold">ما الذي سلّمته؟
             <textarea className="field mt-1 min-h-16 py-2 text-[13.5px]" value={note} onChange={(e) => setNote(e.target.value)} placeholder="مثال: المسودة الأولى، وفيها نقطتان تحتاجان رأيك." /></label>
-          <label className="flex min-h-10 cursor-pointer items-center gap-2 rounded-ui border border-dashed border-line px-3 text-[12.5px] text-ink-2 hover:border-primary">
-            <Paperclip size={14} aria-hidden="true" /> {file || "أرفق ملفًا (اختياري)"}
-            <input type="file" className="sr-only" onChange={(e) => setFile(e.target.files?.[0]?.name ?? "")} />
-          </label>
+          {account && <Attachments refId={`task:${k.id}`} account={account} canUpload title="ملفات التسليم" hint="المسودة أو المذكرة أو صورة المستند، حتى 15 MB" onAttached={(a) => setFile(a.name)} />}
           <div className="flex gap-2">
             <button type="button" className="btn btn-primary btn-sm flex-1" disabled={note.trim().length < 3} onClick={hand}><Check size={14} aria-hidden="true" /> أرسل إلى {sup.split(" ")[0]}</button>
             <button type="button" className="btn btn-quiet btn-sm" onClick={() => setHanding(false)}>إلغاء</button>
@@ -216,11 +218,11 @@ function Items({ t, plan, tasks, reports }: { t: Trainee; plan: Plan; tasks: Tas
               const cat = CATEGORY[item.category];
               const fromTasks = tasks.filter((k) => k.planItemId === item.id && k.status !== "assigned").length;
               return (
-                <li key={item.id} className="card flex items-center gap-3 p-3.5">
+                <li key={item.id} className="card flex items-start gap-3 p-3.5">
                   <IconBadge icon={cat.icon} tone={cat.tone} />
                   <div className="min-w-0 flex-1">
                     <p className="flex items-baseline justify-between gap-2"><span className="truncate font-semibold">{item.title}{item.specialization && t.specialization ? ` (${AREA_LABEL[t.specialization]})` : ""}</span><span className="num shrink-0 text-[13px] text-ink-2" dir="ltr">{done}/{item.requiredCount} {item.unit}</span></p>
-                    <div className="mt-1.5"><Meter pct={pct} tone={pct >= 100 ? "ok" : "primary"} /></div>
+                    <div className="mt-1.5"><PlanTrack item={item} tasks={tasks} reports={reports} tone={pct >= 100 ? "ok" : "primary"} /></div>
                     <p className="mt-1 text-[11.5px] text-ink-3">{cat.label}{fromTasks ? ` · ${fromTasks} مهام` : ""}{countedViaStudy ? " · ساعات دراسة" : ""}</p>
                   </div>
                 </li>

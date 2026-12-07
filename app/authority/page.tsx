@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ArrowLeft, BadgeCheck, ClipboardCheck, FileSearch, Handshake, Map as MapIcon, ShieldAlert, Shuffle, type LucideIcon } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Check, ClipboardCheck, FileSearch, Handshake, Map as MapIcon, ShieldAlert, Shuffle, type LucideIcon } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { appNow } from "@/lib/session";
 import { OFFICES, PLANS, REGIONS } from "@/lib/data/seed";
@@ -68,7 +68,13 @@ export default function AuthorityHome() {
       </div>
 
       <Section title="قائمة العمل" hint="كل بطاقة تفتح الصفحة التي يُنجز فيها العمل.">
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{queues.map((q) => <QueueCard key={q.label} q={q} />)}</div>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{queues.filter((q) => q.n > 0).map((q) => <QueueCard key={q.label} q={q} />)}</div>
+        {queues.some((q) => q.n === 0) && (
+          <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12.5px] text-ink-3">
+            <span className="inline-flex items-center gap-1 font-semibold text-ok"><Check size={14} aria-hidden="true" /> لا شيء ينتظرك في:</span>
+            {queues.filter((q) => q.n === 0).map((q) => <Link key={q.label} href={q.href} className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2.5 py-1 hover:border-primary hover:text-primary"><q.icon size={13} aria-hidden="true" />{q.label}</Link>)}
+          </p>
+        )}
       </Section>
 
       <div className="grid gap-x-6 xl:grid-cols-[1.2fr_1fr]">
@@ -107,7 +113,7 @@ export default function AuthorityHome() {
             {risk.slice(0, 3).map(({ office, score, factors }) => (
               <li key={office.id} className="grid grid-cols-[1fr_120px] items-center gap-3 p-3">
                 <span className="min-w-0"><span className="block font-semibold">{office.name}</span><span className="block truncate text-[12px] text-ink-3">{office.city} · {factors.length ? factors.map((f) => f.label).join("، ") : "لا مؤشرات"}</span></span>
-                <span className="flex items-center gap-2"><b className="num w-7">{score}</b><span className="flex-1"><Meter pct={score} tone={score >= RISK_INSPECT_AT ? "risk" : score >= 30 ? "warn" : "ok"} /></span></span>
+                <span className="flex items-center gap-2"><b className="num w-7">{score}</b><span className="flex-1"><Meter pct={score} tone={score >= RISK_INSPECT_AT ? "risk" : score >= 30 ? "warn" : "ok"} marker={RISK_INSPECT_AT} markerLabel={`حدّ اقتراح الزيارة: ${RISK_INSPECT_AT}`} /></span></span>
               </li>
             ))}
           </ul>

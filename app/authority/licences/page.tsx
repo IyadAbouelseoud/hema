@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Check, FileCheck2, Loader2, Stamp } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { appNow, useAccount } from "@/lib/session";
+import { Attachments } from "@/components/attachments";
 import { passportFor } from "@/lib/passport";
 import { OFFICES, SUPERVISORS } from "@/lib/data/seed";
 import { LICENCE_STEPS, dateLabel, licenceStepIndex } from "@/lib/domain/rules";
@@ -80,6 +81,9 @@ export default function LicenceQueue() {
               )}
               <Section title="ملف المتطلبات" hint="كل متطلب كما أعادته جهته. افتح أي سطر لترى التفاصيل.">
                 <Dossier rows={passportFor(t, { reports, tasks, placements, licenceApps }, now)} t={t} ctx={{ reports, tasks, placements, app }} />
+              </Section>
+              <Section title="مستندات الطلب" hint="ما رفعه المتدرب. اعتمد المستند أو أعده بملاحظة توضّح المطلوب.">
+                <div className="card p-4"><Attachments refId={`licence:${t.id}`} account={account} canReview emptyText="لم يرفع المتدرب مستندات." /></div>
               </Section>
             </div>
           )}

@@ -9,6 +9,7 @@ import { OFFICES, PLANS } from "@/lib/data/seed";
 import { passportFor } from "@/lib/passport";
 import { AREA_LABEL, REPORT_STATUS_LABEL, SESSION_ROLE_LABEL, dateLabel, hostName, monthLabel, monthName, planProgress } from "@/lib/domain/rules";
 import { CoverageList } from "@/components/coverage";
+import { PlanTrack } from "@/components/progress";
 import { Dossier } from "@/components/licence";
 import { Avatar, Chip, EmptyState, Meter, PageHeader } from "@/components/ui";
 
@@ -127,7 +128,7 @@ export default function LicenceReview() {
               <table className="dtable">
                 <caption className="sr-only">بنود الخطة</caption>
                 <thead><tr><th scope="col">البند</th><th scope="col">المنجز</th><th scope="col" className="w-40">التقدّم</th></tr></thead>
-                <tbody>{prog.map((p) => <tr key={p.item.id}><td><span className="font-semibold">{p.item.title}</span>{p.item.year && <span className="block text-[12px] text-ink-3">السنة {p.item.year === 1 ? "الأولى" : "الثانية"}</span>}</td><td className="num">{p.done} / {p.item.requiredCount} {p.item.unit}</td><td><Meter pct={p.pct} tone={p.pct >= 100 ? "ok" : "primary"} /></td></tr>)}</tbody>
+                <tbody>{prog.map((p) => <tr key={p.item.id}><td><span className="font-semibold">{p.item.title}</span>{p.item.year && <span className="block text-[12px] text-ink-3">السنة {p.item.year === 1 ? "الأولى" : "الثانية"}</span>}</td><td className="num">{p.done} / {p.item.requiredCount} {p.item.unit}</td><td className="min-w-40"><PlanTrack item={p.item} tasks={s.tasks.filter((k) => k.traineeId === t.id)} reports={reports} tone={p.pct >= 100 ? "ok" : "primary"} expandable={false} /></td></tr>)}</tbody>
               </table>
             )}
 

@@ -3,7 +3,7 @@
 // each party sees the same thread, answers in its own form, and the authority decides on what it received.
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowLeft, Check, FileText, Gavel, Inbox as InboxIcon, Paperclip, PhoneCall, Send } from "lucide-react";
+import { ArrowLeft, Check, FileText, Gavel, Inbox as InboxIcon, PhoneCall, Send } from "lucide-react";
 import type { Account, Message, Thread } from "@/lib/domain/types";
 import { useStore } from "@/lib/store";
 import { appNow } from "@/lib/session";
@@ -14,6 +14,7 @@ import {
 import { awaiting, threadMessages } from "@/lib/threads";
 import { visibleThreads } from "@/components/shell/badges";
 import { Avatar, Chip, EmptyState, type Tone } from "@/components/ui";
+import { AttachmentChips, Attachments, useAttachmentCount } from "@/components/attachments";
 
 const uid = () => Math.random().toString(36).slice(2, 8);
 const time = (iso: string) => `${dateLabel(iso)} · ${new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Riyadh" })}`;
@@ -59,9 +60,9 @@ export function useCorrespondence(account: Account) {
   /** Sessions an evidence thread covers, with the report each sits in. */
   const sessionsOf = (th: Thread) => s.reports.flatMap((r) => r.sessions.filter((x) => th.refIds?.includes(x.id)).map((x) => ({ reportId: r.id, sessionId: x.id, s: x })));
 
-  const reply = (th: Thread, body: string, kind: Message["kind"], reason?: string, attachment?: string) => {
+  const reply = (th: Thread, body: string, kind: Message["kind"], reason?: string, attachment?: string, id = `m-${uid()}`) => {
     const at = now.toISOString();
-    s.addMessage({ id: `m-${uid()}`, threadId: th.id, from: account.name, role: account.role, at, body, kind, reason, attachment });
+    s.addMessage({ id, threadId: th.id, from: account.name, role: account.role, at, body, kind, reason, attachment });
     if (account.role !== "authority") s.updateThread(th.id, { status: "answered" });
     // A trainee's answer is contact: it stops the count of silent months. A justification also pauses the ladder.
     if (account.role === "trainee" && th.traineeId) {
@@ -207,7 +208,9 @@ export function ThreadView({ account, thread, back, embedded = false }: { accoun
               <span className="num ms-auto text-ink-3">{time(m.at)}</span>
             </p>
             <p className="mt-1.5 whitespace-pre-line text-[14px] leading-relaxed">{m.body}</p>
-            {m.attachment && <p className="mt-2 inline-flex items-center gap-1.5 rounded-ui border border-line bg-bg px-2 py-1 text-[12.5px] font-semibold"><FileText size={14} className="text-primary" aria-hidden="true" />{m.attachment}</p>}
+            {m.kind === "evidence" && account.role === "authority"
+              ? <div className="mt-3"><Attachments refId={`message:${m.id}`} account={account} canReview title="ملف الإثبات" emptyText={m.attachment ? `${m.attachment} (لم يُرفع في هذا المتصفح)` : "بلا ملف: إقرار المشرف."} /></div>
+              : <MessageFiles m={m} />}
           </li>
         ))}
       </ol>
@@ -228,6 +231,7 @@ function PartyForm({ account, thread }: { account: Account; thread: Thread }) {
   const [reason, setReason] = useState("");
   const [body, setBody] = useState("");
   const [file, setFile] = useState("");
+  const [msgId, setMsgId] = useState(() => `m-${uid()}`);
   const [sent, setSent] = useState(false);
   const trainee = account.role === "trainee";
   const kind: Message["kind"] = thread.kind === "justification" ? (trainee ? "justification" : "statement") : thread.kind === "evidence" ? "evidence" : "message";
@@ -235,7 +239,7 @@ function PartyForm({ account, thread }: { account: Account; thread: Thread }) {
   const title = { justification: trainee ? "قدّم تبريرك" : "أضف إفادة المكتب", statement: "", evidence: "أرفق الإثبات", message: "ردّ", request: "", call: "", decision: "" }[kind];
   const needFile = kind === "evidence";
   const ok = body.trim().length > 3 && (!reasons.length || reason) && (!needFile || file || reason === "إقرار المشرف بالحضور");
-  const submit = () => { c.reply(thread, body.trim(), kind, reason || undefined, file || undefined); setBody(""); setFile(""); setReason(""); setSent(true); };
+  const submit = () => { c.reply(thread, body.trim(), kind, reason || undefined, file || undefined, msgId); setMsgId(`m-${uid()}`); setBody(""); setFile(""); setReason(""); setSent(true); };
 
   if (sent) return <p role="status" className="flex items-center gap-2 font-semibold text-ok"><Check size={18} aria-hidden="true" /> وصل ردك إلى الهيئة. ستصلك رسالة هنا عند القرار.</p>;
   return (
@@ -251,11 +255,8 @@ function PartyForm({ account, thread }: { account: Account; thread: Thread }) {
       )}
       <label className="block text-[13px] font-semibold text-ink-2">{kind === "statement" ? "ما يعرفه المكتب عن الانقطاع" : "التفاصيل"}
         <textarea className="field mt-1 min-h-24 py-2 text-[14px] font-normal text-ink" value={body} onChange={(e) => setBody(e.target.value)} /></label>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-        <label className="btn btn-secondary btn-sm cursor-pointer">
-          <Paperclip size={14} aria-hidden="true" /> {file || (needFile ? "أرفق الملف" : "أرفق ملفًا (اختياري)")}
-          <input type="file" className="sr-only" onChange={(e) => setFile(e.target.files?.[0]?.name ?? "")} />
-        </label>
+      <div className="mt-3"><Attachments refId={`message:${msgId}`} account={account} canUpload title={needFile ? "ملف الإثبات" : "ملفات مع الرد (اختيارية)"} hint={needFile ? "صورة محضر الجلسة أو خطاب المحكمة، PDF أو صورة حتى 15 MB" : undefined} onAttached={(a) => setFile(a.name)} /></div>
+      <div className="mt-3 flex flex-wrap items-center justify-end gap-3">
         <button type="submit" className="btn btn-primary" disabled={!ok}><Send size={16} aria-hidden="true" /> أرسل</button>
       </div>
       {!ok && <p className="mt-2 text-[12.5px] text-ink-3">{reasons.length && !reason ? "اختر السبب، ثم اكتب التفاصيل." : needFile && !file && reason !== "إقرار المشرف بالحضور" ? "أرفق ملف الإثبات." : "اكتب التفاصيل."}</p>}
@@ -319,4 +320,11 @@ function AuthorityActions({ account, thread }: { account: Account; thread: Threa
       {thread.kind === "justification" && !fromTrainee && <p className="mt-2 text-[12.5px] text-ink-3">القبول متاح بعد وصول تبرير المتدرب. الزيارة قرارك متى رأيت حاجتها.</p>}
     </div>
   );
+}
+
+/** Files on a message. Older messages may name a file that was never uploaded here; show the name only. */
+function MessageFiles({ m }: { m: Message }) {
+  const n = useAttachmentCount(`message:${m.id}`);
+  if (n) return <AttachmentChips refId={`message:${m.id}`} />;
+  return m.attachment ? <p className="mt-2 inline-flex items-center gap-1.5 rounded-ui border border-line bg-bg px-2 py-1 text-[12.5px] font-semibold"><FileText size={14} className="text-primary" aria-hidden="true" />{m.attachment}</p> : null;
 }

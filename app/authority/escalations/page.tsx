@@ -6,6 +6,7 @@ import { useCorrespondence } from "@/components/messages";
 import { threadMessages } from "@/lib/threads";
 import { useStore } from "@/lib/store";
 import { appNow, useAccount } from "@/lib/session";
+import { Attachments } from "@/components/attachments";
 import { INSPECTION_CHECKLIST, OFFICES, PLANS } from "@/lib/data/seed";
 import {
   ESCALATION_LABEL, OUTCOME_LABEL, REFERRAL_MONTHS, REPORT_DUE_DAY, RISK_INSPECT_AT, dateLabel, escalation, isoDay, monthLabel, riskScore,
@@ -132,6 +133,7 @@ export default function Escalations() {
                 <li key={i.id} className="card-edge card p-4" style={{ ["--edge" as string]: i.outcome === "compliant" ? "var(--color-ok)" : i.outcome === "notes" ? "var(--color-warn)" : "var(--color-risk)" }}>
                   <p className="flex flex-wrap items-center gap-2 font-bold">{office.name} <Chip tone={i.outcome === "compliant" ? "ok" : i.outcome === "notes" ? "warn" : "risk"}>{OUTCOME_LABEL[i.outcome!]}</Chip><span className="text-[12.5px] font-normal text-ink-3">{dateLabel(i.date)}</span></p>
                   <p className="mt-1 text-[14px] text-ink-2">{i.findings}</p>
+                  <div className="mt-3"><Attachments refId={`inspection:${i.id}`} account={account} canReview title="ملفات المحضر" emptyText="لم يرفق المفتش ملفات." /></div>
                   <p className="mt-1 text-[12.5px] text-ink-3"><span className="num">{i.checklist.filter((c) => c.answer === "no").length}</span> بند «لا» · <span className="num">{i.interviews?.length ?? 0}</span> مقابلة{i.requests?.length ? ` · مطلوب: ${i.requests.join("، ")}` : ""}</p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <button type="button" className="btn btn-primary btn-sm" onClick={() => decide(i.id, office.name, "close")}>أغلق الملف</button>

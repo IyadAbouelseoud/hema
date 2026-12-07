@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Check, CheckCheck, Paperclip, Plus, Trash2 } fro
 import { CATEGORY } from "@/components/plan-icons";
 import { useStore } from "@/lib/store";
 import { appNow, useAccount } from "@/lib/session";
+import { Attachments } from "@/components/attachments";
 import { MODULES, OFFICES, PLANS, SUPERVISORS } from "@/lib/data/seed";
 import { najiz } from "@/lib/integrations";
 import {
@@ -134,6 +135,7 @@ export default function MonthlyReportPage() {
                 </li>
               ))}
             </ul>
+            <div className="mt-5"><ReportFiles reportId={report.id} canUpload={report.status !== "approved"} /></div>
             {report.status === "submitted" && (
               <button type="button" className="btn btn-quiet mt-4" onClick={() => { setDraft(report); setEditing(true); setStep(0); }}>عدّل قبل الاعتماد</button>
             )}
@@ -471,6 +473,8 @@ function StudyStep({ draft, setDraft, plan, office, tasks, t, placements, report
         <textarea className="field mt-1 min-h-24 py-2" placeholder="أبرز ما تعلمته، أو ما تحتاج دعمًا فيه." value={draft.summary} onChange={(e) => setDraft({ ...draft, summary: e.target.value })} />
       </label>
 
+      <div className="mt-6"><ReportFiles reportId={draft.id} canUpload /></div>
+
       <div className="card mt-6 p-4">
         <p className="font-bold">قبل الإرسال</p>
         <ul className="mt-2 grid gap-1 text-[15px]">
@@ -481,4 +485,11 @@ function StudyStep({ draft, setDraft, plan, office, tasks, t, placements, report
       </div>
     </section>
   );
+}
+
+/** Supporting documents for the month: hearing minutes, court letters, a supervisor's signed sheet. */
+function ReportFiles({ reportId, canUpload }: { reportId: string; canUpload: boolean }) {
+  const account = useAccount();
+  if (!account) return null;
+  return <Attachments refId={`report:${reportId}`} account={account} canUpload={canUpload} title="مستندات داعمة" hint="محضر جلسة، خطاب محكمة، أو كشف حضور موقّع. PDF أو صورة حتى 15 MB" emptyText="لا مستندات داعمة." />;
 }

@@ -477,3 +477,34 @@ export interface Message {
   reason?: string;
   attachment?: string;
 }
+
+/* ---------- Attachments (added 7 Dec, attachments pass) ---------- */
+
+export type AttachmentStatus = "submitted" | "approved" | "returned";
+
+/**
+ * One version of a file attached to a record. Versions of the same document share `docId`.
+ * `refId` names the record: "task:k1", "report:r1", "message:m2", "licence:l1", "inspection:v1", "placement:p1", "justification:j1".
+ */
+export interface Attachment {
+  id: string;
+  docId: string;
+  refId: string;
+  name: string;
+  size: number;
+  mime: string;
+  version: number;
+  by: string;
+  role: Role;
+  at: string;
+  /** The uploader's note for this version ("what changed"). */
+  note?: string;
+  status: AttachmentStatus;
+  reviewNote?: string;
+  reviewedBy?: string;
+  reviewedAt?: string;
+  /** Key of the file bytes in the browser's local file store. Seeded files have none and show `excerpt`. */
+  blobKey?: string;
+  /** Text shown in the viewer when the file bytes are not stored in this browser. */
+  excerpt?: string;
+}

@@ -89,16 +89,34 @@ export default function OfficeHome() {
         if (!rows.length) return null;
         return (
           <Section className="scroll-mt-24" title="التأسيس الشامل: قضايا خارج مكتبك" count={rows.length} hint="يحضرها المتدرب لدى مكتب مضيف باتفاقية ثلاثية: يبقى موظفًا لديك، ويوقّع المشرف المضيف على جلساته، وتعتمد الهيئة الاتفاقية.">
-            <ul id="coverage" className="card divide-y divide-line-soft text-[14px]">
-              {rows.map(({ t, c }) => (
-                <li key={t.id + c.item.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5"><span className="flex items-center gap-2"><Avatar name={t.name} size={26} /><span><b>{t.name}</b><span className="block text-[12.5px] text-ink-3">{c.item.title}</span></span></span>
-                  <span className="flex flex-wrap items-center gap-2">
-                  <Chip tone={c.by === "placement" ? "info" : c.placement ? "warn" : "risk"}>{c.by === "placement" ? `تكميلي لدى ${hostName(c.placement!, OFFICES)}` : c.placement ? `اتفاقية مع ${hostName(c.placement, OFFICES)}` : "بانتظار اتفاقية"}</Chip>
-                  {c.placement?.status === "proposed" && (c.placement.agreement?.home ? <Chip tone="ok">وقّعت</Chip>
-                    : <Link href={`/office/agreements/${c.placement.id}`} className="btn btn-primary btn-sm">راجع الاتفاقية ووقّع</Link>)}
-                  {c.placement && c.placement.status !== "proposed" && <Link href={`/office/agreements/${c.placement.id}`} className="btn btn-quiet btn-sm">الاتفاقية</Link>}
-                  </span></li>
-              ))}
+            <ul id="coverage" className="grid gap-3 md:grid-cols-2">
+              {[...new Set(rows.map((r) => r.t.id))].map((id) => {
+                const mine = rows.filter((r) => r.t.id === id);
+                const t = mine[0].t;
+                const waiting = mine.filter(({ c }) => !c.placement).length;
+                return (
+                  <li key={id} className="card overflow-hidden">
+                    <p className="flex items-center gap-2 border-b border-line-soft bg-bg/60 px-4 py-2.5">
+                      <Avatar name={t.name} size={26} /><b className="flex-1">{t.name}</b>
+                      {waiting > 0 ? <Chip tone="risk">{waiting} بانتظار اتفاقية</Chip> : <Chip tone="ok">كل الأنواع لها ترتيب</Chip>}
+                    </p>
+                    <ul className="divide-y divide-line-soft text-[13.5px]">
+                      {mine.map(({ c }) => {
+                        const tone = c.by === "placement" ? "info" : c.placement ? "warn" : "risk";
+                        return (
+                          <li key={c.item.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-2.5">
+                            <span className={`size-2 shrink-0 rounded-full ${tone === "info" ? "bg-info" : tone === "warn" ? "bg-warn" : "bg-risk"}`} aria-hidden="true" />
+                            <span className="min-w-0 flex-1"><span className="font-semibold">{c.item.title}</span>
+                              <span className="block text-[12px] text-ink-3">{c.by === "placement" ? `تكميلي لدى ${hostName(c.placement!, OFFICES)}` : c.placement ? `اتفاقية مع ${hostName(c.placement, OFFICES)}${c.placement.agreement?.home ? " · وقّعتَها" : ""}` : "لم تُقترح جهة بعد"}</span></span>
+                            {c.placement?.status === "proposed" && !c.placement.agreement?.home && <Link href={`/office/agreements/${c.placement.id}`} className="btn btn-primary btn-sm">راجع ووقّع</Link>}
+                            {c.placement && (c.placement.status !== "proposed" || c.placement.agreement?.home) && <Link href={`/office/agreements/${c.placement.id}`} className="btn btn-quiet btn-sm">الاتفاقية</Link>}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </li>
+                );
+              })}
             </ul>
           </Section>
         );
@@ -168,7 +186,7 @@ export default function OfficeHome() {
               <dl className="mt-2 grid grid-cols-3 gap-2 text-[14px]">
                 <div><dt className="text-ink-3">المكافأة</dt><dd className="num font-semibold">{s.stipend.toLocaleString("en")} ر.س</dd></div>
                 <div><dt className="text-ink-3">الساعات</dt><dd className="num font-semibold">{s.hoursPerWeek} أسبوعيًا</dd></div>
-                <div><dt className="text-ink-3">يغلق</dt><dd className="num font-semibold" dir="ltr">{s.closesAt}</dd></div>
+                <div><dt className="text-ink-3">يغلق</dt><dd className="num font-semibold">{dateLabel(s.closesAt)}</dd></div>
               </dl>
             </li>
           ))}

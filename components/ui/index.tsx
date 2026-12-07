@@ -151,9 +151,16 @@ export function Section({ title, hint, children, action, count, className = "" }
 
 
 /** Thin labelled meter. */
-export function Meter({ pct, tone = "primary" }: { pct: number; tone?: "primary" | "warn" | "risk" | "ok" }) {
+/** Plain bar. `marker` draws a threshold tick (e.g. the inspection threshold) with its label on hover or focus. */
+export function Meter({ pct, tone = "primary", marker, markerLabel }: { pct: number; tone?: "primary" | "warn" | "risk" | "ok"; marker?: number; markerLabel?: string }) {
   const bg = { primary: "bg-primary", warn: "bg-warn", risk: "bg-risk", ok: "bg-ok" }[tone];
-  return <span className="block h-1.5 overflow-hidden rounded-full bg-line-soft"><span className={`block h-full rounded-full ${bg} bar-grow`} style={{ width: `${Math.max(0, Math.min(100, pct))}%` }} /></span>;
+  const w = Math.max(0, Math.min(100, pct));
+  return (
+    <span className="group relative block py-1" title={markerLabel}>
+      <span className="block h-1.5 overflow-hidden rounded-full bg-line-soft transition-[height] group-hover:h-2"><span className={`block h-full rounded-full ${bg} bar-grow`} style={{ width: `${w}%` }} /></span>
+      {marker !== undefined && <span className="absolute inset-y-0 w-0.5 rounded-full bg-ink/70" style={{ insetInlineStart: `${marker}%` }} aria-hidden="true" />}
+    </span>
+  );
 }
 
 export function Explain({ term, children }: { term: string; children: ReactNode }) {

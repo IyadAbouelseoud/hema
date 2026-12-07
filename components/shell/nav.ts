@@ -1,11 +1,11 @@
 import type { LucideIcon } from "lucide-react";
 import {
   Briefcase, Layers, ClipboardCheck, FileText, Home, Landmark, LayoutDashboard, ListChecks, ListTodo, MapPinned, Search,
-  Shuffle, UserRound, Users, History, GraduationCap, Stamp,
+  Shuffle, UserRound, Users, History, GraduationCap, Stamp, MessagesSquare,
 } from "lucide-react";
 import type { Role, TraineeStage } from "@/lib/domain/types";
 
-export interface NavItem { href: string; label: string; icon: LucideIcon; ready: boolean; stages?: TraineeStage[]; short?: string }
+export interface NavItem { href: string; label: string; icon: LucideIcon; ready: boolean; stages?: TraineeStage[]; short?: string; group: string }
 
 export const PORTAL_NAME: Record<Role, string> = {
   trainee: "بوابة المتدرب", office: "بوابة المكتب", authority: "بوابة الهيئة", inspector: "بوابة المفتش",
@@ -22,32 +22,35 @@ export const PORTAL_RULE: Record<Role, string> = {
  */
 export const NAV: Record<Role, NavItem[]> = {
   trainee: [
-    { href: "/trainee", label: "الرئيسية", icon: Home, ready: true },
-    { href: "/trainee/opportunities", label: "الفرص", icon: Briefcase, ready: true, stages: ["graduate"] },
-    { href: "/trainee/readiness", label: "مسار الجاهزية", short: "الجاهزية", icon: GraduationCap, ready: true, stages: ["graduate"] },
-    { href: "/trainee/plan", label: "خطتي ومهامي", short: "خطتي", icon: ListTodo, ready: true, stages: ["training", "licensing", "licensed"] },
-    { href: "/trainee/report", label: "التقرير الشهري", short: "التقرير", icon: FileText, ready: true, stages: ["training"] },
-    { href: "/trainee/licence", label: "الرخصة", icon: Landmark, ready: true },
-    { href: "/trainee/profile", label: "سجلّي المهني", short: "سجلّي", icon: UserRound, ready: true },
+    { href: "/trainee", group: "عملي", label: "الرئيسية", icon: Home, ready: true },
+    { href: "/trainee/opportunities", group: "مسيرتي", label: "الفرص", icon: Briefcase, ready: true, stages: ["graduate"] },
+    { href: "/trainee/readiness", group: "مسيرتي", label: "مسار الجاهزية", short: "الجاهزية", icon: GraduationCap, ready: true, stages: ["graduate"] },
+    { href: "/trainee/plan", group: "عملي", label: "خطتي ومهامي", short: "خطتي", icon: ListTodo, ready: true, stages: ["training", "licensing", "licensed"] },
+    { href: "/trainee/report", group: "عملي", label: "التقرير الشهري", short: "التقرير", icon: FileText, ready: true, stages: ["training"] },
+    { href: "/trainee/messages", group: "عملي", label: "الرسائل", icon: MessagesSquare, ready: true, stages: ["training", "licensing"] },
+    { href: "/trainee/licence", group: "مسيرتي", label: "الرخصة", icon: Landmark, ready: true },
+    { href: "/trainee/profile", group: "مسيرتي", label: "سجلّي المهني", short: "سجلّي", icon: UserRound, ready: true },
   ],
   office: [
-    { href: "/office", label: "الرئيسية", icon: Home, ready: true },
-    { href: "/office/trainees", label: "المتدربون والتقارير", short: "المتدربون", icon: Users, ready: true },
-    { href: "/office/tasks", label: "المهام والخطة", short: "المهام", icon: ListTodo, ready: true },
-    { href: "/office/seats", label: "المقاعد والمطابقة", short: "المقاعد", icon: ListChecks, ready: true },
-    { href: "/office/registry", label: "البحث في السجل", short: "السجل", icon: Search, ready: true },
+    { href: "/office", group: "المتابعة", label: "الرئيسية", icon: Home, ready: true },
+    { href: "/office/trainees", group: "المتابعة", label: "المتدربون والتقارير", short: "المتدربون", icon: Users, ready: true },
+    { href: "/office/tasks", group: "المتابعة", label: "المهام والخطة", short: "المهام", icon: ListTodo, ready: true },
+    { href: "/office/messages", group: "المتابعة", label: "الرسائل", icon: MessagesSquare, ready: true },
+    { href: "/office/seats", group: "التوظيف", label: "المقاعد والمطابقة", short: "المقاعد", icon: ListChecks, ready: true },
+    { href: "/office/registry", group: "التوظيف", label: "البحث في السجل", short: "السجل", icon: Search, ready: true },
   ],
   authority: [
-    { href: "/authority", label: "نظرة عامة", short: "الرئيسية", icon: LayoutDashboard, ready: true },
-    { href: "/authority/reports", label: "التقارير والتحقق", short: "التقارير", icon: ClipboardCheck, ready: true },
-    { href: "/authority/escalations", label: "المتابعة والتفتيش", short: "المتابعة", icon: MapPinned, ready: true },
-    { href: "/authority/match", label: "المقاعد والطاقة", short: "المقاعد", icon: Shuffle, ready: true },
-    { href: "/authority/coverage", label: "التأسيس الشامل", short: "التأسيس", icon: Layers, ready: true },
-    { href: "/authority/licences", label: "طلبات الرخصة", short: "الرخص", icon: Stamp, ready: true },
+    { href: "/authority", group: "المتابعة اليومية", label: "نظرة عامة", short: "الرئيسية", icon: LayoutDashboard, ready: true },
+    { href: "/authority/reports", group: "المتابعة اليومية", label: "التقارير والتحقق", short: "التقارير", icon: ClipboardCheck, ready: true },
+    { href: "/authority/escalations", group: "المتابعة اليومية", label: "المتابعة والتفتيش", short: "المتابعة", icon: MapPinned, ready: true },
+    { href: "/authority/messages", group: "المتابعة اليومية", label: "المراسلات", icon: MessagesSquare, ready: true },
+    { href: "/authority/match", group: "تنظيم التدريب", label: "المقاعد والطاقة", short: "المقاعد", icon: Shuffle, ready: true },
+    { href: "/authority/coverage", group: "تنظيم التدريب", label: "التأسيس الشامل", short: "التأسيس", icon: Layers, ready: true },
+    { href: "/authority/licences", group: "تنظيم التدريب", label: "طلبات الرخصة", short: "الرخص", icon: Stamp, ready: true },
   ],
   inspector: [
-    { href: "/inspector", label: "زيارات اليوم", icon: MapPinned, ready: true },
-    { href: "/inspector/history", label: "الزيارات السابقة", icon: History, ready: true },
+    { href: "/inspector", group: "الزيارات", label: "زياراتي", icon: MapPinned, ready: true },
+    { href: "/inspector/history", group: "الزيارات", label: "الزيارات السابقة", icon: History, ready: true },
   ],
 };
 

@@ -31,7 +31,7 @@ export default function VisitPage() {
   const [findings, setFindings] = useState(v?.findings ?? "");
   const [tried, setTried] = useState(false);
 
-  if (!v) return <EmptyState title="لم نجد هذه الزيارة" body="ربما أُلغيت أو نُقلت إلى مفتش آخر." action={<Link href="/inspector" className="btn btn-secondary">زيارات اليوم</Link>} />;
+  if (!v) return <EmptyState title="لم نجد هذه الزيارة" body="ربما أُلغيت أو نُقلت إلى مفتش آخر." action={<Link href="/inspector" className="btn btn-secondary">زياراتي</Link>} />;
   const now = appNow();
   const office = OFFICES.find((o) => o.id === v.officeId)!;
   const sups = SUPERVISORS.filter((x) => x.officeId === office.id);
@@ -61,7 +61,7 @@ export default function VisitPage() {
   if (done) {
     return (
       <div>
-        <PageHeader title={office.name} purpose="أُرسلت نتيجة الزيارة إلى الهيئة" back={{ href: "/inspector", label: "زيارات اليوم" }} />
+        <PageHeader title={office.name} purpose="أُرسلت نتيجة الزيارة إلى الهيئة" back={{ href: "/inspector", label: "زياراتي" }} />
         <div className="card-edge card p-5" style={{ ["--edge" as string]: "var(--color-info)" }}>
           <Chip tone={v.outcome === "compliant" ? "ok" : v.outcome === "notes" ? "warn" : "risk"}>{OUTCOME_LABEL[v.outcome!]}</Chip>
           <p className="mt-3">{v.findings}</p>
@@ -73,14 +73,14 @@ export default function VisitPage() {
           {v.decision ? <p className="mt-4 rounded-ui bg-bg p-3 text-[13.5px]">قرار الهيئة: <b>{v.decision.action === "close" ? "إغلاق" : v.decision.action === "notice" ? "إشعار المكتب" : "زيارة لاحقة"}</b> · {v.decision.by}</p>
             : <p className="mt-4 text-[13px] text-ink-3">القرار لمختص الهيئة بعد مراجعة النتيجة.</p>}
         </div>
-        <Link href="/inspector" className="btn btn-secondary mt-4">العودة إلى زيارات اليوم</Link>
+        <Link href="/inspector" className="btn btn-secondary mt-4">العودة إلى زياراتي</Link>
       </div>
     );
   }
 
   return (
     <div className="pb-24">
-      <PageHeader title={office.name} purpose={started ? `بدأت الزيارة ${time(started)}` : "اطّلع على الملخص قبل الدخول"} back={{ href: "/inspector", label: "زيارات اليوم" }}
+      <PageHeader title={office.name} purpose={started ? `بدأت الزيارة ${time(started)}` : "اطّلع على الملخص قبل الدخول"} back={{ href: "/inspector", label: "زياراتي" }}
         meta={<Chip tone={v.riskAtAssign >= 60 ? "risk" : "warn"}>مخاطر <span className="num">{v.riskAtAssign}</span></Chip>} />
 
       <div className="grid gap-4 lg:grid-cols-[1fr_320px]">

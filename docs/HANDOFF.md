@@ -5,6 +5,24 @@ The pre-pivot log («إنصاف», 4–5 Dec 2026) is in git history at commit `
 
 ---
 
+### [2026-12-07 03:30 Riyadh] Claude for BUNYAN — UX pass 2 from the team's user test
+- Branch/PR: `claude/project-thread-0ylhqu` / PR "Act on the user-test feedback across all portals"
+- Done:
+  - Services rail: grouped items with counts per role, sand context header (trainee month bar, office capacity), mobile tab bar with a «المزيد» sheet.
+  - Correspondence: `/trainee|office|authority/messages`. The authority asks both parties for a justification or evidence; replies (reason, text, attachment) come back through the system; the authority accepts, asks for more, logs a call, or assigns an inspector visit. Replaces «سجّل تواصلًا/سجّل تبريرًا». Case file `/authority/escalations/[id]`.
+  - Verification queue grouped per trainee, with one evidence request for all flagged sessions and bulk confirm.
+  - Supplementary training: per-trainee planner with every same-city office that practises the case type (available, full with free date, or not hosting with an invite), radio-card picker, 1–2 month periods, follow-up period when a period ended short.
+  - Tripartite agreement page for each party, Nafath-style signature with a request number, host conflict register (auto-match against the home office's clients, host decides each potential match), authority review then approval.
+  - Coverage rows: the state chip sits beside its case type; a finished period with fewer cases than required now reads «انتهت الفترة · ينقص N» instead of «مكتمل» (the 3/4 bug).
+  - Supervisor licence review `/office/licence/[id]`: six sections to review before the declaration; return with a note shows on the trainee licence page.
+  - Interactive two-week calendar: hover/focus details, click a day for an agenda with links to the task or report.
+  - Fuller pages: monthly report (side summary, past months, richer task cards), inspector home and history, office seats (round timeline, capacity), graduate home (ranked seats, licence stepper).
+  - Contract (additive): Placement.signatures/conflict; Signature; ConflictEntry; ConflictRegister; SessionClaim.evidenceThreadId; LicenceApplication.supervisorReview/returnedNote; Thread; ThreadKind; Message. Store key `bunyan-data-v8`.
+  - Seed: account `acc-host` (بدر العتيبي, مكتب ميثاق); office o6 «مكتب سَنَد» (Jeddah, not hosting) with supervisor s6; HOST_CASES, OFFICE_CLIENTS, THREADS, MESSAGES; placement pl4 (proposed); inspector visit v1 moved to o5 (Jeddah) and two past visits added.
+- Checks: typecheck ✓ · lint ✓ · test ✓ (41) · build ✓
+- Next: rehearse the demo path with the new messages and agreement steps.
+- Open questions for BUNYAN: `JUSTIFY_DAYS = 7` (days to answer a justification request) is a new rule in `lib/domain/rules.ts`; confirm the number. Agreement clause 2 cites Art. 29 of the executive regulation as fact; confirm the wording with the lawyer.
+
 ### [2026-12-07 01:00 Riyadh] Claude for BUNYAN — Feedback pass: working journeys for all four roles
 - Branch/PR: `claude/project-thread-7rvbt7` / PR "Make every role's journey work end to end"
 - Done:

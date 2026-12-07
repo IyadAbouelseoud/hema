@@ -22,7 +22,7 @@ export default function TraineeHome() {
 }
 
 function TrainingHome({ t }: { t: Trainee }) {
-  const { reports, tasks, placements, licenceApps, updatePlacement, log } = useStore();
+  const { reports, tasks, placements, licenceApps } = useStore();
   const toSign = placements.filter((p) => p.traineeId === t.id && p.status === "proposed" && !p.agreement?.trainee);
   const now = appNow();
   const office = OFFICES.find((o) => o.id === t.officeId);
@@ -173,10 +173,7 @@ function TrainingHome({ t }: { t: Trainee }) {
                 <div key={p.id} className="card mb-3 flex flex-wrap items-center justify-between gap-3 border-warn bg-warn-wash/40 p-3">
                   <p className="text-[13px]"><span className="block text-[14px] font-bold">اتفاقية تدريب تكميلي بانتظار موافقتك</span>
                     {AREA_LABEL[p.caseType]} · {hostName(p, OFFICES)} · <span className="num">{dateLabel(p.from)}</span> إلى <span className="num">{dateLabel(p.to)}</span> · تعهد بالسرية</p>
-                  <button type="button" className="btn btn-primary btn-sm" onClick={() => {
-                    updatePlacement(p.id, { agreement: { ...p.agreement!, trainee: true } });
-                    void log({ actor: t.name, role: "trainee", action: "موافقة المتدرب على اتفاقية تدريب تكميلي", refId: p.id, payload: { caseType: p.caseType } });
-                  }}>أوافق وأتعهد بالسرية</button>
+                  <Link href={`/trainee/agreements/${p.id}`} className="btn btn-primary btn-sm">راجع الاتفاقية ووقّع</Link>
                 </div>
               ))}
               <div id="coverage" className="scroll-mt-24"><CoverageList t={t} plan={plan} office={office} placements={placements} tasks={tasks} reports={reports} /></div>
@@ -266,25 +263,91 @@ function GraduateHome({ t }: { t: Trainee }) {
         </Section>
       )}
 
-      <Section title="جاهزيتك" hint="أكمل التدريب النظري الآن لتبدأ التدريب العملي جاهزًا."
-        action={<Link href="/trainee/readiness" className="btn btn-soft btn-sm">مسار الجاهزية</Link>}>
-        <div className="card p-5">
-          <div className="flex items-baseline justify-between">
-            <p className="num text-[28px] font-bold">{t.theoretical.progressPct}% <span className="text-[16px] font-semibold text-ink-2">من التدريب النظري</span></p>
-            {t.theoretical.track !== "none" && <SourceTag source={t.theoretical.track} />}
-          </div>
-          <div className="mt-3"><BrickBar done={Math.round(t.theoretical.progressPct / 10)} total={10} /></div>
-          <p className="mt-3 text-[14px] text-ink-2">ملفك في السجل: {t.registryVisible ? "ظاهر للمكاتب" : "مخفي"} · {t.city} · {t.interests.map((a) => AREA_LABEL[a]).join("، ")}</p>
+      <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="min-w-0">
+          <Section title="ترتيبك في الدورة" hint={round ? `يُغلق ${dateLabel(round.closesAt)}. المكاتب لا ترى ترتيبك.` : undefined} className="mt-0"
+            action={isReady("/trainee/opportunities") ? <Link href="/trainee/opportunities" className="btn btn-soft btn-sm">عدّل الترتيب</Link> : undefined}>
+            {ranks.length === 0 ? <EmptyState title="لم ترتّب مقاعد بعد" body="أضف المقاعد التي تناسبك ثم رتّبها بحسب رغبتك قبل الإغلاق." /> : (
+              <ol className="card divide-y divide-line-soft">
+                {ranks.map((id, i) => {
+                  const seat = seats.find((x) => x.id === id);
+                  const o = seat && OFFICES.find((x) => x.id === seat.officeId);
+                  if (!seat || !o) return null;
+                  return (
+                    <li key={id} className="flex items-center gap-3 p-3">
+                      <span className={`num grid size-8 shrink-0 place-items-center rounded-full font-bold ${i === 0 ? "bg-brick text-white" : "bg-bg text-ink-2"}`}>{i + 1}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-semibold">{seat.title || o.name}</span>
+                        <span className="text-[12.5px] text-ink-3">{o.name} · {seat.practiceAreas.map((x) => AREA_LABEL[x]).join("، ")}</span>
+                      </span>
+                      <span className="text-end text-[12.5px]">
+                        <span className="num block font-bold">{seat.stipend.toLocaleString("en")} ر.س</span>
+                        <span className="num text-ink-3">{seat.hoursPerWeek} ساعة</span>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+          </Section>
+          {(() => {
+            const picks = seats.filter((x) => x.state !== "draft" && x.city === t.city && !ranks.includes(x.id) && x.practiceAreas.some((a) => t.interests.includes(a))).slice(0, 2);
+            if (!picks.length) return null;
+            return (
+              <Section title="مقاعد قد تناسبك" hint={`في ${t.city} وضمن اهتماماتك.`}>
+                <ul className="grid gap-3 sm:grid-cols-2">
+                  {picks.map((seat) => {
+                    const o = OFFICES.find((x) => x.id === seat.officeId)!;
+                    return (
+                      <li key={seat.id} className="card flex flex-col p-4">
+                        <p className="font-semibold">{seat.title || o.name}</p>
+                        <p className="text-[12.5px] text-ink-3">{o.name}</p>
+                        <p className="mt-2 flex flex-wrap gap-1.5">{seat.practiceAreas.map((a) => <Chip key={a} tone={t.interests.includes(a) ? "primary" : "neutral"} dot={false}>{AREA_LABEL[a]}</Chip>)}</p>
+                        <p className="mt-3 text-[13px] text-ink-2"><span className="num font-bold text-ink">{seat.stipend.toLocaleString("en")}</span> ر.س · <span className="num">{seat.hoursPerWeek}</span> ساعة أسبوعيًا</p>
+                        {isReady("/trainee/opportunities") && <Link href="/trainee/opportunities" className="btn btn-secondary btn-sm mt-3 self-start">اعرض الشروط</Link>}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </Section>
+            );
+          })()}
         </div>
-      </Section>
 
-      <Section title="رحلتك إلى الرخصة" hint="تكتمل بقية المتطلبات بعد التعاقد مع مكتب."
-        action={isReady("/trainee/licence") ? <Link href="/trainee/licence" className="btn btn-quiet">التفاصيل</Link> : undefined}>
-        <div className="card p-5">
-          <p className="num text-[22px] font-bold">{done} <span className="text-[15px] font-semibold text-ink-2">من {passport.length} متطلبات</span></p>
-          <div className="mt-3"><BrickBar done={done} total={passport.length} courses={2} /></div>
-        </div>
-      </Section>
+        <aside className="flex flex-col gap-4">
+          <div className="card p-4">
+            <div className="flex items-baseline justify-between">
+              <p className="font-bold">جاهزيتك</p>
+              <Link href="/trainee/readiness" className="text-[13px] font-semibold text-primary">مسار الجاهزية</Link>
+            </div>
+            <p className="num mt-2 text-[26px] font-bold leading-none">{t.theoretical.progressPct}%<span className="ms-1 text-[13px] font-semibold text-ink-2">من التدريب النظري</span></p>
+            <div className="mt-3"><BrickBar done={Math.round(t.theoretical.progressPct / 10)} total={10} /></div>
+            {t.theoretical.track !== "none" && <p className="mt-2"><SourceTag source={t.theoretical.track} /></p>}
+          </div>
+          <div className="card p-4">
+            <div className="flex items-baseline justify-between">
+              <p className="font-bold">رحلتك إلى الرخصة</p>
+              <span className="num text-[13px] text-ink-3">{done}/{passport.length}</span>
+            </div>
+            <ol className="mt-3 space-y-0">
+              {passport.map((r, i) => {
+                const ok = r.status === "done";
+                return (
+                  <li key={r.key} className="relative flex gap-3 pb-3 last:pb-0">
+                    {i < passport.length - 1 && <span className={`absolute start-[9px] top-5 h-[calc(100%-12px)] w-px ${ok ? "bg-primary" : "bg-line"}`} aria-hidden="true" />}
+                    <span className={`relative z-[1] mt-0.5 grid size-[19px] shrink-0 place-items-center rounded-full text-[10px] font-bold ${ok ? "bg-primary text-white" : r.status === "in_progress" ? "border-2 border-brick bg-surface" : "border border-line bg-surface"}`} aria-hidden="true">{ok ? "✓" : ""}</span>
+                    <span className="min-w-0 text-[13px]">
+                      <span className={`block ${ok ? "font-semibold" : "text-ink-2"}`}>{r.title}</span>
+                      {i === passport.findIndex((x) => x.status !== "done") && <span className="text-[12px] text-ink-3">{r.detail}</span>}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+            {isReady("/trainee/licence") && <Link href="/trainee/licence" className="btn btn-quiet btn-sm mt-2">التفاصيل</Link>}
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }

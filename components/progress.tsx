@@ -49,7 +49,7 @@ export function UnitTrack({ units, total, tone = "primary", label }: { units: Ev
           })}
         </div>
       )}
-      <p className="mt-1 min-h-[18px] text-[12px] text-ink-3" aria-live="polite">
+      {(shown || units.length > 0) && <p className="mt-1 min-h-[18px] text-[12px] text-ink-3" aria-live="polite">
         {shown ? (
           <span className="inline-flex max-w-full items-center gap-1.5">
             <Kind k={shown.kind} />
@@ -58,11 +58,11 @@ export function UnitTrack({ units, total, tone = "primary", label }: { units: Ev
             {shown.detail && <span className="shrink-0">· {shown.detail}</span>}
           </span>
         ) : missing > 0 ? (
-          <span>المتبقي <b className="num text-ink">{missing}</b>{units.length ? " · مرّر أو المس الشريط لترى كل وحدة" : ""}</span>
+          <span>المتبقي <b className="num text-ink">{missing}</b> · المس أي جزء لترى تفاصيله</span>
         ) : (
           <span className="text-ok">اكتمل العدد المطلوب</span>
         )}
-      </p>
+      </p>}
     </div>
   );
 }

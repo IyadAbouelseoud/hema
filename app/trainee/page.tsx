@@ -166,7 +166,7 @@ function TrainingHome({ t }: { t: Trainee }) {
                     <span className="truncate font-semibold">{item.title}{item.specialization && t.specialization ? ` (${AREA_LABEL[t.specialization]})` : ""}</span>
                     <span className="num shrink-0 text-ink-3" dir="ltr">{d}/{item.requiredCount}</span>
                   </span>
-                  <PlanTrack item={item} tasks={myTasks} reports={mine} tone={pct >= 100 ? "ok" : "primary"} />
+                  <PlanTrack item={item} tasks={myTasks} reports={mine} tone={pct >= 100 ? "ok" : "primary"} expandable={false} />
                 </li>
               ))}
             </ul>

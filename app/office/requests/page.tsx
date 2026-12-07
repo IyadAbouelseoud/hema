@@ -1,6 +1,5 @@
-"use client";
-import { MyRequests } from "@/components/center";
+import { redirect } from "next/navigation";
 
 export default function Page() {
-  return <MyRequests />;
+  redirect("/office/messages?tab=requests");
 }

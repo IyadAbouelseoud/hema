@@ -1,10 +1,10 @@
 "use client";
 import Link from "next/link";
-import { AlarmClock, ArrowLeft, Check, ClipboardCheck, FileSignature, ListTodo, Search } from "lucide-react";
+import { AlarmClock, ArrowLeft, ClipboardCheck, FileSignature, ListTodo, Search } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { appNow, useAccount } from "@/lib/session";
 import { OFFICES, PLANS, SUPERVISORS } from "@/lib/data/seed";
-import { ESCALATION_LABEL, deadline, escalation, hostName, monthLabel, trainingYear, yearOneCoverage, AREA_LABEL } from "@/lib/domain/rules";
+import { ESCALATION_LABEL, dateLabel, deadline, escalation, hostName, monthLabel, trainingYear, yearOneCoverage, AREA_LABEL } from "@/lib/domain/rules";
 import { Avatar, Chip, IconBadge, Meter, PageHeader, Section, STAGE_TONE, Stat } from "@/components/ui";
 import { CircularStrip } from "@/components/center";
 import { isReady } from "@/components/shell/nav";
@@ -24,12 +24,12 @@ export default function OfficeHome() {
   const myTasks = data.tasks.filter((k) => trainees.some((t) => t.id === k.traineeId));
   const toReview = myTasks.filter((k) => k.status === "done").length;
   const overdue = myTasks.filter((k) => deadline(k, now).state === "overdue").length;
-  const toSign = data.placements.filter((p) => p.status === "proposed" && !p.agreement?.home && trainees.some((t) => t.id === p.traineeId)).length;
+  const toSign = data.placements.filter((p) => p.status === "proposed" && ((!p.agreement?.home && trainees.some((t) => t.id === p.traineeId)) || (p.hostOfficeId === office.id && !p.agreement?.host))).length;
   const inbox = [
     { n: waiting.length, label: "تقارير شهرية بانتظار اعتمادك", href: "/office/trainees", icon: ClipboardCheck, tone: "info" as const, edge: "var(--color-info)" },
     { n: toReview, label: "مهام سلّمها المتدربون", href: "/office/tasks", icon: ListTodo, tone: "primary" as const, edge: "var(--color-primary)" },
     { n: overdue, label: "مهام تجاوزت موعدها", href: "/office/tasks", icon: AlarmClock, tone: "risk" as const, edge: "var(--color-risk)" },
-    { n: toSign, label: "اتفاقيات تدريب تكميلي للتوقيع", href: "#coverage", icon: FileSignature, tone: "brick" as const, edge: "var(--color-brick)" },
+    { n: toSign, label: "اتفاقيات تدريب تكميلي للتوقيع", href: data.placements.some((p) => p.hostOfficeId === office.id && p.status === "proposed") ? "#hosting" : "#coverage", icon: FileSignature, tone: "brick" as const, edge: "var(--color-brick)" },
   ].filter((x) => x.n > 0);
 
   return (
@@ -57,14 +57,11 @@ export default function OfficeHome() {
             <div className="flex flex-wrap items-center gap-4">
               <Avatar name={t.name} size={48} />
               <div className="min-w-0 flex-1">
-                <p className="text-[12.5px] text-[#E9B48F]">طلب رخصة بانتظار إقرارك</p>
+                <p className="text-[12.5px] text-[#E9B48F]">طلب رخصة بانتظار مراجعتك وإقرارك</p>
                 <p className="text-[19px] font-bold">{t.name} أتمّ التدريب</p>
                 <p className="text-[13px] text-white/70"><span className="num">24</span> شهرًا · <span className="num">{approved}</span> تقريرًا معتمدًا · كل بنود الخطة مكتملة · المصدر: مِراس وناجز</p>
               </div>
-              <button type="button" className="btn btn-light btn-lg" onClick={() => {
-                data.upsertLicenceApp({ ...a, step: "authority", supervisorSignedAt: appNow().toISOString() });
-                void data.log({ actor: account.name, role: "office", action: "إقرار المشرف بإتمام التدريب", refId: a.id, payload: { trainee: t.id } });
-              }}><Check size={16} aria-hidden="true" /> أُقرّ بإتمام التدريب وفق الخطة</button>
+              <Link href={`/office/licence/${a.id}`} className="btn btn-light btn-lg">راجع ملف التدريب ثم أقرّ <ArrowLeft size={16} aria-hidden="true" /></Link>
             </div>
           </section>
         );
@@ -94,15 +91,12 @@ export default function OfficeHome() {
           <Section className="scroll-mt-24" title="التأسيس الشامل: قضايا خارج مكتبك" count={rows.length} hint="يحضرها المتدرب لدى مكتب مضيف باتفاقية ثلاثية: يبقى موظفًا لديك، ويوقّع المشرف المضيف على جلساته، وتعتمد الهيئة الاتفاقية.">
             <ul id="coverage" className="card divide-y divide-line-soft text-[14px]">
               {rows.map(({ t, c }) => (
-                <li key={t.id + c.item.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5"><span><b>{t.name}</b> · {c.item.title}</span>
+                <li key={t.id + c.item.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5"><span className="flex items-center gap-2"><Avatar name={t.name} size={26} /><span><b>{t.name}</b><span className="block text-[12.5px] text-ink-3">{c.item.title}</span></span></span>
                   <span className="flex flex-wrap items-center gap-2">
                   <Chip tone={c.by === "placement" ? "info" : c.placement ? "warn" : "risk"}>{c.by === "placement" ? `تكميلي لدى ${hostName(c.placement!, OFFICES)}` : c.placement ? `اتفاقية مع ${hostName(c.placement, OFFICES)}` : "بانتظار اتفاقية"}</Chip>
-                  {c.placement?.status === "proposed" && !c.placement.agreement?.home && (
-                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => {
-                      data.updatePlacement(c.placement!.id, { agreement: { ...c.placement!.agreement!, home: true } });
-                      void data.log({ actor: account.name, role: "office", action: "توقيع اتفاقية تدريب تكميلي (المكتب الأصلي)", refId: c.placement!.id, payload: { trainee: t.id } });
-                    }}>وقّع بصفتك المكتب الأصلي</button>)}
-                  {c.placement?.agreement?.home && c.placement.status === "proposed" && <Chip tone="ok">وقّعت</Chip>}
+                  {c.placement?.status === "proposed" && (c.placement.agreement?.home ? <Chip tone="ok">وقّعت</Chip>
+                    : <Link href={`/office/agreements/${c.placement.id}`} className="btn btn-primary btn-sm">راجع الاتفاقية ووقّع</Link>)}
+                  {c.placement && c.placement.status !== "proposed" && <Link href={`/office/agreements/${c.placement.id}`} className="btn btn-quiet btn-sm">الاتفاقية</Link>}
                   </span></li>
               ))}
             </ul>
@@ -110,6 +104,39 @@ export default function OfficeHome() {
         );
       })()}
 
+
+      {(() => {
+        const hosting = data.placements.filter((p) => p.hostOfficeId === office.id && p.status !== "done").sort((a, b) => a.from.localeCompare(b.from));
+        if (!hosting.length) return null;
+        return (
+          <Section className="scroll-mt-24" title="متدربون زائرون (التدريب التكميلي)" count={hosting.length} hint="متدربون من مكاتب أخرى يحضرون جلسات هذا النوع لديك. تبقى علاقة العمل مع مكاتبهم، وتعتمد أنت جلساتهم.">
+            <ul id="hosting" className="grid gap-3 md:grid-cols-2">
+              {hosting.map((p) => {
+                const t = data.trainees.find((x) => x.id === p.traineeId)!;
+                const home = OFFICES.find((o) => o.id === t.officeId);
+                const a = p.agreement!;
+                const step = !a.conflictCleared ? "ارفع سجل التعارض" : !a.host ? "وقّع الاتفاقية" : undefined;
+                return (
+                  <li key={p.id} className="card card-edge p-4" style={{ "--edge": p.status === "proposed" ? "var(--color-brick)" : "var(--color-info)" } as React.CSSProperties}>
+                    <div className="flex items-start gap-3">
+                      <Avatar name={t.name} size={38} />
+                      <div className="min-w-0 flex-1">
+                        <p className="font-bold">{t.name}</p>
+                        <p className="text-[12.5px] text-ink-3">من {home?.name} · {AREA_LABEL[p.caseType]} · <span className="num">{dateLabel(p.from)}</span> إلى <span className="num">{dateLabel(p.to)}</span></p>
+                      </div>
+                      <Chip tone={p.status === "proposed" ? "warn" : p.status === "active" ? "info" : "neutral"}>{p.status === "proposed" ? "طلب استضافة" : p.status === "active" ? "جارٍ الآن" : "مجدول"}</Chip>
+                    </div>
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line-soft pt-3 text-[13px]">
+                      <span className="text-ink-2">{p.status === "proposed" ? (step ? `مطلوب منك: ${step}` : "أكملت دورك. بانتظار بقية الأطراف واعتماد الهيئة.") : "اتفاقية معتمدة"}</span>
+                      <Link href={`/office/agreements/${p.id}`} className={`btn btn-sm ${step ? "btn-primary" : "btn-secondary"}`}>{step ?? "الاتفاقية"} <ArrowLeft size={14} aria-hidden="true" /></Link>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </Section>
+        );
+      })()}
 
       <Section title="المتدربون" count={trainees.length} action={isReady("/office/trainees") ? <Link href="/office/trainees" className="btn btn-quiet btn-sm">الكل <ArrowLeft size={14} aria-hidden="true" /></Link> : undefined}>
         <div className="card overflow-x-auto">

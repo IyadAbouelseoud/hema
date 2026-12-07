@@ -1,6 +1,5 @@
-"use client";
-import { RequestsInbox } from "@/components/center";
+import { redirect } from "next/navigation";
 
 export default function Page() {
-  return <RequestsInbox />;
+  redirect("/authority/messages?tab=requests");
 }

@@ -5,6 +5,30 @@ The pre-pivot log («إنصاف», 4–5 Dec 2026) is in git history at commit `
 
 ---
 
+### [2026-12-07 03:20 Riyadh] Claude for BUNYAN — Merge PRs 27 and 26 into one product
+- Branch/PR: `claude/project-thread-c4936u` / see PR "Merge hearings calendar, circulars and requests into the new shell"
+- Done: PR 27 merged to main; PR 26 merged on top with conflicts resolved (types, seed, store, nav, shell). Requests and messages are one page per role («الرسائل والطلبات», tabs «من الهيئة» / «طلباتي»; authority «المراسلات والطلبات»); old `/…/requests` URLs redirect there. Calendar and circulars are rail items with unread counts. The trainee home two-week strip now reads the same store hearings as the sessions calendar (office registration shows on both) and links to «التقويم الكامل». Store key `bunyan-data-v9`.
+- Checks: typecheck ✓ · lint ✓ · test ✓ (44) · build ✓
+- Next: rehearse the demo path end to end on production.
+- Open questions for BUNYAN: REQUEST_SLA_DAYS=5, JUSTIFY_DAYS=7, Art. 29 clause wording (unchanged).
+
+### [2026-12-07 03:30 Riyadh] Claude for BUNYAN — UX pass 2 from the team's user test
+- Branch/PR: `claude/project-thread-0ylhqu` / PR "Act on the user-test feedback across all portals"
+- Done:
+  - Services rail: grouped items with counts per role, sand context header (trainee month bar, office capacity), mobile tab bar with a «المزيد» sheet.
+  - Correspondence: `/trainee|office|authority/messages`. The authority asks both parties for a justification or evidence; replies (reason, text, attachment) come back through the system; the authority accepts, asks for more, logs a call, or assigns an inspector visit. Replaces «سجّل تواصلًا/سجّل تبريرًا». Case file `/authority/escalations/[id]`.
+  - Verification queue grouped per trainee, with one evidence request for all flagged sessions and bulk confirm.
+  - Supplementary training: per-trainee planner with every same-city office that practises the case type (available, full with free date, or not hosting with an invite), radio-card picker, 1–2 month periods, follow-up period when a period ended short.
+  - Tripartite agreement page for each party, Nafath-style signature with a request number, host conflict register (auto-match against the home office's clients, host decides each potential match), authority review then approval.
+  - Coverage rows: the state chip sits beside its case type; a finished period with fewer cases than required now reads «انتهت الفترة · ينقص N» instead of «مكتمل» (the 3/4 bug).
+  - Supervisor licence review `/office/licence/[id]`: six sections to review before the declaration; return with a note shows on the trainee licence page.
+  - Interactive two-week calendar: hover/focus details, click a day for an agenda with links to the task or report.
+  - Fuller pages: monthly report (side summary, past months, richer task cards), inspector home and history, office seats (round timeline, capacity), graduate home (ranked seats, licence stepper).
+  - Contract (additive): Placement.signatures/conflict; Signature; ConflictEntry; ConflictRegister; SessionClaim.evidenceThreadId; LicenceApplication.supervisorReview/returnedNote; Thread; ThreadKind; Message. Store key `bunyan-data-v8`.
+  - Seed: account `acc-host` (بدر العتيبي, مكتب ميثاق); office o6 «مكتب سَنَد» (Jeddah, not hosting) with supervisor s6; HOST_CASES, OFFICE_CLIENTS, THREADS, MESSAGES; placement pl4 (proposed); inspector visit v1 moved to o5 (Jeddah) and two past visits added.
+- Checks: typecheck ✓ · lint ✓ · test ✓ (41) · build ✓
+- Next: rehearse the demo path with the new messages and agreement steps.
+- Open questions for BUNYAN: `JUSTIFY_DAYS = 7` (days to answer a justification request) is a new rule in `lib/domain/rules.ts`; confirm the number. Agreement clause 2 cites Art. 29 of the executive regulation as fact; confirm the wording with the lawyer.
 ### [2026-12-07 03:20 Riyadh] Claude for BUNYAN — Hearings calendar, circulars and requests (from the «منصة محامي» review)
 - Branch/PR: `claude/project-thread-dauzar` / see PR "Add hearings calendar, circulars and requests"
 - Done:

@@ -65,6 +65,11 @@ export default function LicencePage() {
       {app?.step === "issued" ? <LicenceCard app={app} name={t.name} /> : (
         <div className="grid items-start gap-6 xl:grid-cols-[1fr_360px]">
           <div className="min-w-0">
+            {app?.step === "ready" && app.returnedNote && (
+              <p role="status" className="card card-edge mb-4 p-4 text-[14px]" style={{ "--edge": "var(--color-warn)" } as React.CSSProperties}>
+                <span className="block font-bold">أعاد {sup?.name} طلبك بملاحظة</span>«{app.returnedNote}» · عدّل ما يلزم ثم أرسل الطلب من جديد.
+              </p>
+            )}
             {complete && app && (
               <div className="card mb-5 p-4">
                 <Stepper steps={LICENCE_STEPS} current={step} />

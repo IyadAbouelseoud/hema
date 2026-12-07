@@ -1,7 +1,7 @@
 // Pure rules. No React, no window, no Date.now(): pass `now`. Thresholds live ONLY here.
 import type {
   InspectionOutcome, ReportStatus, SessionRole, TaskStatus, LicenceStep, Seat, Supervisor, ExperienceEntry,
-  Contact, Justification, LearningModule, LicenceRequirement, MonthlyReport, Office, Plan, PlanItem,
+  Contact, Justification, LearningModule, ConflictEntry, ConflictRegister, ThreadKind, LicenceRequirement, MonthlyReport, Office, Plan, PlanItem,
   PracticeArea, SessionCheck, SessionClaim, SourceKey, Task, Trainee, EscalationStage, Inspection, Placement,
   Role, RequestCategory, RequestStatus, CircularAudience,
 } from "./types";
@@ -137,13 +137,18 @@ export const trainingYear = (t: Trainee, now: Date): 1 | 2 => (trainingMonth(t, 
 export const YEAR_LABEL: Record<1 | 2, string> = { 1: "السنة الأولى: التأسيس الشامل", 2: "السنة الثانية: التخصص" };
 
 export type CoverageBy = "office" | "placement" | "none";
-/** Year-one case types and who covers each one practically: the office itself, an authority placement, or nobody yet. */
-export function yearOneCoverage(t: Trainee, plan: Plan, office: Office, placements: Placement[]) {
+/**
+ * Year-one case types and who covers each one practically: the office itself, an authority placement, or nobody yet.
+ * `short` marks a placement whose period ended before the case count was reached: it needs another period, it is not complete.
+ */
+export function yearOneCoverage(t: Trainee, plan: Plan, office: Office, placements: Placement[], done?: Record<string, number>) {
   return plan.items.filter((i) => i.year === 1 && i.caseType).map((item) => {
-    if (office.practiceAreas.includes(item.caseType!)) return { item, by: "office" as CoverageBy };
-    const placement = placements.find((p) => p.traineeId === t.id && p.planItemId === item.id);
+    if (office.practiceAreas.includes(item.caseType!)) return { item, by: "office" as CoverageBy, short: false };
+    // The newest agreement for this case type wins: a follow-up period replaces one that ended short.
+    const placement = placements.filter((p) => p.traineeId === t.id && p.planItemId === item.id).sort((a, b) => b.from.localeCompare(a.from))[0];
+    const short = !!placement && placement.status === "done" && done !== undefined && (done[item.id] ?? 0) < item.requiredCount;
     // A proposed agreement is not coverage yet: it counts only once all three parties consent and the conflict check clears.
-    return { item, by: (placement && placement.status !== "proposed" ? "placement" : "none") as CoverageBy, placement };
+    return { item, by: (placement && placement.status !== "proposed" ? "placement" : "none") as CoverageBy, placement, short };
   });
 }
 
@@ -159,6 +164,53 @@ export const hostLoad = (officeId: string, placements: Placement[]) =>
 export const hostOffices = (caseType: PracticeArea, city: string, offices: Office[], exclude?: string, placements: Placement[] = []) =>
   offices.filter((o) => o.id !== exclude && o.city === city && o.practiceAreas.includes(caseType)
     && !!o.hosting && hostLoad(o.id, placements) < o.hosting.capacity);
+
+/** Every office in the city that practises the case type, with whether it can host now, from when, or has not opted in. */
+export type HostStatus = "available" | "full" | "not_hosting";
+export function hostCandidates(caseType: PracticeArea, city: string, offices: Office[], exclude: string | undefined, placements: Placement[], today: string) {
+  const rank: Record<HostStatus, number> = { available: 0, full: 1, not_hosting: 2 };
+  return offices.filter((o) => o.id !== exclude && o.city === city && o.practiceAreas.includes(caseType)).map((o) => {
+    const load = hostLoad(o.id, placements);
+    const status: HostStatus = !o.hosting ? "not_hosting" : load < o.hosting.capacity ? "available" : "full";
+    // A full host frees a place the day after its earliest running agreement ends.
+    const ends = placements.filter((p) => p.hostOfficeId === o.id && p.status !== "done").map((p) => p.to).sort();
+    const freesAt = status === "full" && ends[0] ? isoDay(new Date(new Date(`${ends[0]}T12:00:00Z`).getTime() + 864e5)) : status === "available" ? today : undefined;
+    return { office: o, status, load, capacity: o.hosting?.capacity ?? 0, freesAt };
+  }).sort((a, b) => rank[a.status] - rank[b.status] || (a.freesAt ?? "9").localeCompare(b.freesAt ?? "9"));
+}
+
+/** Months left in year one after the current month (0 in the last month). */
+export const yearOneMonthsLeft = (t: Trainee, now: Date) => Math.max(0, YEAR_ONE_MONTHS - trainingMonth(t, now));
+/** Last day of year one. */
+export function yearOneEnd(t: Trainee): string {
+  if (!t.startDate) return "";
+  const [y, m] = t.startDate.split("-").map(Number);
+  return isoDay(new Date(Date.UTC(y, m - 1 + YEAR_ONE_MONTHS, 0)));
+}
+
+/**
+ * Conflict check for a host office: each of its open matters against the home office's clients.
+ * A match is only «potential»: the host office decides, and the trainee is kept away from the matter when in doubt.
+ */
+export function conflictCheck(hostCases: { ref: string; court: string; caseType: PracticeArea; client: string; opponent: string }[], homeClients: string[]): ConflictEntry[] {
+  return hostCases.map((c, i) => {
+    const opp = homeClients.includes(c.opponent);
+    const cli = homeClients.includes(c.client);
+    return {
+      id: `c${i + 1}`, caseRef: c.ref, court: c.court, caseType: c.caseType, hostClient: c.client, opponent: c.opponent,
+      match: opp || cli ? "potential" : "none",
+      reason: opp ? "الخصم عميل لدى المكتب الأصلي" : cli ? "الموكّل عميل لدى المكتب الأصلي أيضًا" : undefined,
+    };
+  });
+}
+/** The register clears once every potential match has a resolution. */
+export const conflictResolved = (r?: ConflictRegister) => !!r && r.entries.every((e) => e.match === "none" || !!e.resolution);
+
+// ── Correspondence (added 7 Dec, UX pass 2) ─────────────────────────────────
+export const JUSTIFY_DAYS = 7;            // a justification is requested within 7 days
+export const JUSTIFY_REASONS = ["ظرف صحي", "ظرف عائلي", "سفر أو انتقال", "لم تُسند لي مهام", "خلاف مع المكتب", "سبب آخر"];
+export const EVIDENCE_TYPES = ["إفادة حضور من الدائرة", "إقرار المشرف بالحضور", "محضر الجلسة", "مستند آخر"];
+export const THREAD_KIND_LABEL: Record<ThreadKind, string> = { justification: "طلب تبرير", evidence: "طلب إثبات", agreement: "اتفاقية", general: "رسالة" };
 
 export const hostName = (p: Placement, offices: Office[]) =>
   p.hostOfficeId === CLINIC_ID ? CLINIC_NAME : offices.find((o) => o.id === p.hostOfficeId)?.name ?? "";
@@ -188,8 +240,8 @@ export function recommendModules(gaps: PlanItem[], catalogue: LearningModule[]) 
 
 /** Year-one coverage summary for the licence passport: covered = has practice; complete = every case type reached its count. */
 export function coverageSummary(t: Trainee, plan: Plan, office: Office, placements: Placement[], tasks: Task[], reports: MonthlyReport[]) {
-  const cov = yearOneCoverage(t, plan, office, placements);
   const prog = planProgress(plan, tasks, reports);
+  const cov = yearOneCoverage(t, plan, office, placements);
   const complete = cov.every((c) => (prog.find((p) => p.item.id === c.item.id)?.done ?? 0) >= c.item.requiredCount);
   return { covered: cov.filter((c) => c.by !== "none").length, total: cov.length, complete };
 }

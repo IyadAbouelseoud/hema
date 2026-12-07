@@ -403,7 +403,7 @@ function Thread({ r, role, onReply }: { r: SupportRequest; role: Role; onReply: 
   );
 }
 
-export function MyRequests() {
+export function MyRequests({ embedded = false }: { embedded?: boolean } = {}) {
   const account = useAccount()!;
   const { requests, addRequest, addRequestEvent, log } = useStore();
   const now = appNow();
@@ -428,8 +428,15 @@ export function MyRequests() {
 
   return (
     <div>
-      <PageHeader title={account.role === "office" ? "طلبات المكتب" : "طلباتي للهيئة"} purpose="استفسار أو طلب يخصّ تدريبك، بموعد رد معلوم ومسار تتابعه."
-        action={<button type="button" className="btn btn-primary" onClick={() => setCompose(true)}><Plus size={16} aria-hidden="true" /> طلب جديد</button>} />
+      {embedded ? (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-[13.5px] text-ink-2">{account.role === "office" ? "اسأل الهيئة عن متدربيك أو المقاعد أو الاتفاقيات، وتابع الرد هنا." : "اسأل الهيئة عن خطتك أو تقريرك أو رخصتك، وتابع الرد هنا."}</p>
+          {!compose && <button type="button" className="btn btn-primary" onClick={() => setCompose(true)}><Plus size={16} aria-hidden="true" /> طلب جديد</button>}
+        </div>
+      ) : (
+        <PageHeader title={account.role === "office" ? "طلبات المكتب" : "طلباتي للهيئة"} purpose="استفسار أو طلب يخصّ تدريبك، بموعد رد معلوم ومسار تتابعه."
+          action={<button type="button" className="btn btn-primary" onClick={() => setCompose(true)}><Plus size={16} aria-hidden="true" /> طلب جديد</button>} />
+      )}
       {compose && (
         <div className="card mb-5 p-4">
           <p className="text-[13px] font-semibold">نوع الطلب</p>
@@ -469,7 +476,7 @@ export function MyRequests() {
   );
 }
 
-export function RequestsInbox() {
+export function RequestsInbox({ embedded = false }: { embedded?: boolean } = {}) {
   const account = useAccount()!;
   const { requests, addRequestEvent, log } = useStore();
   const now = appNow();
@@ -483,8 +490,12 @@ export function RequestsInbox() {
 
   return (
     <div>
-      <PageHeader title="الطلبات الواردة" purpose="طلبات المتدربين والمكاتب، مرتبة بموعد الرد."
-        meta={<>{late > 0 && <Chip tone="risk">{late} تجاوزت موعد الرد</Chip>}<Chip>{requests.filter((r) => r.status !== "closed").length} مفتوحة</Chip></>} />
+      {embedded ? (
+        <div className="mb-3 flex flex-wrap gap-2">{late > 0 && <Chip tone="risk">{late} تجاوزت موعد الرد</Chip>}<Chip>{requests.filter((r) => r.status !== "closed").length} مفتوحة</Chip></div>
+      ) : (
+        <PageHeader title="الطلبات الواردة" purpose="طلبات المتدربين والمكاتب، مرتبة بموعد الرد."
+          meta={<>{late > 0 && <Chip tone="risk">{late} تجاوزت موعد الرد</Chip>}<Chip>{requests.filter((r) => r.status !== "closed").length} مفتوحة</Chip></>} />
+      )}
       <div className="seg mb-4" role="tablist">
         <button type="button" role="tab" aria-selected={filter === "active"} onClick={() => setFilter("active")}>المفتوحة</button>
         <button type="button" role="tab" aria-selected={filter === "closed"} onClick={() => setFilter("closed")}>المغلقة</button>

@@ -1,16 +1,17 @@
 // Initial data. Names, offices and references are fictional. Do not add real people, firms or IDs.
 import type {
-  Account, Circular, OfficeHearing, SupportRequest, Contact, Inspection, Invitation, Justification, LearningModule, LicenceApplication, MatchRound,
+  Account, Circular, OfficeHearing, SupportRequest, Contact, Inspection, Invitation, Justification, LearningModule, LicenceApplication, MatchRound, ConflictRegister, Message, Thread,
   MonthlyReport, Office, Placement, Plan, PracticeArea, Seat, SessionClaim, Supervisor, Task, Trainee, TrackModule,
 } from "@/lib/domain/types";
 import type { NajizSessionRecord } from "@/lib/domain/rules";
-import { addMonths } from "@/lib/domain/rules";
+import { addMonths, conflictCheck } from "@/lib/domain/rules";
 
 export const ACCOUNTS: Account[] = [
   { id: "acc-trainee", role: "trainee", name: "نورة القحطاني", title: "محامية متدربة", orgName: "مكتب أركان العدل للمحاماة", refId: "t1" },
   { id: "acc-graduate", role: "trainee", name: "عبدالرحمن الحارثي", title: "خريج قانون", orgName: "يبحث عن مقعد تدريب", refId: "t4" },
   { id: "acc-licensing", role: "trainee", name: "ماجد الشهراني", title: "محامٍ متدرب", orgName: "مكتب أركان العدل للمحاماة", refId: "t10" },
   { id: "acc-office", role: "office", name: "خالد المالكي", title: "محامٍ مشرف", orgName: "مكتب أركان العدل للمحاماة", refId: "s1" },
+  { id: "acc-host", role: "office", name: "بدر العتيبي", title: "محامٍ مشرف · مكتب مضيف", orgName: "مكتب ميثاق للمحاماة", refId: "s5" },
   { id: "acc-authority", role: "authority", name: "ريم السبيعي", title: "مختصة متابعة التدريب", orgName: "الإدارة العامة لشؤون المتدربين", refId: "staff-1" },
   { id: "acc-inspector", role: "inspector", name: "ياسر البقمي", title: "مفتش ميداني", orgName: "إدارة الرقابة الميدانية — جدة", refId: "insp-1" },
 ];
@@ -20,8 +21,30 @@ export const OFFICES: Office[] = [
   { id: "o2", name: "شركة مِرسال للمحاماة والاستشارات", city: "جدة", practiceAreas: ["family", "criminal", "general"], licenceNo: "41/9120", hosting: { capacity: 2 } },
   { id: "o3", name: "مكتب نصّ وبيّنة للمحاماة", city: "الرياض", practiceAreas: ["commercial", "labor", "administrative"], licenceNo: "11/3305", badge: "accredited" },
   { id: "o4", name: "مكتب الركن الوثيق للمحاماة", city: "الدمام", practiceAreas: ["labor", "family", "enforcement"], licenceNo: "31/1418" },
-  { id: "o5", name: "مكتب ميثاق للمحاماة", city: "جدة", practiceAreas: ["labor", "administrative", "criminal"], licenceNo: "41/6631", badge: "accredited", hosting: { capacity: 3 } },
+  { id: "o5", name: "مكتب ميثاق للمحاماة", city: "جدة", practiceAreas: ["labor", "administrative", "criminal"], licenceNo: "41/6631", badge: "accredited", hosting: { capacity: 3 }, lastInspection: { date: "2026-03-02", outcome: "compliant" } },
+  { id: "o6", name: "مكتب سَنَد للمحاماة", city: "جدة", practiceAreas: ["labor", "commercial", "administrative"], licenceNo: "41/8045" },
 ];
+
+/** Open matters each host office declares for the conflict check (fictional parties). */
+export const HOST_CASES: Record<string, { ref: string; court: string; caseType: PracticeArea; client: string; opponent: string }[]> = {
+  o5: [
+    { ref: "LB-7710-31022", court: "المحكمة العمالية بجدة", caseType: "labor", client: "عامر الحربي", opponent: "مؤسسة البناء الحديث" },
+    { ref: "LB-7710-30871", court: "المحكمة العمالية بجدة", caseType: "labor", client: "شركة رواسي للمقاولات", opponent: "سعد الغامدي" },
+    { ref: "AD-7710-11420", court: "المحكمة الإدارية بجدة", caseType: "administrative", client: "مؤسسة الأفق للتعليم", opponent: "جهة حكومية (إلغاء قرار إداري)" },
+    { ref: "CR-7710-05521", court: "المحكمة الجزائية بجدة", caseType: "criminal", client: "مؤسسة الوفاق", opponent: "الحق العام" },
+    { ref: "LB-7710-31190", court: "المحكمة العمالية بجدة", caseType: "labor", client: "هيفاء الزهراني", opponent: "شركة مدار للخدمات" },
+  ],
+  o2: [
+    { ref: "FM-2290-40118", court: "محكمة الأحوال الشخصية بجدة", caseType: "family", client: "نوال العمري", opponent: "فيصل العمري" },
+    { ref: "FM-2290-40306", court: "محكمة الأحوال الشخصية بجدة", caseType: "family", client: "عبدالله القرني", opponent: "مها السالم" },
+    { ref: "CR-2290-07714", court: "المحكمة الجزائية بجدة", caseType: "criminal", client: "ياسر الجهني", opponent: "الحق العام" },
+  ],
+};
+/** Clients of each home office, used only for the conflict check (fictional). */
+export const OFFICE_CLIENTS: Record<string, string[]> = {
+  o1: ["مؤسسة البناء الحديث", "مؤسسة الوفاق", "شركة مسار للتجارة", "مجموعة الصفوة العقارية"],
+  o2: ["نوال العمري"],
+};
 
 export const SUPERVISORS: Supervisor[] = [
   { id: "s1", officeId: "o1", name: "خالد المالكي", yearsPractice: 11, traineeCap: 4 },
@@ -29,6 +52,7 @@ export const SUPERVISORS: Supervisor[] = [
   { id: "s3", officeId: "o3", name: "سلطان العمري", yearsPractice: 14, traineeCap: 5 },
   { id: "s4", officeId: "o4", name: "هند الغامدي", yearsPractice: 8, traineeCap: 3 },
   { id: "s5", officeId: "o5", name: "بدر العتيبي", yearsPractice: 9, traineeCap: 4 },
+  { id: "s6", officeId: "o6", name: "وليد الحازمي", yearsPractice: 7, traineeCap: 3 },
 ];
 
 export const PLANS: Plan[] = [{
@@ -243,14 +267,40 @@ export const NAJIZ_SESSIONS: NajizSessionRecord[] = [
 
 /** Supplementary placements under tripartite agreements, approved by the authority, for year-one case types the trainee's office does not practise. */
 const SIGNED = { home: true, host: true, trainee: true, conflictCleared: true };
+const nfz = (n: number) => `NFZ-${String(4410000 + n * 7919).slice(0, 7)}`;
+const OFFICE_SIGNER: Record<string, [string, string]> = { o1: ["خالد المالكي", "المحامي المشرف · مكتب أركان العدل للمحاماة"], o2: ["منيرة الدوسري", "المحامية المشرفة · شركة مِرسال للمحاماة والاستشارات"], o5: ["بدر العتيبي", "المحامي المشرف · مكتب ميثاق للمحاماة"] };
+const TRAINEE_NAME: Record<string, string> = { t1: "نورة القحطاني", t3: "لمى الزهراني", t10: "ماجد الشهراني" };
+/** Signatures and a cleared register for an agreement signed before it started. */
+function signed(p: Omit<Placement, "agreement" | "signatures" | "conflict">, n: number): Placement {
+  const day = (k: number) => new Date(new Date(`${p.from}T09:00:00Z`).getTime() - k * 864e5).toISOString();
+  const register: ConflictRegister = {
+    submittedBy: OFFICE_SIGNER[p.hostOfficeId][0], submittedAt: day(12), checkedAgainst: "مكتب أركان العدل للمحاماة",
+    entries: conflictCheck(HOST_CASES[p.hostOfficeId] ?? [], OFFICE_CLIENTS.o1).map((e) => e.match === "potential" ? { ...e, resolution: "excluded" as const, note: "لا يحضر المتدرب هذه القضية ولا يطّلع على ملفها." } : e),
+    reviewedBy: "ريم السبيعي", reviewedAt: day(9),
+  };
+  return {
+    ...p, agreement: SIGNED, conflict: register,
+    signatures: {
+      home: { by: OFFICE_SIGNER.o1[0], title: OFFICE_SIGNER.o1[1], at: day(14), ref: nfz(n) },
+      trainee: { by: TRAINEE_NAME[p.traineeId], title: "محامٍ متدرب", at: day(13), ref: nfz(n + 1) },
+      host: { by: OFFICE_SIGNER[p.hostOfficeId][0], title: OFFICE_SIGNER[p.hostOfficeId][1], at: day(11), ref: nfz(n + 2) },
+    },
+  };
+}
 export const PLACEMENTS: Placement[] = [
-  { id: "pl1", traineeId: "t1", hostOfficeId: "o2", hostSupervisor: "منيرة الدوسري", caseType: "family", planItemId: "i6", from: "2026-06-01", to: "2026-08-31", status: "done", assignedBy: "ريم السبيعي", agreement: SIGNED },
-  { id: "pl2", traineeId: "t1", hostOfficeId: "o5", hostSupervisor: "بدر العتيبي", caseType: "labor", planItemId: "i5", from: "2026-11-01", to: "2026-12-31", status: "active", assignedBy: "ريم السبيعي", agreement: SIGNED },
-  { id: "pl-t10-family", traineeId: "t10", hostOfficeId: "o2", hostSupervisor: "منيرة الدوسري", caseType: "family", planItemId: "i6", from: "2025-01-01", to: "2025-02-28", status: "done", assignedBy: "ريم السبيعي", agreement: SIGNED },
-  { id: "pl-t10-criminal", traineeId: "t10", hostOfficeId: "o2", hostSupervisor: "منيرة الدوسري", caseType: "criminal", planItemId: "i9", from: "2025-03-01", to: "2025-04-30", status: "done", assignedBy: "ريم السبيعي", agreement: SIGNED },
-  { id: "pl-t10-labor", traineeId: "t10", hostOfficeId: "o5", hostSupervisor: "بدر العتيبي", caseType: "labor", planItemId: "i5", from: "2025-05-01", to: "2025-06-30", status: "done", assignedBy: "ريم السبيعي", agreement: SIGNED },
-  { id: "pl-t10-admin", traineeId: "t10", hostOfficeId: "o5", hostSupervisor: "بدر العتيبي", caseType: "administrative", planItemId: "i10", from: "2025-07-01", to: "2025-08-31", status: "done", assignedBy: "ريم السبيعي", agreement: SIGNED },
-  { id: "pl3", traineeId: "t1", hostOfficeId: "o5", hostSupervisor: "بدر العتيبي", caseType: "administrative", planItemId: "i10", from: "2027-01-01", to: "2027-01-31", status: "scheduled", assignedBy: "ريم السبيعي", agreement: SIGNED },
+  signed({ id: "pl1", traineeId: "t1", hostOfficeId: "o2", hostSupervisor: "منيرة الدوسري", caseType: "family", planItemId: "i6", from: "2026-06-01", to: "2026-08-31", status: "done", assignedBy: "ريم السبيعي" }, 1),
+  signed({ id: "pl2", traineeId: "t1", hostOfficeId: "o5", hostSupervisor: "بدر العتيبي", caseType: "labor", planItemId: "i5", from: "2026-11-01", to: "2026-12-31", status: "active", assignedBy: "ريم السبيعي" }, 4),
+  signed({ id: "pl-t10-family", traineeId: "t10", hostOfficeId: "o2", hostSupervisor: "منيرة الدوسري", caseType: "family", planItemId: "i6", from: "2025-01-01", to: "2025-02-28", status: "done", assignedBy: "ريم السبيعي" }, 7),
+  signed({ id: "pl-t10-criminal", traineeId: "t10", hostOfficeId: "o2", hostSupervisor: "منيرة الدوسري", caseType: "criminal", planItemId: "i9", from: "2025-03-01", to: "2025-04-30", status: "done", assignedBy: "ريم السبيعي" }, 10),
+  signed({ id: "pl-t10-labor", traineeId: "t10", hostOfficeId: "o5", hostSupervisor: "بدر العتيبي", caseType: "labor", planItemId: "i5", from: "2025-05-01", to: "2025-06-30", status: "done", assignedBy: "ريم السبيعي" }, 13),
+  signed({ id: "pl-t10-admin", traineeId: "t10", hostOfficeId: "o5", hostSupervisor: "بدر العتيبي", caseType: "administrative", planItemId: "i10", from: "2025-07-01", to: "2025-08-31", status: "done", assignedBy: "ريم السبيعي" }, 16),
+  signed({ id: "pl3", traineeId: "t1", hostOfficeId: "o5", hostSupervisor: "بدر العتيبي", caseType: "administrative", planItemId: "i10", from: "2027-01-01", to: "2027-01-31", status: "scheduled", assignedBy: "ريم السبيعي" }, 19),
+  // Sent by the authority on 1 Dec: the home office signed; the trainee and the host have not yet.
+  {
+    id: "pl4", traineeId: "t3", hostOfficeId: "o5", hostSupervisor: "بدر العتيبي", caseType: "labor", planItemId: "i5", from: "2027-01-01", to: "2027-02-28", status: "proposed", assignedBy: "ريم السبيعي",
+    agreement: { home: true, host: false, trainee: false, conflictCleared: false },
+    signatures: { home: { by: OFFICE_SIGNER.o1[0], title: OFFICE_SIGNER.o1[1], at: "2026-12-02T10:14:00Z", ref: nfz(22) } },
+  },
 ];
 
 /** Upcoming hearings where the office is counsel and the trainee is registered to attend (from Najiz). */
@@ -297,10 +347,25 @@ export const REGIONS: RegionCapacity[] = [
 ];
 
 export const JUSTIFICATIONS: Justification[] = [];
+
+/** Correspondence already on file. */
+export const THREADS: Thread[] = [
+  { id: "th-t2", kind: "justification", subject: "تبرير انقطاع التقارير: أغسطس إلى أكتوبر 2026", traineeId: "t2", officeId: "o2", parties: ["trainee", "office"], createdAt: "2026-11-12T08:30:00Z", createdBy: "ريم السبيعي", dueAt: "2026-11-19", status: "answered" },
+  { id: "th-t3", kind: "general", subject: "تذكير: تقرير أكتوبر 2026 لم يصل", traineeId: "t3", officeId: "o1", parties: ["trainee", "office"], createdAt: "2026-11-11T06:00:00Z", createdBy: "مِراس", status: "open" },
+  { id: "th-t1-family", kind: "general", subject: "قضايا الأحوال الشخصية: فترة إضافية", traineeId: "t1", officeId: "o1", parties: ["trainee", "office"], createdAt: "2026-09-03T09:00:00Z", createdBy: "ريم السبيعي", status: "open" },
+];
+export const MESSAGES: Message[] = [
+  { id: "m1", threadId: "th-t2", from: "ريم السبيعي", role: "authority", at: "2026-11-12T08:30:00Z", kind: "request", body: "لم تصل تقارير أغسطس وسبتمبر وأكتوبر 2026. نطلب من المتدرب ومن المكتب توضيح السبب خلال 7 أيام. التبرير يوقف التصعيد، ولا يُحذف شيء من السجل." },
+  { id: "m2", threadId: "th-t2", from: "منيرة الدوسري", role: "office", at: "2026-11-14T11:05:00Z", kind: "statement", body: "لم يحضر المتدرب إلى المكتب منذ 18 سبتمبر. اتصلنا به مرتين وأرسلنا خطابًا بالبريد المسجّل دون رد. عقده ما زال ساريًا في قوى، ونستمر في صرف المكافأة.", attachment: "خطاب-المكتب-2026-10.pdf" },
+  { id: "m3", threadId: "th-t3", from: "مِراس", role: "authority", at: "2026-11-11T06:00:00Z", kind: "message", body: "مضى موعد تقرير أكتوبر 2026 (10 نوفمبر). أرسل التقرير من «التقرير الشهري»، أو أرسل تبريرًا إن كان لديك عذر." },
+  { id: "m4", threadId: "th-t1-family", from: "ريم السبيعي", role: "authority", at: "2026-09-03T09:00:00Z", kind: "message", body: "انتهت فترة الأحوال الشخصية لدى شركة مِرسال في 31 أغسطس بثلاث قضايا من أربع. ستقترح الهيئة فترة إضافية قصيرة قبل نهاية السنة الأولى لإكمال القضية الرابعة." },
+];
 export const CONTACTS: Contact[] = [];
 
 export const INSPECTIONS: Inspection[] = [
-  { id: "v1", officeId: "o4", inspectorId: "insp-1", reason: "زيارة دورية: لم يُزر المكتب منذ أكثر من سنة", riskAtAssign: 20, date: "2026-12-07", status: "scheduled", checklist: [] },
+  { id: "v1", officeId: "o5", inspectorId: "insp-1", reason: "زيارة دورية لمكتب مضيف: يستقبل متدربين زائرين في التدريب التكميلي", riskAtAssign: 15, date: "2026-12-07", status: "scheduled", checklist: [] },
+  { id: "v-o2", officeId: "o2", inspectorId: "insp-1", reason: "زيارة دورية", riskAtAssign: 25, date: "2026-09-20", status: "done", outcome: "notes", findings: "سجل المشرف لا يذكر المتدربة الزائرة في فترة الأحوال الشخصية. طُلب تحديثه خلال أسبوعين.", checklist: [], requests: ["سجل المشرف محدّثًا"], decision: { by: "ريم السبيعي", at: "2026-09-23T09:00:00Z", action: "notice" } },
+  { id: "v-o5", officeId: "o5", inspectorId: "insp-1", reason: "زيارة قبل اعتماد المكتب مضيفًا", riskAtAssign: 5, date: "2026-03-02", status: "done", outcome: "compliant", findings: "سجل التعارض محدّث، وإقرار السرية جاهز للمتدربين الزائرين.", checklist: [], decision: { by: "ريم السبيعي", at: "2026-03-04T09:00:00Z", action: "close" } },
   { id: "v0", officeId: "o1", inspectorId: "insp-1", reason: "زيارة دورية", riskAtAssign: 10, date: "2026-06-14", status: "done", outcome: "compliant", findings: "الخطة معلّقة ومحدّثة، وملفات المتدربين مكتملة.", checklist: [], decision: { by: "ريم السبيعي", at: "2026-06-16T09:00:00Z", action: "close" } },
 ];
 
